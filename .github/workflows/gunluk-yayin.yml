@@ -129,7 +129,7 @@ jobs:
             # Suite oturumu yurutuyor. Platform verilmezse bir dersin
             # Instagram kaydi YouTube kuyrugunu da atlatiyordu.
             if ! DERS="$(python3 scripts/yayin_sirasi.py --sonraki --platform youtube)"; then
-              echo "::notice::Sirada yayinlanmamis ders kalmadi; bugun atlanıyor."
+              echo "::warning::KUYRUK BOS - sirada yayinlanmamis ders kalmadi, bugun hicbir sey yayinlanmadi. Yeni ders uretilmeli (content/dersler/)."
               echo "bos=evet" >> "$GITHUB_OUTPUT"
               exit 0
             fi
@@ -158,6 +158,20 @@ jobs:
             echo "DERS=$DERS"
             echo "CIKTI=$CIKTI"
           } >> "$GITHUB_ENV"
+
+      # KUYRUK DERINLIGI. Kuyruk tukendiginde is akisi HATA VERMIYOR
+      # (bos=evet yolu bilincli: ders bitmesi ariza degil), ama o yuzden
+      # de kimse farketmiyor ve yayin SESSIZCE duruyor. Cozum tukenmeden
+      # uyarmak: 6 ders = gunde iki yayinla 3 gun, yeni ders uretmeye
+      # yetecek kadar on bilgi.
+      - name: Kuyruk derinligi
+        if: steps.sec.outputs.bos != 'evet'
+        run: |
+          KALAN="$(python3 scripts/yayin_sirasi.py --kalan --platform youtube)"
+          echo "::notice::Kuyrukta $KALAN ders var."
+          if [ "$KALAN" -le 6 ]; then
+            echo "::warning::KUYRUK AZALIYOR - yalnizca $KALAN ders kaldi, gunde iki yayinla yaklasik $(( (KALAN + 1) / 2 )) gun. Yeni ders uretilmeli."
+          fi
 
       # Yayindan ONCE sistem denetimi. Cikis kodu 2 = CAKISMA (ayni ders
       # ayni platformda iki kez kayitli, ya da bir ders dis bir yayinla

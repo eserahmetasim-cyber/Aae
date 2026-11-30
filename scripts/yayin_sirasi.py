@@ -163,6 +163,8 @@ def main() -> None:
                     help="tarihli yayin takvimi (bos = bir sonraki 09:00'dan)")
     ap.add_argument("--platform", default="youtube", choices=PLATFORMLAR,
                     help="hangi platformun kuyrugu (varsayilan youtube)")
+    ap.add_argument("--kalan", action="store_true",
+                    help="o platformda sirada bekleyen ders SAYISINI bas")
     ap.add_argument("--plan-md", nargs="?", const="", metavar="YYYY-AA-GG",
                     dest="plan_md",
                     help="iki platformu yan yana gosteren markdown takvim")
@@ -174,6 +176,12 @@ def main() -> None:
         kaydi_yaz(isaretle(veri, args.isaretle, args.youtube, args.instagram),
                   args.kayit)
         print(f"isaretlendi: {_anahtar(args.isaretle)}")
+        return
+
+    if args.kalan:
+        # Yalnizca sayi: is akisi bunu okuyup kuyruk tukenmeden uyariyor.
+        yapildi = yapilanlar(veri, args.platform)
+        print(sum(1 for d in dersler() if _anahtar(d["dosya"]) not in yapildi))
         return
 
     if args.plan_md is not None:

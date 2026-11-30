@@ -171,6 +171,14 @@ output/YYYY-MM-DD_ders<NN>_<slug>_v<N>.mp4
   yerine açılış bağlantısıyla birlikte yazıyor. Kuralın genel hâli:
   **yayın hattının her ön koşulu kuru çalıştırmada sınanabilmeli**;
   sınanamayan bir koşul, ilk gerçek yayında patlar.
+- **Kuyruk tükenmeden önce uyarır.** Ders bitince `gunluk-yayin.yml`
+  hata VERMEZ (ders bitmesi arıza değil) — ama o yüzden de kimse fark
+  etmez ve yayın sessizce durur. İş akışı artık her koşuda kuyruk
+  derinliğini basıyor (`yayin_sirasi.py --kalan`) ve **6 derse düşünce
+  `::warning::`** veriyor: günde iki yayınla ~3 gün, yeni ders üretmeye
+  yetecek ön bilgi. Kuyruk tamamen boşaldığında da `::notice::` değil
+  `::warning::`. Genel kural: **sessizce duran bir hat, hata veren bir
+  hattan kötüdür.**
 - **Oturumlar arası koordinasyon `content/oturumlar.yml` üzerinden yürür.**
   Altı oturum aynı kanala çalışıyor ve birbirlerini göremiyor — bu oturum
   `list_sessions`'ta altıdan yalnızca ikisini görebiliyor, yani oturum mesajı
