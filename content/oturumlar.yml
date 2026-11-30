@@ -15,7 +15,7 @@
 #   varsayim   → AAE'nin anlattığından çıkarıldı, oturum teyit etmedi
 # Bir oturum kendi satırını düzeltirse "dogrulandi" yapsın.
 
-guncelleme: "2026-11-19"
+guncelleme: "2026-11-30"
 guncelleyen: "Kanka AAE video üretimi"
 kaynak: "AAE'nin oturum listesi (ekran görüntüsü, 16.11.2026) + oturumların kendi bildirimleri"
 
@@ -28,10 +28,10 @@ kaynak: "AAE'nin oturum listesi (ekran görüntüsü, 16.11.2026) + oturumların
 platformlar:
   youtube:
     sahip: "gunluk-yayin.yml iş akışı (otomatik)"
-    nasil: "cron 20 4 ve 20 8 UTC; video publishAt ile 10:00 ve 14:00 İstanbul'a programlanır"
+    nasil: "cron 20 4 UTC; video publishAt ile 10:00 İstanbul'a programlanır"
     # Çalışma saati yayın saati DEĞİL: cron saatlerce gecikebiliyor,
     # o yüzden video private yüklenip publishAt ile kendi saatine
-    # programlanıyor. AAE 19.11: günde iki ders, 10:00 ve 14:00.
+    # programlanıyor. AAE 30.11: günde BİR ders, 10:00.
     kayit: "content/yayin_kaydi.json  (youtube alanı)"
     kim_elle_yapar: "hiç kimse — yalnız iş akışı hata verirse, sonra kaydı elle yaz"
     dogrulama: dogrulandi

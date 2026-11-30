@@ -1,9 +1,9 @@
 # Bilgisayardaki Claude'a yapıştırılacak iş emri — SECRET KURULUMU
 
-> Yazılma tarihi: **16.11.2026** · güncellendi **19.11.2026**
+> Yazılma tarihi: **16.11.2026** · güncellendi **30.11.2026**
 >
-> Değişenler: Instagram çıkarıldı (16.11) · yayın saati günde iki ders,
-> **10:00 ve 14:00** (19.11, AAE'nin isteği)
+> Değişenler: Instagram çıkarıldı (16.11) · yayın saati günde iki ders
+> oldu (19.11) · **günde BİR ders, 10:00** (30.11, AAE'nin isteği)
 >
 > **AAE, senin yapacağın tek şey:** bilgisayarındaki **Claude uygulamasını aç** →
 > **yeni bir sohbet** başlat → aşağıdaki çizgiler arasındaki metni olduğu gibi
@@ -23,7 +23,7 @@
 
 Merhaba. Bir kurulum işi var, ekranı ve tarayıcıyı kullanarak sen yapacaksın. AAE teknik değil — ona adım sorma, mümkün olan her şeyi kendin yap. Yalnızca şifre girilecek yerlerde ve "İzin Ver" kutularında ona dokundur. Yapamadığın madde olursa sebebini yaz, uydurma.
 
-**Hedef:** `eserahmetasim-cyber/Aae` deposuna **YouTube'un üç** GitHub secret'ını girmek. Bunlar girilmeden `Gunluk Yayin` iş akışı videoyu üretiyor ama hiçbir yere yüklemiyor. İş akışı günde iki kez çalışıyor ve dersleri **10:00 ile 14:00**'e (İstanbul) programlıyor.
+**Hedef:** `eserahmetasim-cyber/Aae` deposuna **YouTube'un üç** GitHub secret'ını girmek. Bunlar girilmeden `Gunluk Yayin` iş akışı videoyu üretiyor ama hiçbir yere yüklemiyor. İş akışı günde bir kez çalışıyor ve dersi **10:00**'a (İstanbul) programlıyor.
 
 - YouTube (**yapılacak**): `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`
 - Instagram (**YAPILMAYACAK**): `IG_USER_ID`, `IG_ACCESS_TOKEN` — sebebi 2. maddede, okumadan geçme
@@ -93,7 +93,7 @@ görürsen bu **beklenen** durumdur, düzeltmeye çalışma.
 3. Çalışmayı izle. Beklenen: **"YouTube secret'lari yok" uyarısı artık ÇIKMAMALI** (çıkıyorsa secret eksik ya da adı yanlış). **"Instagram secret'lari yok" uyarısı ise ÇIKMALI** — o doğru davranış, dokunma.
 4. Hata varsa logdan sebebini oku ve düzelt. Düzeltemiyorsan hatanın tam metnini AAE'ye yaz.
 
-⚠ **Gerçek yayını sen başlatma.** `kuru=evet` testi temiz geçtiyse AAE'ye haber ver: bundan sonrası bir sonraki slotta (10:00 ya da 14:00, İstanbul) YouTube'a kendiliğinden yayınlanacak. İlk gerçek yayın kararı onun.
+⚠ **Gerçek yayını sen başlatma.** `kuru=evet` testi temiz geçtiyse AAE'ye haber ver: bundan sonrası bir sonraki 10:00'da (İstanbul) YouTube'a kendiliğinden yayınlanacak. İlk gerçek yayın kararı onun.
 
 ### 4) Bitince
 
@@ -105,4 +105,4 @@ AAE'ye tek satır bildir: YouTube'un üç secret'ı girildi mi, kuru test ne ded
 
 - `gh` komutu yoksa: `https://cli.github.com/` adresinden kur, sonra `gh auth login`.
 - `pip`/`python` tanınmıyorsa: Python 3.11+ kur (`https://www.python.org/downloads/`), kurulumda **"Add Python to PATH"** işaretli olsun.
-- Google Cloud'da "quota" uyarısı görürsen: YouTube Data API'nin günlük yükleme kotası var. Bu kanal günde **iki** video yüklüyor; düşük bir kullanım. Yine de kota hatası görürsen metnini AAE'ye yaz, tahmin yürütme.
+- Google Cloud'da "quota" uyarısı görürsen: YouTube Data API'nin günlük yükleme kotası var. Bu kanal günde **bir** video yüklüyor; düşük bir kullanım. Yine de kota hatası görürsen metnini AAE'ye yaz, tahmin yürütme.
