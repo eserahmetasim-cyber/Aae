@@ -2,7 +2,7 @@
      python3 scripts/yayin_sirasi.py --plan-md > content/yayin_plani.md -->
 # Yayın planı · her gün 10:00 (İstanbul)
 
-Üretildi: 30.11.2026 11:01 · kaynak: `content/yayin_kaydi.json` + `content/dersler/`
+Üretildi: 30.11.2026 12:26 · kaynak: `content/yayin_kaydi.json` + `content/dersler/`
 
 | Ders | Başlık | YouTube | Instagram | Dosyalar |
 |---:|---|---|---|---|
