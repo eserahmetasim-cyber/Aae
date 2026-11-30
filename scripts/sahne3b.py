@@ -27,6 +27,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import uc_boyut
 from uc_boyut import Kamera, Sahne, birim, donus, isik_ayarla   # noqa: E402
 import sahne_uret as s2                              # ses + 2B yardimcilar  # noqa: E402
 import adv_motor                                  # AAE'nin onayli motoru  # noqa: E402
@@ -1088,6 +1089,35 @@ def gece_evre(t):
         hiz = 95.0 - 45.0 * s2.yumusak((u - 0.60) / 0.40)
     v = hiz / 3.6
     return hiz, v * GECE_TEPKI + v * v / (2 * GECE_YAVASLAMA)
+
+
+def golge(s, x, z, uzun=2.3, genis=0.52, zemin=None, aci=0.0, yuk=0.004):
+    """Motosikletin yere dusen golgesi.
+
+    Bu cizicide golge haritasi YOK: yuzeyler sadece Lambert + sis ile
+    boyaniyor. Golgesiz motosiklet yerin USTUNDE duruyormus gibi
+    gorunuyordu - 3B'de "yere basma" hissini veren tek sey golge.
+    Burada yapilan sey gercek bir izdusum degil, isik yonune gore
+    kaydirilmis ve uzatilmis bir elips; ucuz ve yeterli.
+
+    Kaydirma isigin kendisinden hesaplaniyor: golge isigin TERS yonune,
+    cismin yuksekliginin yatay bilesen/dikey bilesen orani kadar duser.
+    """
+    isik = uc_boyut.ISIK
+    dy = max(0.2, float(isik[1]))
+    kx = -float(isik[0]) / dy * (uzun * 0.22)
+    kz = -float(isik[2]) / dy * (uzun * 0.22)
+    taban = zemin if zemin is not None else _palet()[2]
+    renk = tuple(int(k * 0.58) for k in taban)
+    n = 18
+    noktalar = []
+    for i in range(n):
+        th = 2 * math.pi * i / n
+        ex, ez = math.cos(th) * genis / 2, math.sin(th) * uzun / 2
+        noktalar.append([x + kx + ex * math.cos(aci) - ez * math.sin(aci),
+                         yuk,
+                         z + kz + ex * math.sin(aci) + ez * math.cos(aci)])
+    s.yuzey(noktalar, renk, katman=2)
 
 
 def _yol_cubugu(s, z, renk, yari=4.2, kalin=1.3):
@@ -5224,6 +5254,7 @@ def kare_kamber3b(t):
 
     x0 = FREN_SERIT
     model, _, _ = motosiklet(0.0, _kam_tek, 0.0)
+    golge(s, x0, 0.0, zemin=asfalt, yuk=ky(x0, 0.0) + 0.004)
     # Motosiklet DIKEYE gore yatik; yol egimli oldugu icin temas noktasi
     # da yolun o noktadaki yuksekliginde.
     s.ekle(model, R=donus([0, 0, 1], -math.radians(KAM_YATIS)),
@@ -5882,7 +5913,10 @@ def kare_gorus3b(t):
 # kisilik tek sira bir grubu sollamak bir kilometreyi asiyor.
 #
 # DURUST OLALIM: kaydirilmis duzen bedava degil. CAPRAZINDAKI surucu
-# yalnizca 1 saniye onunde. Yanal kayma bunu kabul edilebilir kiliyor
+# yalnizca 1 saniye onunde - ve 50 km/h'de 1 saniye 13,89 m, yani TAM
+# OLARAK 1 saniyelik tepki yolu kadar. Caprazindaki duserse payinin
+# tamami tepkiye gidiyor, frene sifir metre kaliyor. (Bu esitlik
+# tanimdan geliyor: aralik da tepki de 1 saniye.) Yanal kayma bunu kabul edilebilir kiliyor
 # (onun izinde degilsin), ama o dusup yana savrulursa payin 1 saniye.
 # Bu yuzden duzen DUZ ve ACIK yol icindir; virajli yolda tek sira,
 # cunku orada herkesin kendi cizgisi ve gorusu icin SERIDIN TAMAMI
@@ -5911,8 +5945,8 @@ GRUP_NOKTA = {
     "kaydir": ("KAYDIRILMIŞ DÜZEN", "aralık 1 saniye oldu", True),
     "ayni":   ("KENDİ İZİNDE YİNE 2 SANİYE", "önündeki değil, onun önündeki", True),
     "boy":    ("GRUP YARIYA İNDİ", "194 metre → 97 metre", True),
-    "sollama": ("SENİ SOLLAYAN ARAÇ", "1031 m yerine 690 m yol ister", True),
-    "viraj":  ("VİRAJDA TEK SIRA", "herkesin kendi çizgisi lazım", False),
+    "sollama": ("SENİ SOLLAYAN ARAÇ", "1031 m yerine 690 m yol kat eder", True),
+    "viraj":  ("VİRAJA GİRMEDEN TEK SIRAYA", "düzen düz yol içindir", False),
 }
 GRUP_FAZ = [(4.0, "tek")]
 
@@ -5948,10 +5982,15 @@ def _grup_sema(d, px, py, pw, vurgu):
     olcek = (pw - 150) / tek                       # px/m, uzun olana gore
     for sira, (ad, L, kaydirilmis) in enumerate(
             (("TEK SIRA", tek, False), ("KAYDIRILMIŞ", kay, True))):
-        yy = py + 96 + sira * 116
+        # Satir araligi 116 -> 128, etiket yy-42 -> yy-58. OLCTUM: 24
+        # puntoluk etiket 28 px yuksek (yy-42 ile yy-14 arasi), ust sira
+        # noktalarin tepesi yy-20,2'de: 6,2 piksel cakisiyordu ve
+        # kaydirilmis satirda noktalar "97 m" yazisinin uzerine biniyordu,
+        # yani dersin ana sayisi okunmuyordu. Kadraj denetcisi buldu.
+        yy = py + 110 + sira * 128
         secili = (vurgu == kaydirilmis)
         renk = (TURUNCU if not kaydirilmis else YESIL) if secili else (84, 92, 102)
-        s2.yazi(d, (px + 24, yy - 42), f"{ad} · {GRUP_N} kişi · {L:.0f} m", 24,
+        s2.yazi(d, (px + 24, yy - 58), f"{ad} · {GRUP_N} kişi · {L:.0f} m", 24,
                 renk if secili else (120, 128, 138))
         x0 = px + 24
         d.line([(x0, yy + 34), (x0 + L * olcek, yy + 34)], fill=renk, width=4)
@@ -6006,9 +6045,11 @@ def kare_grup3b(t):
     # yeniden uretmek kareyi uc katina cikariyordu.
     model, _, _ = motosiklet(0.0, _grup_tek, 0.0)
     aralik = GRUP_V * (1.0 if kaydirilmis else 2.0)
+    golge(s, x0, 0.0, zemin=asfalt)
     s.ekle(model, t=[x0, 0.0, 0.0])
     for i in (1, 2):
         yan = (GRUP_YAN if i % 2 else -GRUP_YAN) if kaydirilmis else 0.0
+        golge(s, x0 + yan, aralik * i, zemin=asfalt)
         s.ekle(model, t=[x0 + yan, 0.0, aralik * i])
 
     # KADRAJ SAYIYLA: yatay eksen, goz 1,36 m, D=12 m.
@@ -6033,7 +6074,12 @@ def kare_grup3b(t):
     d.rounded_rectangle([(G - tw) / 2 - 28, 318, (G + tw) / 2 + 28, 396], 16,
                         fill=(0, 0, 0, 190), outline=ust_renk, width=5)
     s2.yazi(d, (G / 2, 330), etiket, 40, ust_renk, ortala=True)
-    s2.yazi(d, (G / 2, 404), aciklama, 28, (176, 182, 190), ortala=True)
+    # Alt baslik ACIK MAVI gok uzerinde kutusuzdu, kontrasti dusuktu;
+    # ders 25 ve 26'da koyu kutu var, burada unutulmus. Denetci bulgusu.
+    _tw = d.textlength(aciklama, font=s2.font(28))
+    d.rounded_rectangle([(G - _tw) / 2 - 16, 400, (G + _tw) / 2 + 16, 444], 10,
+                        fill=(0, 0, 0, 170))
+    s2.yazi(d, (G / 2, 404), aciklama, 28, (206, 212, 220), ortala=True)
 
     px, py, pw, ph = 62, 450, G - 124, 360
     d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 212),
@@ -6047,10 +6093,15 @@ def kare_grup3b(t):
                 py + 16), varsayim, 19, (124, 132, 142))
     _grup_sema(d, px, py, pw, kaydirilmis)
 
+    # "bos yol ister" YANLIS ADLANDIRMAYDI (turev denetcisinin bulgusu).
+    # 1031 m, sollayan aracin KAT ETTIGI yol. Cift yonlu tek seritli yolda
+    # gereken GORUS mesafesi bundan cok daha buyuk, cunku karsidan gelen
+    # de ayni surede yol aliyor. O hesap ders metninde; ekranda yalnizca
+    # dogrudan olculen sey yaziyor.
     sure, yol = grup_sollama(kaydirilmis)
-    alt = (f"aynı iz boşluğu {GRUP_V * 2:.1f} m = 2,0 sn".replace(".", ",")
-           + f"   ·   seni sollamak {yol:.0f} m boş yol ister")
-    s2.yazi(d, (px + 24, py + 318), alt, 22, (176, 182, 190))
+    alt = ("boy ilk sürücüden sonuncuya · aynı izde 2,0 sn · "
+           f"sollayan {yol:.0f} m yol kat eder")
+    s2.yazi(d, (px + 24, py + 316), alt, 20, (176, 182, 190))
     return im
 
 

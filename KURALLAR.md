@@ -111,6 +111,30 @@ Bu başlık **motosiklet eğitim içeriği video üretimi**. Her ders tek bir do
 - Dışarıdan görüntü alınmaz. Stok klip kullanılacaksa lisansı ticari kullanıma
   ve her iki platforma açık olmalı.
 
+## Kalite (30.11'den sonraki dersler)
+
+AAE 30.11'de yayını günde bire düşürdü ve gerekçesini söyledi: daha
+gerçekçi, daha kaliteli içerik. Kazanılan zaman şuraya harcanıyor.
+
+- **Her 3B sahnede GÖLGE var.** `sahne3b.golge(s, x, z, zemin=...)`.
+  Bu çizicide gölge haritası yok; yüzeyler yalnız Lambert + sis ile
+  boyanıyor, o yüzden gölgesiz motosiklet yerin ÜSTÜNDE duruyormuş gibi
+  görünüyordu. Eklenen şey gerçek bir izdüşüm değil: ışık yönüne göre
+  kaydırılmış ve uzatılmış bir elips. Kaydırma ışığın kendisinden
+  hesaplanıyor (`uc_boyut.ISIK`), elle verilmiyor.
+- **Render'dan ÖNCE iki bağımsız denetim.** Kontak föyü çıkınca iki alt
+  ajan paralel koşar:
+  1. **Türev denetçisi** — dersin varsayımlarını alır, sayıları KENDİ
+     türetir, sonra iddia edilenlerle karşılaştırır. Önce türetmesi,
+     sonra karşılaştırması istenir; aksi hâlde onay yanlılığı olur.
+  2. **Kadraj denetçisi** — kontak föyüne bakar, üst üste binme, taşma,
+     okunaksızlık, kesilme arar. "Bulmak için zorlama" diye yazılır.
+  Gerekçe: 17, 19, 20, 21, 22, 24, 25, 26, 27'de yerleşim çakışması
+  çıktı ve hepsini ben kendi işimi denetleyerek buldum — geç ve pahalı.
+  Bağımsız göz daha ucuz.
+- **Bulgular kayda geçer.** Denetçi haklıysa düzeltilir; haksızsa neden
+  haksız olduğu yazılır, yoksa aynı yanlış alarm geri gelir.
+
 ## İsimlendirme
 ```
 output/YYYY-MM-DD_ders<NN>_<slug>_v<N>.mp4
@@ -142,10 +166,11 @@ output/YYYY-MM-DD_ders<NN>_<slug>_v<N>.mp4
   programlanır; CI ne zaman koşarsa koşsun video tam o saatte kendiliğinden
   açılır. YouTube `publishAt`'i yalnızca `privacyStatus=private` ile kabul
   eder; istenen gizlilik public olsa bile zamanlı yayında private'a çekilir.
-- **Günde İKİ ders: 10:00 ve 14:00 (İstanbul).** AAE 19.11'de böyle istedi
-  (öncesinde günde bir ders, 09:00'daydı). İki ayrı cron var ve her biri
-  kendi slotunu taşıyor — `20 4 * * *` → 10:00, `20 8 * * *` → 14:00; iş
-  akışı hangi cron'un ateşlediğini `github.event.schedule` ile okuyor.
+- **Günde BİR ders: 10:00 (İstanbul).** AAE 30.11'de tek yayına döndü.
+  Geçmiş: 09:00 tek (16.11) → 10:00+14:00 ikili (19.11) → yine tek (30.11).
+  Sebep üretim hızı: ders başına ~45 dakika (render dahil), ikili yayın
+  kuyruğu 8 Aralık'ta boşaltıyordu. Tek cron: `20 4 * * *` → 10:00.
+  Saatler tek yerde: `yayin_sirasi.GUNLUK_SAATLER`.
   **Çalışma saati yayın saati değildir:** cron hedeften 2 saat 40 dakika
   önce başlatılıyor ki gecikmeye pay kalsın. Pay yetmezse (çalışma hedef
   saatten sonra başlarsa) `sonraki_saat()` ertesi güne kaydırır — ders
@@ -191,8 +216,8 @@ output/YYYY-MM-DD_ders<NN>_<slug>_v<N>.mp4
   kaydettiği anda YouTube iş akışı o dersi atlıyor ve ders YouTube'a hiç
   gitmiyordu.
 - **Günlük yayın bu kuralın bilinçli istisnasıdır — ama yalnızca YouTube için.**
-  `gunluk-yayin` iş akışı her gün 10:00 ve 14:00'te (İstanbul) sıradaki
-  dersi YouTube'a `public` olarak yayınlar. **Instagram zamanlanmış çalışmada
+  `gunluk-yayin` iş akışı her gün 10:00'da (İstanbul) sıradaki dersi
+  YouTube'a `public` olarak yayınlar. **Instagram zamanlanmış çalışmada
   KAPALIDIR**: AAE 16.11'de Instagram'ı başka bir oturumun her gün Instagram
   Business Suite üzerinden elle planladığını bildirdi; iş akışı da atsaydı aynı
   ders kanalda iki kez çıkardı ve Reel geri alınamaz. Elle çalıştırmada

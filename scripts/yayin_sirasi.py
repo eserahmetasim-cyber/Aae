@@ -107,10 +107,13 @@ def isaretle(veri: dict, ders_yolu: str, youtube: str = "",
 
 
 ISTANBUL = dt.timezone(dt.timedelta(hours=3))   # Turkiye yil boyu UTC+3
-# GUNDE IKI DERS: 10:00 ve 14:00 (Istanbul). AAE 19.11'de boyle istedi;
-# oncesinde gunde bir ders, 09:00'daydi. Saatler artan sirada olmali,
-# cunku plan() gunu bu sirayla dolduruyor.
-GUNLUK_SAATLER = (10, 14)
+# GUNDE BIR DERS: 10:00 (Istanbul). AAE 30.11'de boyle istedi.
+# Gecmis: 09:00 tek (16.11) -> 10:00+14:00 ikili (19.11) -> yine tek (30.11).
+# Sebep uretim hizi: ders basina ~45 dk render dahil, gunde iki yayin
+# kuyrugu 8 Aralik'ta bosaltiyordu. Tek yayin ayni kuyrugu 17 gune
+# yayiyor ve her ders icin daha cok zaman birakiyor.
+# Saatler artan sirada olmali, cunku plan() gunu bu sirayla dolduruyor.
+GUNLUK_SAATLER = (10,)
 
 
 def plan(veri: dict, platform: str = "youtube", baslangic: str = "") -> list:

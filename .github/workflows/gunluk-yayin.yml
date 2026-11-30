@@ -1,8 +1,10 @@
 name: Gunluk Yayin
 
-# GUNDE IKI DERS: 10:00 ve 14:00 (Istanbul). Siradaki dersi render edip
-# YOUTUBE'a yayinlar, sonra yayin kaydini depoya geri yazar.
-# (AAE 19.11'de boyle istedi; oncesinde gunde bir ders, 09:00'daydi.)
+# GUNDE BIR DERS: 10:00 (Istanbul). Siradaki dersi render edip YOUTUBE'a
+# yayinlar, sonra yayin kaydini depoya geri yazar.
+# (AAE 30.11'de tek yayina dondu; 19-30 Kasim arasi 10:00+14:00 ikiliydi.
+#  Sebep uretim hizi: ders basina ~45 dk, ikili yayin kuyrugu 8 Aralik'ta
+#  bosaltiyordu. Tek yayin ayni kuyrugu 17 gune yayiyor.)
 # Instagram'i bu is akisi ZAMANLANMIS calismada YAYINLAMAZ: onu baska bir
 # oturum Instagram Business Suite'ten elle planliyor (AAE, 16.11). Elle
 # calistirmada acilir kutudan secilebilir.
@@ -25,8 +27,6 @@ on:
     # basi GitHub'in en yogun slotu.
     #   04:20 UTC = 07:20 Istanbul -> publishAt 10:00 (2 sa 40 dk pay)
     - cron: "20 4 * * *"
-    #   08:20 UTC = 11:20 Istanbul -> publishAt 14:00 (2 sa 40 dk pay)
-    - cron: "20 8 * * *"
     # Pay yetmezse (calisma hedef saatten sonra baslarsa) sonraki_saat()
     # ERTESI GUNE kaydirir: ders atlanmaz, yalnizca bir gun geriye duser.
     # Bu kasitli; alternatifi yarim yuklenmis videoyu reddettirmekti.
@@ -88,19 +88,15 @@ jobs:
       # programlaniyor; CI ne zaman calisirsa calissin video tam 09:00'da
       # kendiliginden aciliyor. Elle calistirmada bos birakilirsa eski
       # davranis (hemen yayinla) gecerli.
-      # Hangi cron atesledi, o slotun saati. github.event.schedule
-      # zamanlanmis calismada tetikleyen cron ifadesini birebir veriyor.
-      # DIKKAT: asagidaki dizi yukaridaki "cron:" satiriyla HARFI HARFINE
-      # ayni olmali. Tek bosluk farkinda kosul sessizce '14:00'e duser,
-      # ilk slot yanlis saate programlanir ve is YINE success biter - yani
-      # hata kendini hic gostermez. Cron'u degistirirsen IKI YERI birden
-      # degistir. (Sistem kontrolleri oturumunun 19.11 uyarisi.)
-      # Slotu SABITLEMEK kasitli: "ilk uygun slot" mantigi iki calisma
-      # birbirine yaklasirsa ayni saate iki video koyabilirdi.
+      # Tek slot kaldigi icin cron ifadesine gore secim de kalkti.
+      # (19-30 Kasim arasi iki cron vardi ve github.event.schedule ile
+      #  eslestiriliyordu; sistem kontrolleri oturumu o eslestirmenin tek
+      #  bosluk farkinda sessizce yanlis saate dusecegini bildirmisti.
+      #  Tek slotta o risk tamamen yok.)
       YT_SAAT: >-
-        ${{ github.event_name == 'schedule'
-            && (github.event.schedule == '20 4 * * *' && '10:00' || '14:00')
+        ${{ github.event_name == 'schedule' && '10:00'
             || inputs.yayinla_saat }}
+
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4

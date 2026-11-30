@@ -14,17 +14,67 @@
 #     AYNI İZ boşluğu ikisinde de 27,8 m = 2,0 saniye
 #
 # SOLLAMA. +20 km/h farkla, grup boyu + 100 m pay kapatılacak:
-#     tek sıra    : 53 s · gereken boş yol 1031 m
-#     kaydırılmış : 36 s · gereken boş yol  690 m
+#     tek sıra    : 53,0 s · sollayan 1031 m yol kat eder
+#     kaydırılmış : 35,5 s · sollayan  690 m yol kat eder
+#
+# TÜREV DENETİMİ (30.11, bağımsız alt ajan) — üç düzeltme getirdi:
+#  1) "36 s" yuvarlamaydı; 35,5 s. 690 m zaten 35,5'ten türemişti, yani
+#     53 tam ama 36 yukarı yuvarlanmıştı. Tutarsızlık giderildi.
+#  2) "gereken boş yol" YANLIŞ ADLANDIRMA. 1031 m, sollayanın KAT ETTİĞİ
+#     yol. Çift yönlü tek şeritli yolda gereken GÖRÜŞ mesafesi bundan
+#     büyük, çünkü karşıdan gelen de aynı sürede yol alıyor. Karşıdan
+#     90 km/h varsayımıyla: tek sıra 1031 + 1325 = 2356 m, kaydırılmış
+#     690 + 888 = 1578 m. Ekranda yalnızca doğrudan ölçülen şey yazıyor
+#     ("sollayan 1031 m yol kat eder"), görüş hesabı metinde.
+#  3) Grubu ALT GRUPLARA bölmek eksikti ve asıl çözüm o. 4'erli:
+#       4 kişi tek sıra    : boy 83,3 m · sollama 33,0 s · 642 m
+#       4 kişi kaydırılmış : boy 41,7 m · sollama 25,5 s · 496 m
+#     Kaydırma problemi hafifletiyor, bölme çözüyor.
+#
+# ÖLÇÜM NOTLARI (denetimden):
+#  · Grup boyu İLK sürücüden SONUNCUYA, nokta-nokta. Motosiklet boyu
+#    (~2,1 m) eklenirse 196,5 / 99,3 m olur ve oran 0,500 yerine 0,505.
+#    Ekranda "ilk sürücüden sonuncuya" yazıyor.
+#  · 50+50 m pay saniyeye değil metreye bağlı; 50 km/h'de ~3,6 s eder,
+#    makul. Daha yüksek hızda bu pay yetersiz kalır.
+#  · Sollayanın +20 km/h'yi sabit tuttuğu varsayıldı. Gerçek sürücü gaz
+#    açar, yani 53 s TİPİK değil, kötü senaryo.
 # Ders 15 tek motosiklet için "yarım kilometre boş yol" diyordu; sekiz
 # kişilik tek sıra bir grubu sollamak bir kilometreyi aşıyor.
 #
 # DÜRÜST OLALIM: kaydırılmış düzen bedava değil. ÇAPRAZINDAKİ sürücü
-# yalnızca 1 saniye önünde. Yanal kayma bunu kabul edilebilir kılıyor
+# yalnızca 1 saniye önünde — ve 50 km/h'de 1 saniye 13,89 metre, yani
+# TAM OLARAK bir saniyelik tepki yolu kadar. Çaprazındaki düşerse payının
+# tamamı tepkiye gidiyor, frene sıfır metre kalıyor. Bu eşitlik tanımdan
+# geliyor: aralık da tepki de 1 saniye. Yanal kayma bunu kabul edilebilir kılıyor
 # (onun izinde değilsin), ama o düşüp yana savrulursa payın 1 saniye.
 # Bu yüzden düzen DÜZ ve AÇIK yol içindir; virajlı yolda tek sıra, çünkü
 # orada herkesin kendi çizgisi ve görüşü için ŞERİDİN TAMAMI gerekiyor
 # (ders 25 ve 26).
+#
+# KADRAJ DENETİMİ (30.11, bağımsız alt ajan) — üç düzeltme getirdi:
+#  1) [GERÇEK HATA] Panelde kaydırılmış satırın noktaları "97 m"
+#     etiketinin üzerine biniyordu, yani dersin ana sayısı okunmuyordu.
+#     Ölçtüm: 24 puntoluk etiket 28 px yüksek (yy−42 … yy−14), üst sıra
+#     noktaların tepesi yy−20,2 → 6,2 px çakışma. Satır aralığı 116→128,
+#     etiket yy−42→yy−58 oldu. BEN KENDİ FÖYÜMDE GÖREMEDİM.
+#  2) [GERÇEK HATA] Rozet altındaki alt başlık açık mavi gök üzerinde
+#     kutusuzdu, kontrastı düşüktü. Ders 25 ve 26'da koyu kutu vardı,
+#     burada unutulmuş. Eklendi.
+#  3) [GERÇEK HATA] "VİRAJDA TEK SIRA" diyordu ama sahne düz yol —
+#     metinle görüntü örtüşmüyordu. Başlık "VİRAJA GİRMEDEN TEK SIRAYA"
+#     oldu; zaten doğru davranış da bu, düzen virajda değil viraj
+#     öncesinde bozulur.
+#
+# YANLIŞ ALARMLAR (kayda geçiyor ki geri dönmesin):
+#  · "Açılış kartında panel başlığın arkasından okunuyor" — kart
+#    bilerek %88 opak (`make_training_video.sh`), 27 dersin hepsinde
+#    aynı. Tasarım, hata değil.
+#  · "Kapanış karesinde @aae_motorcycle ortada, alt bantta değil" —
+#    kapanış kartının tasarımı bu ve 27 dersin hepsinde aynı. Tek ders
+#    için değiştirmek seriyi tutarsız yapardı.
+#  · "Panel üst satırı çok küçük" — varsayım satırı bilerek küçük:
+#    bulunması şart ama baskın olmamalı. Tüm derslerde aynı.
 #
 # SAHNEDEN ÇIKAN GÖZLEM: kamerayı şerit içinde 0,9 m yana kaydırmak
 # gerekti, çünkü tam arkadan bakınca tek sıra düzeninde öndeki sürücüler
@@ -58,8 +108,8 @@ adimlar:
   - { t: 12, sure: 7, metin: "2 · Kaydırılmış düzende aralık 1 saniye" }
   - { t: 20, sure: 7, metin: "3 · Kendi izinde yine 2 saniye: onun önündeki" }
   - { t: 28, sure: 7, metin: "4 · Grup yarıya indi: 194 metre → 97 metre" }
-  - { t: 36, sure: 7, metin: "5 · Seni sollayan araç 1031 yerine 690 m ister" }
-  - { t: 44, sure: 7, metin: "6 · Virajda tek sıra: herkesin kendi çizgisi lazım" }
+  - { t: 36, sure: 7, metin: "5 · Sollayan 1031 yerine 690 metre yol kat eder" }
+  - { t: 44, sure: 7, metin: "6 · Viraja girmeden tek sıraya: düzen düz yol içindir" }
 
 youtube:
   baslik: "Grupta Kaydırılmış Düzen: Aynı Güvenlik, Yarı Boy | Yol Okulu #27"
@@ -92,8 +142,20 @@ youtube:
     +20 km/h farkla gelen bir araç, grup boyunu artı önde ve arkada
     50'şer metre payı kapatacak:
 
-      tek sıra    → 53 saniye · 1031 metre boş yol
-      kaydırılmış → 36 saniye ·  690 metre boş yol
+      tek sıra    → 53,0 saniye · sollayan 1031 metre yol kat eder
+      kaydırılmış → 35,5 saniye · sollayan  690 metre yol kat eder
+
+    DİKKAT, BU SAYI "BOŞ YOL" DEĞİL. 1031 metre, sollayan aracın kat
+    ettiği yol. Çift yönlü tek şeritli yolda gereken GÖRÜŞ mesafesi
+    bundan büyüktür, çünkü karşıdan gelen de aynı sürede yol alır.
+    Karşıdan 90 km/h'lik bir araç varsayarsak:
+
+      tek sıra    → 1031 + 1325 = 2356 metre görüş
+      kaydırılmış →  690 +  888 = 1578 metre görüş
+
+    İki kilometreden uzun bir görüş çoğu yolda yoktur. Yani sekiz
+    kişilik tek sıra bir grup, çift yönlü yolda pratikte SOLLANAMAZ —
+    ve arkandaki sürücü bunu bilmiyorsa yarısını bulup girer.
 
     Ders 15'te tek motosiklet için "yarım kilometre boş yol ister"
     demiştik. Sekiz kişilik tek sıra bir grubu sollamak bir kilometreyi
@@ -103,7 +165,11 @@ youtube:
     BEDAVA DEĞİL — BUNU ATLAMA
     Kaydırılmış düzende çaprazındaki sürücü yalnızca 1 saniye önünde.
     Yanal kayma bunu kabul edilebilir kılıyor, çünkü onun izinde
-    değilsin. Ama o düşüp yana savrulursa payın bir saniye. Bu yüzden:
+    değilsin. Ama bir hesap yap: 50 km/h'de 1 saniye 13,89 metre — ve
+    bir saniyelik tepki yolun da tam olarak 13,89 metre. Yani çaprazındaki
+    düşer de yana savrulursa payının TAMAMI tepkiye gider, frene sıfır
+    metre kalır. Eşitlik tesadüf değil, tanımdan geliyor: aralık da
+    tepki de bir saniye. Bu yüzden:
 
     • Kaydırılmış düzen DÜZ ve AÇIK yol içindir.
     • Virajlı yolda TEK SIRA. Orada herkesin kendi çizgisi (Ders 25) ve
@@ -118,7 +184,20 @@ youtube:
     Bu bir çizim sorunu değil, düzenin kendisi — tek sırada öndeki seni
     kapatır. Kaydırılmış düzende öndekileri görürsün.
 
+    ASIL ÇÖZÜM: GRUBU BÖL
+    Kaydırılmış düzen problemi hafifletiyor, çözmüyor. Sekiz kişiyi
+    dörderli iki alt gruba bölüp aralarına sollama boşluğu bırakırsan:
+
+      4 kişi tek sıra    → boy 83,3 m · sollama 33,0 s · 642 m
+      4 kişi kaydırılmış → boy 41,7 m · sollama 25,5 s · 496 m
+
+    Dörderli kaydırılmış bir alt grup, sekiz kişilik kaydırılmış grubun
+    sollama süresini 35,5 saniyeden 25,5'e indiriyor. Büyük gruplarda
+    bölmek, düzenden daha çok kazandırır.
+
     KURAL
+    • Kalabalık grubu dörderli alt gruplara böl, aralarına sollama
+      boşluğu bırak.
     • Düzeni grup başlarken konuşun; yolda anlaşılmaz.
     • En deneyimsiz sürücü ikinci sırada: hem görünür hem korunur.
     • Düzen bozulursa herkes tek sıraya döner, sonra yeniden kurulur.
@@ -155,16 +234,27 @@ instagram:
     aynı iz boşluğu ikisinde de 2,0 saniye
 
     SENİ SOLLAYAN ARAÇ (+20 km/h, önde+arkada 50'şer m pay)
-    tek sıra → 53 sn · 1031 m boş yol
-    kaydırılmış → 36 sn · 690 m boş yol
+    tek sıra → 53,0 sn · sollayan 1031 m yol kat eder
+    kaydırılmış → 35,5 sn · sollayan 690 m yol kat eder
+
+    BU "BOŞ YOL" DEĞİL. Çift yönlü yolda gereken GÖRÜŞ daha büyük,
+    çünkü karşıdan gelen de yol alıyor. Karşıdan 90 km/h ile:
+    tek sıra → 2356 m görüş · kaydırılmış → 1578 m görüş
+    İki kilometrelik görüş çoğu yolda yok. Yani sekiz kişilik tek sıra
+    çift yönlü yolda pratikte SOLLANAMAZ.
 
     Ders 15 tek motosiklet için "yarım kilometre" demişti. Sekiz kişilik
     tek sırayı sollamak bir kilometreyi aşıyor. Arkandaki o yolu
     bulamazsa yarısını bulup girer. Grubu kısaltmak sadece sizin işiniz
     değil.
 
-    BEDAVA DEĞİL: çaprazındaki sürücü yalnız 1 saniye önünde. Onun
-    izinde değilsin, ama düşüp yana savrulursa payın bir saniye.
+    BEDAVA DEĞİL: çaprazındaki sürücü yalnız 1 saniye önünde. 50 km/h'de
+    1 saniye 13,89 m — ve tepki yolun da tam 13,89 m. Yani o düşerse
+    payının TAMAMI tepkiye gider, frene sıfır metre kalır. Tesadüf değil,
+    tanımdan: aralık da tepki de bir saniye.
+
+    ASIL ÇÖZÜM GRUBU BÖLMEK: 4'erli alt gruplarda sollama 35,5 sn yerine
+    25,5 sn. Kaydırma hafifletiyor, bölme çözüyor.
 
     O YÜZDEN: kaydırılmış düzen DÜZ ve AÇIK yol içindir. Virajlı yolda
     TEK SIRA — orada herkesin kendi çizgisi (Ders 25) ve kendi görüşü
