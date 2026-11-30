@@ -27,6 +27,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import uc_boyut
 from uc_boyut import Kamera, Sahne, birim, donus, isik_ayarla   # noqa: E402
 import sahne_uret as s2                              # ses + 2B yardimcilar  # noqa: E402
 import adv_motor                                  # AAE'nin onayli motoru  # noqa: E402
@@ -1088,6 +1089,35 @@ def gece_evre(t):
         hiz = 95.0 - 45.0 * s2.yumusak((u - 0.60) / 0.40)
     v = hiz / 3.6
     return hiz, v * GECE_TEPKI + v * v / (2 * GECE_YAVASLAMA)
+
+
+def golge(s, x, z, uzun=2.3, genis=0.52, zemin=None, aci=0.0, yuk=0.004):
+    """Motosikletin yere dusen golgesi.
+
+    Bu cizicide golge haritasi YOK: yuzeyler sadece Lambert + sis ile
+    boyaniyor. Golgesiz motosiklet yerin USTUNDE duruyormus gibi
+    gorunuyordu - 3B'de "yere basma" hissini veren tek sey golge.
+    Burada yapilan sey gercek bir izdusum degil, isik yonune gore
+    kaydirilmis ve uzatilmis bir elips; ucuz ve yeterli.
+
+    Kaydirma isigin kendisinden hesaplaniyor: golge isigin TERS yonune,
+    cismin yuksekliginin yatay bilesen/dikey bilesen orani kadar duser.
+    """
+    isik = uc_boyut.ISIK
+    dy = max(0.2, float(isik[1]))
+    kx = -float(isik[0]) / dy * (uzun * 0.22)
+    kz = -float(isik[2]) / dy * (uzun * 0.22)
+    taban = zemin if zemin is not None else _palet()[2]
+    renk = tuple(int(k * 0.58) for k in taban)
+    n = 18
+    noktalar = []
+    for i in range(n):
+        th = 2 * math.pi * i / n
+        ex, ez = math.cos(th) * genis / 2, math.sin(th) * uzun / 2
+        noktalar.append([x + kx + ex * math.cos(aci) - ez * math.sin(aci),
+                         yuk,
+                         z + kz + ex * math.sin(aci) + ez * math.cos(aci)])
+    s.yuzey(noktalar, renk, katman=2)
 
 
 def _yol_cubugu(s, z, renk, yari=4.2, kalin=1.3):
@@ -5224,6 +5254,7 @@ def kare_kamber3b(t):
 
     x0 = FREN_SERIT
     model, _, _ = motosiklet(0.0, _kam_tek, 0.0)
+    golge(s, x0, 0.0, zemin=asfalt, yuk=ky(x0, 0.0) + 0.004)
     # Motosiklet DIKEYE gore yatik; yol egimli oldugu icin temas noktasi
     # da yolun o noktadaki yuksekliginde.
     s.ekle(model, R=donus([0, 0, 1], -math.radians(KAM_YATIS)),
@@ -6006,9 +6037,11 @@ def kare_grup3b(t):
     # yeniden uretmek kareyi uc katina cikariyordu.
     model, _, _ = motosiklet(0.0, _grup_tek, 0.0)
     aralik = GRUP_V * (1.0 if kaydirilmis else 2.0)
+    golge(s, x0, 0.0, zemin=asfalt)
     s.ekle(model, t=[x0, 0.0, 0.0])
     for i in (1, 2):
         yan = (GRUP_YAN if i % 2 else -GRUP_YAN) if kaydirilmis else 0.0
+        golge(s, x0 + yan, aralik * i, zemin=asfalt)
         s.ekle(model, t=[x0 + yan, 0.0, aralik * i])
 
     # KADRAJ SAYIYLA: yatay eksen, goz 1,36 m, D=12 m.
