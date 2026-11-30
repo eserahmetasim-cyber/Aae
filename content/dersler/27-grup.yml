@@ -108,7 +108,7 @@ adimlar:
   - { t: 12, sure: 7, metin: "2 · Kaydırılmış düzende aralık 1 saniye" }
   - { t: 20, sure: 7, metin: "3 · Kendi izinde yine 2 saniye: onun önündeki" }
   - { t: 28, sure: 7, metin: "4 · Grup yarıya indi: 194 metre → 97 metre" }
-  - { t: 36, sure: 7, metin: "5 · Seni sollayan araç 1031 yerine 690 m ister" }
+  - { t: 36, sure: 7, metin: "5 · Sollayan 1031 yerine 690 metre yol kat eder" }
   - { t: 44, sure: 7, metin: "6 · Viraja girmeden tek sıraya: düzen düz yol içindir" }
 
 youtube:
