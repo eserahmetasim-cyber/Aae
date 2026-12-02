@@ -63,15 +63,32 @@ Gerekçe panelde yazılı; işin o gerekçeyi bulmak.
 
 ### 1) ⚠ EN ÖNEMLİ ADIM — red gerekçesini oku
 
-1. Sol menü **Siteler** (İngilizce panelde **Sites**).
-2. `saemuhendislik.com` satırına bas / detayını aç.
-3. Orada ne yazıyorsa **harfi harfine** yaz. "Hazır değil" demesi yetmez —
-   altındaki gerekçe satırını, politika adını, kırmızı/sarı uyarıyı,
-   "Neler yapmalıyım" bağlantısının arkasındaki metni de oku ve yaz.
-4. Ekran görüntüsü alabiliyorsan al.
+⚠ **02.12 DÜZELTMESİ — ÖNCE BUNU OKU.** Bu kağıdın eski hâli yalnız
+**Siteler** sayfasına bakmanı söylüyordu. **Yanlıştı** ve AAE o yüzden
+gerekçeyi bulamadı. Google'ın kendi yardım sayfalarına göre: **Siteler
+sayfası yalnızca DURUMU gösterir** (onay durumu + `ads.txt` durumu); somut
+gerekçe **Politika merkezi**nde (İngilizce: **Policy center**) yazılı.
+
+1. **Politika merkezi**ne git — asıl yer burası. Sol menüde doğrudan
+   görünmüyorsa panelin **arama kutusuna** "Politika merkezi" (ya da
+   "Policy center") yaz; menü düzeni hesaba göre değişiyor, ezberden
+   arama yapma.
+2. `saemuhendislik.com` için listelenen **her** maddeyi **harfi harfine**
+   yaz: politikanın adı, etkilenen sayfa adresleri, tarih, durum.
+   Ekran görüntüsü alabiliyorsan al.
+3. Sonra sol menü **Siteler** (**Sites**) → `saemuhendislik.com` satırı:
+   buradaki **durum** metnini ve **`ads.txt` durumunu** da yaz.
+4. ⚠ **Politika merkezi BOŞSA bu da bir cevaptır, "bulamadım" deme —
+   "Politika merkezi boş" diye yaz.** Google'ın "siteniz reklam göstermeye
+   hazır değil" sayfası dört sebep sayıyor: (a) reklam kodu eksik/yarım,
+   (b) siteye erişilemiyor, (c) yeterli özgün içerik yok / kötü kullanıcı
+   deneyimi, (d) politika ihlali. **(a), (b) ve (c) 25.11 ve 02.12'de
+   ölçümle elendi** (aşağıdaki tablo + Google tarayıcıları siteyi 200 ile
+   görüyor, Cloudflare engeli yok). Yani politika merkezi boşsa geriye
+   inceleme kuyruğunda bekliyor olması kalıyor; bunu bilmek de ilerleme.
 
 **Bu madde bitmeden aşağıdakilere geçme.** Gerekçeyi bilmeden yapılacak her
-şey tahmin olur ve 12 gündür kaybedilen zamanı daha da uzatır.
+şey tahmin olur.
 
 ### 2) Gerekçeye göre çöz — panelden çözülebilenler
 
