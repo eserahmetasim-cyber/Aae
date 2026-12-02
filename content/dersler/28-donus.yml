@@ -47,6 +47,36 @@
 #     verdicti de rahat değil: fazlalık 1,2 sn = 16,7 m, mesafeyi %17
 #     yanlış tahmin etmek onu bitirir.
 #
+# KADRAJ DENETİMİ (02.12, bağımsız alt ajan, RENDER'DAN ÖNCE) — beş
+# düzeltme getirdi, hepsi render edilmeden uygulandı:
+#  1) "GEÇME" karar kutusuna sığmıyordu. Kutu "GEÇ"e göre kurulmuş;
+#     ölçtüm: GEÇME 72 puntoda 282 px, kutu 300 px, yani iki yanda
+#     10'ar piksel. Kutu 390 px, yazı 64 punto (250 px) oldu ve kutu
+#     panelin dikey ortasına alındı.
+#  2) Varsayım satırı 20 puntoydu ve telefonda okunmuyordu. Bu satır
+#     bütün hesabın dayandığı varsayımı taşıyor — okunmayan bir açıklama
+#     açıklama değildir. 24 punto (828 px, panel içi 908). Ders 27'de
+#     aynı uyarıyı "bilerek küçük" diye kapatmıştım; YANLIŞ KARARDI,
+#     iki ayrı denetçi aynı şeyi söyledi.
+#  3) Tablo panelin sadece sol %58'ini kullanıyordu, sağı bomboştu.
+#     Sütunlar yayıldı.
+#  4) Üçüncü sütunun başlığı yoktu: "metre" fazında 83/117/150/183
+#     GEREKEN mesafe, yeter/yetmez ise 100 metreye göre — okuyucu bunu
+#     ancak önceki kareden hatırlarsa anlıyordu. "100 METRE YETER Mİ"
+#     başlığı eklendi.
+#  5) "aynı yol, iki katı hız" yanlıştı: 50 → 90 = 1,8 kat. Ekranda iki
+#     sayı da dururken çelişiyordu. "1,8 katı hız" oldu.
+#
+# YANLIŞ ALARMLAR (kayda geçiyor ki geri dönmesin):
+#  · "Adım yazısı bandının zemini düz değil, yazı beyaz şeridi kestiği
+#    yerde kaybolur" — render adım yazısının arkasına opak kutu koyuyor
+#    (make_training_video.sh: box=1:boxcolor=ZEMIN@0.80:boxborderw=22).
+#    Denetçi föyden bunu göremeyeceğini kendisi yazdı.
+#  · "Kavşakta motosiklet, dur çizgisi, kesişen yol görünmüyor" —
+#    kasıtlı. Kamera bekleyen sürücünün gözü; birinci şahıs bakışta
+#    kendini görmezsin. Denetçi de "kadraj hatası saymıyorum" dedi.
+#  · "Orta üçte bir seyrek" — gökyüzü ve yol; çekimin doğası.
+#
 # NE SÖYLENMİYOR: 4 saniye bir varsayım, ölçüm değil — yaş zemin, yük,
 # yokuş ve kalkışta stop etme ihtimali içinde yok. Katılmalı dönüş için
 # gereken ek süreye rakam verilmiyor. İki aşamalı geçişin (refüjde

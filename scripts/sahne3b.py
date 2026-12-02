@@ -6284,7 +6284,10 @@ DON_NOKTA = {
     # Alt baslik once "ayni mesafe, yari sure" diyordu ama mesafe CANLI
     # degisiyor, yani ekranda ayni mesafe gorunmuyordu. Gercek
     # karsilastirma "ayni" fazinda, orada arac 100 m'de donuk duruyor.
-    "doksan": ("AYNI YOL · 90 km/h", "aynı yol, iki katı hız", 90, False),
+    # "iki kati hiz" YANLISTI: 50 -> 90 = 1,8 kat. Ekranda iki sayi da
+    # duruyorken alt yazinin "iki kati" demesi celisiyordu. (Kadraj
+    # denetcisinin bulgusu.)
+    "doksan": ("AYNI YOL · 90 km/h", "aynı yol, 1,8 katı hız", 90, False),
     # Basliklar turev denetiminden sonra keskinlestirildi:
     #  - "100 metre yeter mi" sorusunun TAM cevabi var: 100/v >= 6
     #    cozulunce v <= 16,667 m/s = tam 60,0 km/h. Ezberlenecek tek sayi.
@@ -6422,26 +6425,38 @@ def kare_donus3b(t):
                         outline=(92, 102, 112), width=4)
     varsayim = (f"varsayım: geçiş {DON_GECIS:.0f} sn (KENDİ motorunla ölç) + "
                 f"pay {DON_PAY:.0f} sn = {don_gereken():.0f} sn")
-    s2.yazi(d, (px + 24, py + 14), varsayim, 20, (124, 132, 142))
+    # 20 punto telefonda okunmuyordu ve bu satir butun hesabin dayandigi
+    # varsayimi tasiyor - okunmayan bir aciklama aciklama degildir.
+    # 24 puntoda 828 px, panel ici 908: siğiyor. (Iki ayri kadraj
+    # denetcisi de ayni seyi soyledi; ders 27'de "bilerek kucuk" diye
+    # kapatmistim, yanlis karardi.)
+    s2.yazi(d, (px + 24, py + 12), varsayim, 24, (142, 150, 160))
 
     if anahtar in ("ayni", "metre"):
         # Tablo: dort hiz yan yana. Tek satirda dort sutun.
+        # Sutunlar panele YAYILDI: oncesinde icerik x 88-556 arasindaydi
+        # ve panelin sag %42'si bombostu. Ayrica ucuncu sutunun basligi
+        # yoktu: "metre" fazinda 83/117/150/183 GEREKEN mesafeyi
+        # gosteriyor, yeter/yetmez ise 100 metreye gore - okuyucu bunu
+        # ancak onceki kareden hatirlarsa anliyordu. Artik yazili.
+        s0, s1, s2x = px + 30, px + 330, px + 650
         basliklar = ("HIZ", "100 m KAÇ SANİYE" if anahtar == "ayni"
-                     else f"{don_gereken():.0f} SANİYE KAÇ METRE")
-        s2.yazi(d, (px + 24, py + 52), basliklar[0], 24, (150, 155, 162))
-        s2.yazi(d, (px + 230, py + 52), basliklar[1], 24, (150, 155, 162))
+                     else f"{don_gereken():.0f} SANİYE KAÇ METRE",
+                     "100 METRE YETER Mİ")
+        for sx_, bas in ((s0, basliklar[0]), (s1, basliklar[1]),
+                         (s2x, basliklar[2])):
+            s2.yazi(d, (sx_, py + 56), bas, 22, (150, 155, 162))
         for i, h in enumerate(DON_HIZLAR):
             yy = py + 92 + i * 56
             sr = don_sure(100.0, h)
             iyi = sr >= don_gereken()
-            s2.yazi(d, (px + 24, yy), f"{h} km/h", 32, (206, 212, 220))
+            s2.yazi(d, (s0, yy), f"{h} km/h", 32, (206, 212, 220))
             if anahtar == "ayni":
                 metin = f"{sr:.2f} sn".replace(".", ",")
             else:
                 metin = f"{don_bosluk(h):.0f} m"
-            s2.yazi(d, (px + 230, yy), metin, 32,
-                    YESIL if iyi else KIRMIZI)
-            s2.yazi(d, (px + 400, yy + 6), "yeter" if iyi else "yetmez", 24,
+            s2.yazi(d, (s1, yy), metin, 32, YESIL if iyi else KIRMIZI)
+            s2.yazi(d, (s2x, yy + 6), "yeter" if iyi else "yetmez", 28,
                     YESIL if iyi else KIRMIZI)
         # Esik: 100/v = 6 -> v = 16,667 m/s = TAM 60,0 km/h.
         # Tablo dort hiz gosteriyor ama sinirin tam nerede oldugunu
@@ -6460,17 +6475,23 @@ def kare_donus3b(t):
                     ("SANA ULAŞMA", f"{sure:.1f} sn".replace(".", ","),
                      ust_renk),
                     ("GEREKEN", f"{don_gereken():.0f} sn", (150, 155, 162)))
+        # Degerler SOLA dayali: ortalaninca sutun tirtikli duruyordu ve
+        # "110 km/h" gibi uc haneli deger etikete 20 piksele kadar
+        # yaklasiyordu.
         for i, (ad, deger, renk) in enumerate(satirlar):
-            yy = py + 56 + i * 64
-            s2.yazi(d, (px + 24, yy + 10), ad, 24, (150, 155, 162))
-            s2.yazi(d, (px + 320 - d.textlength(deger, font=s2.font(34)) / 2,
-                        yy), deger, 34, renk)
+            yy = py + 60 + i * 64
+            s2.yazi(d, (px + 30, yy + 10), ad, 24, (150, 155, 162))
+            s2.yazi(d, (px + 330, yy), deger, 34, renk)
+        # Karar kutusu "GEÇ" olcusune gore kurulmustu; "GEÇME" 72 puntoda
+        # 282 px ve kutuya 10 piksel kala giriyordu. Kutu 300 -> 390,
+        # yazi 72 -> 64 (250 px) ve kutu dikeyde panelin ortasina alindi.
         karar = "GEÇ" if yeter else "GEÇME"
-        kw2 = 300
-        d.rounded_rectangle([px + pw - 24 - kw2, py + 70, px + pw - 24,
-                             py + 70 + 150], 16, fill=ust_renk + (46,),
+        kw2, kh2 = 390, 150
+        ky2 = py + (ph - kh2) / 2
+        d.rounded_rectangle([px + pw - 24 - kw2, ky2, px + pw - 24,
+                             ky2 + kh2], 16, fill=ust_renk + (46,),
                             outline=ust_renk, width=5)
-        s2.yazi(d, (px + pw - 24 - kw2 / 2, py + 112), karar, 72, ust_renk,
+        s2.yazi(d, (px + pw - 24 - kw2 / 2, ky2 + 40), karar, 64, ust_renk,
                 ortala=True)
     return im
 
