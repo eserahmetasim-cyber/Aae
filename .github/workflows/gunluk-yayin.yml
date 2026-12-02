@@ -169,6 +169,26 @@ jobs:
             echo "::warning::KUYRUK AZALIYOR - yalnizca $KALAN ders kaldi, gunde iki yayinla yaklasik $(( (KALAN + 1) / 2 )) gun. Yeni ders uretilmeli."
           fi
 
+      # SAHNE SAGLIK DENETIMI. 19 Kasim'da ders 12'nin faz blogu ders 13
+      # yazilirken kazara silindi ve hata 13 GUN sessizce bekledi: kuyruk
+      # o derse gelene kadar sahne hic calistirilmadi. 1 Aralik'ta gunluk
+      # yayin "NameError" ile dustu ve o gunun yayini kayboldu.
+      # Bu adim her sahneden bir kare uretmeyi deniyor (~30 sn). Kosuyu
+      # DUSURMUYOR: bozuk sahne bugunku ders degilse diger dersler
+      # yayinlanmaya devam etmeli. Bugunku dersse render adimi zaten
+      # kendi hatasiyla duser.
+      - name: Sahne saglik denetimi
+        if: steps.sec.outputs.bos != 'evet'
+        run: |
+          set +e
+          RAPOR="$(python3 scripts/sahne_denetim.py 2>&1)"
+          KOD=$?
+          set -e
+          echo "$RAPOR"
+          if [ "$KOD" != "0" ]; then
+            echo "::warning::BOZUK SAHNE VAR — $(echo "$RAPOR" | grep 'sahne bozuk')"
+          fi
+
       # Yayindan ONCE sistem denetimi. Cikis kodu 2 = CAKISMA (ayni ders
       # ayni platformda iki kez kayitli, ya da bir ders dis bir yayinla
       # ayni konu). O durumda is akisi DURUR - yanlis yayin, yapilmamis

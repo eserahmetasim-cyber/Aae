@@ -132,6 +132,15 @@ gerçekçi, daha kaliteli içerik. Kazanılan zaman şuraya harcanıyor.
   Gerekçe: 17, 19, 20, 21, 22, 24, 25, 26, 27'de yerleşim çakışması
   çıktı ve hepsini ben kendi işimi denetleyerek buldum — geç ve pahalı.
   Bağımsız göz daha ucuz.
+- **`sahne3b.py`'ye her dokunuşta `scripts/sahne_denetim.py` koşar.**
+  Her sahneden bir kare üretmeyi dener (~30 sn, 28 sahne). Sebebi:
+  19 Kasım'da ders 12'nin faz bloğu, ders 13 yazılırken kazara silindi
+  ve hata **13 gün sessizce bekledi** — kuyruk o derse gelene kadar o
+  sahne hiç çalıştırılmadı. 1 Aralık'ta günlük yayın `NameError` ile
+  düştü ve o günün yayını kayboldu. Tek kare üretmek bu sınıfın
+  tamamını yakalıyor: eksik ad, bozuk imza, kırık veri.
+  İş akışında da var ama koşuyu **düşürmüyor**: bozuk sahne bugünkü
+  ders değilse diğer dersler yayınlanmaya devam etmeli.
 - **Bulgular kayda geçer.** Denetçi haklıysa düzeltilir; haksızsa neden
   haksız olduğu yazılır, yoksa aynı yanlış alarm geri gelir.
 

@@ -3888,6 +3888,115 @@ def kare_takip3b(t):
     return im
 
 
+# GERI YUKLENDI (02.12). Bu blok 19 Kasim'da ders 12 ile eklendi
+# (6d75f1a), ders 13 yazilirken KAZARA silindi (f650b62) ve 13 gun
+# sessizce bekledi: kuyruk ders 12'ye gelene kadar hic calistirilmadi.
+# 01.12 22:52 UTC'de zamanlanmis kosu "NameError: kavsak_faz_ayarla"
+# ile dustu. Blogun TAMAMI 6d75f1a'dan oldugu gibi geri alindi; o
+# surumle uretilen video kutuphanede zaten onayli, yani dogru surum bu.
+# ---------------------------------------------------------------------------
+#  KAVSAK: KARSIDAN GELIP SOLA DONEN ARAC
+# ---------------------------------------------------------------------------
+# Kaynaklar ikincil: NHTSA ve IIHS verisini ozetleyen guvenlik/hukuk siteleri,
+# Hurt Report (1981) ve MAIDS (1999-2000) ozetleri, "looked but failed to see"
+# yazini (SMARTER/Science of Being Seen derlemeleri).
+# Hepsi ayni DESENDE birlesiyor: cok araclili motosiklet kazalarinin en
+# yaygin tipi, karsidan gelen aracin motosikletin onunden sola donmesidir ve
+# surucu sonra "gormedim" der. Ama ORAN kaynaktan kaynaga degisiyor (%36,
+# %42, %46, %53 - hepsi farkli paydayla). Birincil belgelere bu ortamdan
+# erisilemedi; bu yuzden derste RAKAM YOK, yalnizca davranis ogretiliyor.
+KAVSAK_DONGU = 11.0
+KAVSAK_R = 7.0              # arabanin donus yaricapi (m)
+KAVSAK_SERIT = -2.1         # karsi seridin ortasi
+KAVSAK_BAS = 82.0           # dongu basinda kavsagin uzakligi (m)
+KAVSAK_YAY0, KAVSAK_YAY1 = 6.4, 8.6    # donusun basi ve sonu (sn)
+
+KAVSAK_NOKTA = {
+    "yavasla": ("GAZI KES", "kavşağa girmeden"),
+    "onteker": ("ÖN TEKERE BAK", "ilk kıpırdayan o"),
+    "goz":     ("GÖZ TEMASI SÖZ DEĞİL", "bakmak görmek değil"),
+    "fren":    ("PARMAKLAR FRENDE", "basma, hazır bekle"),
+    "bosluk":  ("KAÇIŞ BOŞLUĞU", "önceden seç"),
+    "duz":     ("FREN DÜZ ÇİZGİDE", "yatıkken değil"),
+}
+KAVSAK_SIRA = list(KAVSAK_NOKTA)
+KAVSAK_FAZ = [(4.0, "yavasla")]
+
+
+def kavsak_faz_ayarla(metin):
+    """sahne_fazlari: "4:yavasla, 11:onteker, ..." """
+    global KAVSAK_FAZ
+    if not metin:
+        return
+    f = []
+    for parca in metin.split(","):
+        t_str, _, ad = parca.strip().partition(":")
+        ad = ad.strip()
+        if ad not in KAVSAK_NOKTA:
+            raise SystemExit(f"HATA: bilinmeyen kavsak noktasi '{ad}'")
+        f.append((float(t_str), ad))
+    KAVSAK_FAZ = sorted(f)
+
+
+def kavsak_evre(t):
+    ad, bas = KAVSAK_FAZ[0][1], KAVSAK_FAZ[0][0]
+    for z, a in KAVSAK_FAZ:
+        if t >= z:
+            ad, bas = a, z
+    return ad, yumusak((t - bas) / 0.5)
+
+
+def _kavsak_yol(u):
+    """(alinan_yol, hiz). Kavsaga yaklasirken yavasla, gectikten sonra ac."""
+    if u < 3.0:
+        return 12.0 * u, 12.0
+    if u < 5.5:
+        k = u - 3.0
+        return 36.0 + 12.0 * k - 1.0 * k * k, 12.0 - 2.0 * k
+    if u < 8.0:
+        k = u - 5.5
+        return 59.75 + 7.0 * k - 0.8 * k * k, 7.0 - 1.6 * k
+    k = u - 8.0
+    return 72.25 + 3.0 * k + (4.0 / 3.0) * k * k, 3.0 + (8.0 / 3.0) * k
+
+
+def _kavsak_araba(u, kz):
+    """(x, z, sapma). Karsi seritte yaklasir, sonra onumuzden SOLA doner.
+
+    Bizim yonumuz +z ve sag seritte gidiyoruz, yani +z'ye bakanin sagi +x.
+    Karsidan gelen arac -z'ye bakar; onun SOLU +x'tir - yani sola donusu
+    tam bizim seridimizin ustunden gecer. Dersin butun olayi bu."""
+    if u < KAVSAK_YAY0:
+        p = u / KAVSAK_YAY0
+        return KAVSAK_SERIT, kz + KAVSAK_R + 40.0 * (1.0 - p) ** 1.6, math.pi
+    if u < KAVSAK_YAY1:
+        p = yumusak((u - KAVSAK_YAY0) / (KAVSAK_YAY1 - KAVSAK_YAY0))
+        th = math.pi + 0.5 * math.pi * p
+        cx, cz = KAVSAK_SERIT + KAVSAK_R, kz + KAVSAK_R
+        return cx + KAVSAK_R * math.cos(th), cz + KAVSAK_R * math.sin(th), -th
+    return (KAVSAK_SERIT + KAVSAK_R + 9.0 * (u - KAVSAK_YAY1), kz,
+            -1.5 * math.pi)
+
+
+def _halka(d, kamera, nokta, renk, kalinlik=7):
+    """3B noktanin ustune ekranda halka. Yaricap uzakliga gore kuculur."""
+    kn = kamera.kameraya(np.array([nokta], dtype=float))
+    if kn[0, 2] <= 0.4:
+        return None
+    r = max(20.0, min(95.0, 760.0 / kn[0, 2]))
+    x, y = kamera.ekrana(kn)[0]
+    d.ellipse([x - r, y - r, x + r, y + r], outline=(*renk, 235), width=kalinlik)
+    return x, y, r
+
+
+def _yol_kutusu(s, x0, x1, z0, z1, renk, kalin=0.16):
+    """Asfaltin ustune cizilen dikdortgen cerceve (kacis boslugu)."""
+    for a, b, c, e in ((x0, x1, z0, z0 + kalin), (x0, x1, z1 - kalin, z1),
+                       (x0, x0 + kalin, z0, z1), (x1 - kalin, x1, z0, z1)):
+        s.yuzey([[a, 0.03, c], [b, 0.03, c], [b, 0.03, e], [a, 0.03, e]],
+                renk, katman=2)
+
+
 def kare_kavsak3b(t):
     """Yuksek 3/4 gorus: karsidan gelen arac kavsakta onumuze doner."""
     anahtar, _ = kavsak_evre(t)
