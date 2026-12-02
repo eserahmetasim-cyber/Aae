@@ -5,73 +5,113 @@
 #
 # DIŞ KAYNAK RAKAMI YOK. İki varsayım ekranda yazılı:
 #   tutuşun bittiği yatış — asfalt 40°, stabilize 25°
-# Asfalt 40° ders 23, 24, 25 ve 26 ile AYNI varsayım; seri boyunca tek
-# bir tutuş varsayımı kullanılıyor. Gerisi μ = tan(limit yatış)'tan
-# türetiliyor:
+# Asfalt 40° ders 23, 24, 25 ve 26 ile AYNI varsayım. Gerisi
+# μ = tan(limit yatış)'tan türetiliyor:
 #
-#   μ asfalt    = tan 40 = 0,839
-#   μ stabilize = tan 25 = 0,466        oran 0,556  → bütçe %56'ya düşer
+#   μ asfalt = 0,839 · μ stabilize = 0,466 · oran 0,556 → bütçe %56
 #
-# 1) FREN. Burada bir ayrım var ve dersin yarısı o ayrım:
-#    FRENİN KENDİSİ 1/μ ile büyür, TEPKİ PAYI BÜYÜMEZ.
-#      50 km/h, 1 sn tepki = 13,9 m (iki zeminde de aynı)
-#        asfalt    13,9 + 11,7 = 25,6 m
-#        stabilize 13,9 + 21,1 = 35,0 m
-#    Toplam 1,37 kat, fren 1,80 kat. Tek sayı verseydim ders yanlış
-#    olurdu: "her şey 1,37 kat" da yanlış, "her şey 1,80 kat" da.
-#    Panelde tepki payı GRİ, fren kısmı renkli çiziliyor.
-# 2) VİRAJ HIZI √μ ile ölçeklenir → × 0,745
-#      40 → 29,8 · 60 → 44,7 · 80 → 59,6 km/h
-# 3) ALIŞKIN OLDUĞUN YATIŞ, BÜTÇENİN YÜZDESİ OLARAK
-#      20° : %43 → %78 · 25° : %56 → %100 · 30° : %69 → %124 İMKÂNSIZ
-#    Dersin can alıcı yeri bu. Asfaltta RAHAT ettiğin 30 derece,
-#    stabilizede var olmayan bir bütçeyi istiyor. "Dikkatli ol" demek
-#    yerine ölçü veriyor.
-# 4) DERS 26 BAĞI. 23,76 m görüş veren kör virajda güvenli hız
-#    asfaltta 47,5 km/h, stabilizede 39,1 km/h. Oran 0,82 — √μ'nün
-#    0,745'i DEĞİL, çünkü tepki mesafesi ölçeklenmiyor. Aynı olgu.
+# DERSİN OMURGASI: tek bir şey değişiyor (μ), ama bildiğin sayılar
+# μ'nün FARKLI GÜÇLERİYLE ölçekleniyor:
+#   tepki mesafesi      μ⁰      × 1,00
+#   taşınabilen hız     √μ      × 0,75
+#   fren mesafesi       1/μ     × 1,80
+#   toplam durma        karışım × 1,37
 #
-# KADRAJ DENETİMİ (02.12, RENDER'DAN ÖNCE) — kendi ölçümlerim:
-#  1) GECE ÇIKMIŞTI. İlk kontak sayfası gece paletindeydi; gunduz: true
-#     eksikti. Föyden değil, kareye bakarak görüldü.
-#  2) ASFALT KAMERANIN ARKASINDAN BAŞLIYORDU. Tek parça z=-14'ten
-#     çizilen dörtgenin iki köşesi kamera (z=-11,2) ARKASINDA kalıyordu;
-#     arkadaki nokta projeksiyonda tersine dönüp ekranı sarıyor ve
-#     çakılın üzerini boyuyordu. Uzak zemin çakıl değil mavi-gri asfalt
-#     gibi duruyordu. Yol şeritlere bölündü ve kameranın önünden
-#     başlatıldı. (Piksel ölçümüyle bulundu: zeminin RGB'si tanın
-#     (152,138,114) değil (149,160,165) çıkıyordu.)
-#  3) YOL 120 METREDE BİTİYORDU. Kamera çok alçak (1,34 m) ve fov dar;
-#     ufuk 600 metreye kadar açılıyor. Zemin 600'e uzatıldı.
-#  4) ÇAKIL PARKE TAŞI GİBİYDİ. Taneler i*adım satırlarına diziliyordu;
-#     düzenli bir ızgara çakıl değildir. Taneler hem x hem z'de serbest
-#     bırakıldı, yarıçap küçültüldü, ton aralığı genişletildi.
-#  5) MOTOR YANLIŞ ZEMİNDEYDİ. Sınır sabitken "yatış" karesinde panel
-#     stabilizeden bahsederken motor ASFALTTA yatıyordu: kare "asfaltta
-#     30 derece imkânsız" diye okunuyordu — dersin tam tersi. Sınır faza
-#     bağlandı; son üç fazda sınır ARKADA, motor çakılın üstünde.
-#  6) "%56'e düştü" yanlış ekti, "%56'ya" oldu. (Ders 27 ve 28'de aynı
-#     hatayı yapmıştım: düzeltme bir yerde kalıyordu. KURALLAR.md artık
-#     "bir ifade düzeltilince HER YERDE düzeltilir" diyor.)
+# İKİ BAĞIMSIZ DENETİM (02.12, RENDER'DAN ÖNCE). Biri türev/fizik, biri
+# kadraj. İkisi de ciddi hata buldu; hepsi render edilmeden düzeltildi.
 #
-# TASARIM KARARI — MESAFE NEDEN 3B'DE DEĞİL PANELDE:
-# Takip kamerasında 11,7 m ile 21,1 m arasındaki fark ekranda ~70
-# piksel. Perspektif uzunluk hakkında yalan söylüyor, çubuk söylemiyor.
-# O yüzden zemin değişimi ve yatış 3B'de, mesafe karşılaştırması
-# panelde çubukla. Kadraja sığmayan şeyi kadraja sıkıştırmıyorum.
+# TÜREV DENETİMİ — aritmetiğin 20 iddiasının 20'si de tuttu, hata yok.
+# Ama modelde ve ifadede dört ÖNEMLİ bulgu çıktı:
 #
-# NE SÖYLENMİYOR: 25 derece bir VARSAYIM, ölçüm değil. Stabilize yolun
-# tutuşu çakılın boyuna, kalınlığına, nemine ve altındaki sert zemine
-# göre değişir; ölçülmeden bilinmez. Gevşek kum, çamur ve tekerlek
-# izindeki birikmiş çakıl çok daha düşüktür — onlara rakam verilmiyor.
-# Çakıl üstünde motosikletin KENDİ davranışı da (ön tekerleğin kayıp
-# toparlaması, gidonun oynaması) bu derste yok; bu ders tutuş
-# bütçesinin ölçeğini anlatıyor, teknik anlatmıyor.
+#  1) "AYNI YATIŞ" EKRANDA YANLIŞ FİZİKTİ. Panel "AYNI VİRAJ, AYNI
+#     YATIŞ — AZAMİ HIZ" diyordu. Oysa v = √(gR·tan yatış): yatış
+#     aynıysa hız da aynıdır, μ hiç girmez. ×0,745 ancak YATIŞ DA
+#     değişirken çıkar (30° → 17,8°). İfade kendi kendini çürütüyordu.
+#     Ekranda üç yerde ve adım yazısında düzeltildi.
+#  2) DERS 26 BAĞINDAKİ 39,1 km/h STABİLİZEDE İMKÂNSIZDI. Ders 26'nın
+#     47,5 / 39,1 çiftini aynen almıştım; o sayılar SALT FRENLEME
+#     varsayıyor. 39,1 km/h'te r=23 m virajda yanal ivme 5,13 m/s²,
+#     stabilize bütçesi 4,57 — yani %112, o virajı tutamıyorsun bile.
+#     Sürtünme çemberiyle (ders 23) yeniden çözüldü: yanal ivme önce
+#     ayrılıyor, frene kalan √((μg)²−yanal²) oluyor.
+#       asfalt 42,1 km/h (yanal %72) · stabilize 32,8 km/h (%79) · 0,78
+#     Oran 0,745 değil, çünkü tepki mesafesi ölçeklenmiyor — anlatı
+#     bozulmuyor, sadece sayılar doğru oluyor.
+#  3) "HER ŞEY AYNI ORANLA" DERSİN KENDİ GÖVDESİYLE ÇELİŞİYORDU.
+#     Alt başlık, kapanış ve 6. adım bunu söylüyordu; gövde ise ×1,00,
+#     ×0,75, ×1,80, ×1,37 veriyordu. Slogan izleyiciyi yanlış hesaba
+#     çağırıyordu. Hepsi değişti, kapanış paneli de dört ölçeklemeyi
+#     tek tabloda gösteren özet panele çevrildi.
+#  4) FREN PANELİNDE SADECE 1,80 YAZIYORDU. Yorumumda "tek sayı
+#     verseydim ders yanlış olurdu" yazıp panelde tek sayı bırakmışım.
+#     Artık ikisi de yazılı: fren 1,80 KAT · toplam 1,37 KAT.
+#
+# KADRAJ DENETİMİ — altı kareyi piksel piksel ölçtü, beş ÖNEMLİ bulgu:
+#
+#  5) VARSAYIM SATIRI PANEL KENARLIĞININ ÜSTÜNE BİNİYORDU. 24 puntoda
+#     928 px, panel içi 908: 20 px taşma. "Sığıyor" demiştim, ÖLÇMEMİŞTİM.
+#     "tutuşun bittiği yatış" → "limit yatış" ile 794 px'e indi.
+#  6) FREN KARESİ GEÇİŞ KARESİYLE NEREDEYSE AYNI KAREYDİ (15.779 piksel
+#     fark). Sınır faz başına sabitti: 40 m → 8 m → −1 m. Sonuç: t=12'de
+#     çakıl tek karede 32 m yaklaşıyor, 12–28 arası 16 saniye boyunca
+#     asfaltın sonu kıpırdamıyor (videonun %29'u donmuş görüntü), t=28'de
+#     sınır motorun önünden arkasına 160 piksel zıplıyordu. Üstelik
+#     videonun ADINI taşıyan an — asfaltın bitişi — hiç gösterilmiyordu.
+#     Artık sınır dünyada sabit, biz 55 km/h ile üstünden geçiyoruz;
+#     14. saniyede tam altımızdan geçiyor.
+#  7) "VİRAJ HIZI" KARESİNDE VİRAJ YOKTU. Yol dümdüzdü (yolun sağ kenarı
+#     üç karede birebir aynı pikselde). Düz yolda yatmış motosiklet viraj
+#     değil sallanma gibi okunuyordu. Artık eğrilik yatıştan türetiliyor:
+#     κ = g·tan(yatış)/v², yani motor yattığı için yol dönüyor.
+#  8) 30 DERECE KARESİ PANELİN TERSİNİ GÖSTERİYORDU. Panel "bütçenin
+#     %124'ü, kararlı dönüşte yok" derken motor çakılın üstünde 30
+#     derecede sapasağlam duruyordu: "imkânsız denen şey yapılıyor işte".
+#     Artık arka tekerlek dışarı savruluyor ve iz bırakıyor.
+#  9) MODELİN BOYUNU YANLIŞ VARSAYMIŞIM. Kadrajı 1,83 m'ye göre kurdum;
+#     denetçi kaskın tepesini pikselde ÖLÇTÜ, y=820 çıktı (hedef 845).
+#     Geriye çözünce model 1,937 m: kask panelin altından hayalet gibi
+#     sızıyordu. Kadraj doğru boyla yeniden kuruldu.
+# 10) Küçükler: 22 punto sütun başlıkları 24'e çıktı · eşik > idi,
+#     25° tam %100 verdiği için turuncu kalıyordu, >= oldu · viraj
+#     panelinde asfalt sütunu renksizdi, yeşil oldu · "ASFALT BİTİYOR"
+#     uyarı karesi açılışla aynı yeşildeydi, turuncu oldu · çubukla
+#     sayısı 18 px aralıkla ve aynı renkteydi, 32 px ve krem oldu ·
+#     "μ 0,84 → 0,47" elle yazılmıştı, türetiliyor · viraj panelinin
+#     sağ %40'ı boştu, ders 26 bağı oraya girdi · "%56'e" → "%56'ya".
+#
+# ÇAKILIN DOKUSU ÜÇ KEZ YENİDEN YAPILDI: ızgaraya dizilince parke taşı,
+# ton aralığı genişleyince açık levha, tane boyu sabit kalınca yakın
+# planda fayans gibi oldu. Perspektif yakındaki taneyi devleştiriyor
+# (1 m'deki 6 cm ekranda 25 piksel, 20 m'deki aynı tane 2 piksel), o
+# yüzden yarıçap mesafeye bağlandı — ekrandaki boyu kabaca sabit.
+#
+# TASARIM KARARI — MESAFE NEDEN 3B'DE DEĞİL PANELDE: takip kamerasında
+# 11,7 m ile 21,1 m arasındaki fark ekranda ~70 piksel. Perspektif
+# uzunluk hakkında yalan söylüyor, çubuk söylemiyor.
+#
+# NE SÖYLENMİYOR (denetimden sonra üç madde eklendi):
+#  · 25° bir VARSAYIM. Çakılın boyuna, kalınlığına, nemine ve altındaki
+#    sert zemine göre değişir. 20° çıksaydı: bütçe %43, fren 2,31 kat ve
+#    ALIŞTIĞIN 25° YATIŞ %128 — yani stabilize alışkanlığının kendisi
+#    imkânsız olurdu.
+#  · 40° DE BİR VARSAYIM ve manşet (%56) ikisinin ORANI. 45° olsaydı
+#    oran %47, fren oranı 2,14 olurdu. Sadece 25'i sorgulamak yarım
+#    dürüstlüktü.
+#  · VİRAJ TUTUŞUNDAN FREN TUTUŞU ÇIKARILIYOR. "Boylamsal μ = yanal μ"
+#    demek bu; çakılda ikisi aynı olmak zorunda değil.
+#  · YOL DÜZ VE YATAY VARSAYILIYOR. Stabilize tam da eğimin dik olduğu
+#    yol türü: %8 inişte fren 21,1 → 25,5 m, yani tek başına eğim ana
+#    bulguyla aynı mertebede.
+#  · Gevşek kum, çamur ve tekerlek izinde birikmiş çakıl çok daha
+#    düşüktür — onlara rakam verilmiyor.
+#  · Çakıl üstünde motosikletin KENDİ davranışı (ön tekerleğin kayıp
+#    toparlaması, gidonun oynaması) bu derste yok: burada anlatılan
+#    tutuş bütçesinin ölçeği, sürüş tekniği değil.
 
 ders_no: 29
 slug: stabilize
 baslik: "Asfalt Bitince"
-alt_baslik: "Bütçe küçülür, her şey aynı oranla ölçeklenir"
+alt_baslik: "Bütçe küçülür, her sayı kendi gücüyle"
 seri: "MOTOSİKLET YOL OKULU"
 surum: 1
 
@@ -88,22 +128,22 @@ muzik_ses: 0.36
 
 sahne_fazlari: "4:asfalt, 12:gecis, 20:fren, 28:viraj, 36:yatis, 45:kural"
 
-kapanis: "Ne kadar düştüyse her şey o kadar"
+kapanis: "Fren 1/μ, hız √μ, tepki hiç"
 
 adimlar:
   - { t: 4,  sure: 7, metin: "1 · Asfaltta bildiğin bütçe: limit yatış 40 derece" }
   - { t: 12, sure: 7, metin: "2 · Asfalt bitince tutuş bütçesi %56'ya düşer" }
   - { t: 20, sure: 7, metin: "3 · Frenin kendisi 1,80 kat uzar, tepki payı büyümez" }
-  - { t: 28, sure: 7, metin: "4 · Aynı virajda azami hız 0,75 katına düşer" }
+  - { t: 28, sure: 7, metin: "4 · Aynı virajda hız 0,75 katı, yatış 30° → 18°" }
   - { t: 36, sure: 8, metin: "5 · Asfaltta rahat ettiğin 30 derece burada bütçenin %124'ü" }
-  - { t: 45, sure: 8, metin: "6 · Ne kadar düştüyse her şey o kadar ölçeklenir" }
+  - { t: 45, sure: 8, metin: "6 · Hepsi değişir ama aynı oranda değil" }
 
 youtube:
-  baslik: "Asfalt Bitince: Tutuş Bütçesi %56'ya Düşer | Yol Okulu #29"
+  baslik: "Asfalt Bitince: Fren 1,80 Kat, Hız 0,75 Kat | Yol Okulu #29"
   aciklama: |
     Asfalt bitti, stabilize başladı. Motosiklet aynı, sen aynısın, yol
-    aynı yol gibi duruyor. Değişen tek şey tutuş — ve tutuş değişince
-    bildiğin bütün sayılar aynı anda değişiyor.
+    aynı yol gibi duruyor. Değişen tek şey tutuş — ama tutuş değişince
+    bildiğin sayılar aynı oranla değil, FARKLI GÜÇLERLE değişiyor.
 
     0:04 Asfaltta bildiğin bütçe
     0:12 Asfalt bitiyor
@@ -112,31 +152,45 @@ youtube:
     0:36 30 derece artık yok
     0:45 Kural
 
-    VARSAYIM (ikisi de ekranda)
+    VARSAYIM (ikisi de ekranda, ikisi de ölçüm değil)
     Tutuşun bittiği yatış: asfalt 40°, stabilize 25°. Buradan
 
       μ = tan(limit yatış)
-      μ asfalt = 0,84 · μ stabilize = 0,47 · oran 0,56
+      μ asfalt 0,84 · μ stabilize 0,47 · oran 0,56
 
-    Yani tutuş bütçen %56'ya düşüyor. Geri kalan her şey bu tek
-    orandan çıkıyor — ezberlenecek dört ayrı sayı yok, tek oran var.
+    Bütçen %56'ya düşüyor. Ama bu tek oran her sayıya aynı şekilde
+    GİRMİYOR — dersin bütün meselesi bu:
+
+      tepki mesafesi        μ⁰        × 1,00
+      taşınabilen hız       √μ        × 0,75
+      fren mesafesi         1/μ       × 1,80
+      toplam durma mesafesi karışım   × 1,37
+
+    "Her şey aynı oranla değişir" demek kolay ve yanlış olurdu.
 
     1) FREN — VE EN SIK YAPILAN HATA
-    Fren mesafesi 1/μ ile büyür. Ama tepki mesafesi BÜYÜMEZ: tepki
-    süresi zeminden bağımsız, o mesafeyi hız belirler.
+    Fren mesafesi 1/μ ile büyür. Tepki mesafesi BÜYÜMEZ: tepki süresi
+    zeminden bağımsız, o mesafeyi hız belirler.
 
       50 km/h, 1 saniye tepki = 13,9 metre (iki zeminde de aynı)
 
         asfalt     13,9 + 11,7 = 25,6 m
         stabilize  13,9 + 21,1 = 35,0 m
 
-    Toplam 1,37 kat uzuyor ama FRENİN KENDİSİ 1,80 kat. İkisini
-    karıştırmak iki yönde de hata: "%37 fazla" dersen frene fazla
-    güvenirsin, "1,8 kat" dersen hızlıyken tepki payını unutursun.
-    Videodaki çubukta tepki payı gri, fren kısmı renkli.
+    Toplam 1,37 kat uzuyor ama FRENİN KENDİSİ 1,80 kat. Videodaki
+    çubukta tepki payı gri, fren kısmı renkli — ikisi ayrı çizili.
+
+    1,37 bir zemin özelliği DEĞİL, hıza bağlı: 30 km/h'te 1,27 · 50'de
+    1,37 · 70'te 1,43 · 90'da 1,48 · 110'da 1,52. Hızlandıkça tepki
+    payının ağırlığı eriyor ve toplam oran 1,80'e doğru gidiyor.
+
+    EN KULLANIŞLI TEK SAYI
+    "Ne kadar yavaşlayayım?" sorusunun doğrudan cevabı: asfaltta 50
+    km/h'in durma mesafesi 25,6 metre. Stabilizede AYNI 25,6 metrede
+    durmak için 41,0 km/h.
 
     2) VİRAJ HIZI
-    Viraj hızı μ'nün KAREKÖKÜ ile ölçeklenir, μ ile değil:
+    Viraj hızı μ'nün KAREKÖKÜ ile ölçeklenir:
 
       × √0,56 = × 0,75
 
@@ -144,8 +198,15 @@ youtube:
       asfaltta 60 km/h → stabilizede 44,7
       asfaltta 80 km/h → stabilizede 59,6
 
-    Fren %80 uzarken hız sadece %25 düşüyor — bu yüzden "biraz yavaşla"
-    hissi viraj için yeterli gelir, fren için gelmez.
+    Dikkat: "aynı virajda aynı yatışla daha yavaş" DEĞİL. Aynı virajda
+    yatış hızı zaten belirler (v = √(gR·tan yatış)); yatış aynıysa hız
+    da aynıdır. 0,75 ancak yatış DA düşerken çıkar: asfalttaki 30
+    derecenin stabilizedeki eşiti 18 derece.
+
+    Ve şunu karıştırma: 1,80 bir MESAFE oranı, 0,75 bir HIZ oranı.
+    Aynı birimde bakınca aynı fren mesafesine sığdırabileceğin hız da
+    ×0,75 — yani hız cinsinden fren ve viraj aynı cezayı yiyor. Fren
+    tarafındaki tek fazladan ceza, tepki mesafesinin küçülmemesi.
 
     3) ASIL MESELE: ALIŞKIN OLDUĞUN YATIŞ
     Asfaltta kaç derece yattığını düşünmezsin, çünkü bütçenin içinde
@@ -154,45 +215,57 @@ youtube:
 
       yatış    asfalt    stabilize
       20°       %43        %78
-      25°       %56       %100     ← tam limit
-      30°       %69       %124     ← YOK
+      25°       %56       %100     ← pay sıfır
+      30°       %69       %124     ← kararlı dönüşte yok
 
-    Asfaltta rahat ettiğin 30 derece, stabilizede var olmayan bir
-    bütçeyi istiyor. %100 demek tekerleğin kaydığı an demek — ve o
-    bütçeyi sadece viraja harcamıyorsun: fren, gaz ve virajın toplamı o
-    daireye sığmak zorunda (ders 23).
+    %100 demek payın bittiği yer demek. Ve o bütçeyi sadece viraja
+    harcamıyorsun: fren, gaz ve viraj aynı daireye sığmak zorunda
+    (ders 23). 50 km/h'te 20 derece yatıkken frene kalanla durmak:
+
+      asfalt     11,7 → 13,0 m   (yatmak 1,3 metreye mal oluyor)
+      stabilize  21,1 → 33,7 m   (yatmak 12,6 metreye mal oluyor)
+
+    Aynı 20 derece, aynı hız. Fark doğrusal değil — bütçe küçüldükçe
+    yatmanın bedeli patlıyor.
 
     4) GÖRÜŞ DE DEĞİŞİYOR (DERS 26 BAĞI)
-    Ders 26'daki kör virajda görüş 23,76 metreydi. O görüşte durabilmek
-    için güvenli hız:
+    Ders 26'daki kör virajda (r=23 m) görüş 23,76 metreydi. O görüşte
+    durabilmek için güvenli hız — virajın yediği bütçe de düşülerek:
 
-      asfalt     47,5 km/h
-      stabilize  39,1 km/h
+      asfalt     42,1 km/h
+      stabilize  32,8 km/h
 
-    Oran 0,82 — viraj hızındaki 0,75 DEĞİL. Çünkü bu mesafenin bir
-    kısmı tepki mesafesi ve o ölçeklenmiyor. Aynı olgunun başka bir
-    yüzü, bağımsız yeni bir kural değil.
+    Oran 0,78 — viraj hızındaki 0,75 DEĞİL, çünkü durma mesafesinin
+    tepki kısmı ölçeklenmiyor. Aynı olgunun başka bir yüzü, bağımsız
+    yeni bir kural değil.
 
     KURAL
-    • Zemin değişince tek bir oran bul: bütçen kaça düştü. Her şeyi o
-      oranla ölçekle. Dört ayrı sayı ezberleme.
+    • Zemin değişince tek bir oran bul: bütçen kaça düştü. Sonra her
+      sayıyı KENDİ gücüyle ölçekle — tepki hiç, hız √, fren 1/.
     • Frende tepki payını ayrı tut: o büyümez, fren büyür.
-    • Viraj hızını √ ile düşür, frene gereken payı doğrudan.
-    • Yatışını azalt — ama "azalt"ı ölçüye bağla: asfaltta 30 derece
-      yatıyorsan burada 20'nin altına in.
-    • Geçişi düz ve dik geç. Tam asfalttan çakıla geçerken fren, gaz ya
-      da yatış ekleme; bütçenin küçüldüğü an, bütçeyi harcamanın en kötü
-      anıdır.
-    • Kendi rakamını ölç. Benim 25 derecem senin yolun değil.
+    • Asfalttaki durma mesafeni korumak istiyorsan hızı ×0,82 yap
+      (50 → 41 km/h). Tek pratik sayı bu.
+    • Yatışını ölçüye bağla: asfaltta 30 derece yatıyorsan burada 18.
+      Eşit pay bu; 20 bile biraz fazla.
+    • Yatıkken frene basma. Bütçe küçüldükçe yatmanın bedeli patlıyor:
+      20 derece yatık fren, asfaltta 1,3 metre, burada 12,6 metre.
+    • Geçişi dik ve yatışsız geç. Bütçenin küçüldüğü an, bütçeyi
+      harcamanın en kötü anıdır.
 
     NE SÖYLEMİYORUM
-    25 derece bir varsayım. Stabilize yolun tutuşu çakılın boyuna,
-    kalınlığına, nemine ve altındaki sert zemine göre değişir;
-    ölçülmeden bilinmez. Gevşek kum, çamur ve tekerlek izinde birikmiş
-    çakıl çok daha düşüktür — onlara rakam vermiyorum. Çakıl üstünde
-    motosikletin kendi davranışı (ön tekerleğin kayıp toparlaması,
-    gidonun oynaması) da bu derste yok; burada anlatılan tutuş
-    bütçesinin ölçeği, sürüş tekniği değil.
+    25 derece bir varsayım; 20 çıksaydı bütçe %43 olur ve alıştığın 25
+    derece yatış %128 ederdi. Ama 40 derece DE bir varsayım ve manşet
+    ikisinin oranı: asfalt 45 derece olsaydı oran %47, fren oranı 2,14
+    olurdu. Viraj tutuşundan fren tutuşu çıkarıyorum — çakılda bu
+    ikisinin aynı olması gerekmez. Yolu düz ve yatay varsayıyorum,
+    oysa stabilize tam da eğimin dik olduğu yol türü: %8 inişte fren
+    21,1 yerine 25,5 metre. Gevşek kum, çamur ve tekerlek izinde
+    birikmiş çakıl çok daha düşüktür — onlara rakam vermiyorum.
+    Çakıl üstünde motosikletin kendi davranışı da bu derste yok;
+    burada anlatılan tutuş bütçesinin ölçeği, sürüş tekniği değil.
+
+    Limit yatışını ÖLÇEMEZSİN — ölçmek onu aşmak, aşmak düşmek demek.
+    O yüzden aşağı yuvarla: 25 yerine 20 varsay, tabloyu öyle oku.
 
     Bu video genel bilgilendirmedir, birebir eğitim yerine geçmez.
 
@@ -213,46 +286,58 @@ youtube:
 instagram:
   caption: |
     Asfalt bitti, stabilize başladı. Motosiklet aynı, sen aynısın.
-    Değişen tek şey tutuş — ve tutuş değişince bildiğin bütün sayılar
-    aynı anda değişiyor.
+    Değişen tek şey tutuş — ama bildiğin sayılar aynı oranla değil,
+    FARKLI GÜÇLERLE değişiyor.
 
-    VARSAYIM (ekranda): tutuşun bittiği yatış asfalt 40°, stabilize 25°
-    μ = tan(limit yatış) → 0,84 ve 0,47 → BÜTÇE %56'YA DÜŞER
+    VARSAYIM (ekranda): limit yatış asfalt 40°, stabilize 25°
+    μ = tan(limit yatış) → 0,84 ve 0,47 → bütçe %56'ya düşer
 
-    1) FREN 👇 (50 km/h, 1 sn tepki)
+    TEK ORAN, DÖRT FARKLI GÜÇ 👇
+    tepki mesafesi · μ⁰ · × 1,00
+    taşınabilen hız · √μ · × 0,75
+    fren mesafesi · 1/μ · × 1,80
+    toplam durma · karışım · × 1,37
+
+    1) FREN (50 km/h, 1 sn tepki)
     asfalt     13,9 + 11,7 = 25,6 m
     stabilize  13,9 + 21,1 = 35,0 m
-    Toplam 1,37 kat ama FRENİN KENDİSİ 1,80 kat. Tepki mesafesi
-    büyümez — onu hız belirler, zemin değil.
+    Toplam 1,37 kat ama FRENİN KENDİSİ 1,80 kat. Tepki mesafesini hız
+    belirler, zemin değil. 1,37 de sabit değil: 30 km/h'te 1,27,
+    110'da 1,52.
 
-    2) VİRAJ HIZI √μ ile ölçeklenir: × 0,75
-    40 → 29,8 · 60 → 44,7 · 80 → 59,6 km/h
-    Fren %80 uzarken hız %25 düşüyor. "Biraz yavaşla" hissi viraj için
-    yeter, fren için yetmez.
+    EN KULLANIŞLI SAYI: asfalttaki 25,6 m'de durmak için stabilizede
+    41,0 km/h. Yani ×0,82.
+
+    2) VİRAJ HIZI √μ ile: × 0,75 → 40'tan 29,8 · 60'tan 44,7 · 80'den
+    59,6 km/h. DİKKAT: "aynı yatışla daha yavaş" değil — aynı virajda
+    yatış hızı zaten belirler. 0,75 ancak yatış da düşerken çıkar:
+    asfalttaki 30 derecenin eşiti 18 derece.
 
     3) ASIL MESELE — ALIŞKIN OLDUĞUN YATIŞ
-    yatış · asfalt · stabilize
     20° · %43 · %78
-    25° · %56 · %100 (tam limit)
-    30° · %69 · %124 → YOK
+    25° · %56 · %100 (pay sıfır)
+    30° · %69 · %124 (kararlı dönüşte yok)
 
-    Asfaltta rahat ettiğin 30 derece, burada var olmayan bir bütçeyi
-    istiyor. Üstelik o bütçeyi sadece viraja harcamıyorsun: fren, gaz
-    ve viraj aynı daireye sığmak zorunda.
+    Ve bütçeyi sadece viraja harcamıyorsun. 50 km/h'te 20 derece
+    yatıkken durmak: asfalt 11,7 → 13,0 m, stabilize 21,1 → 33,7 m.
+    Aynı yatış asfaltta 1,3 metreye, burada 12,6 metreye mal oluyor.
 
-    4) GÖRÜŞ DE DEĞİŞİR: ders 26'daki 23,76 m görüşte güvenli hız
-    asfaltta 47,5 → stabilizede 39,1 km/h. Oran 0,82, çünkü tepki
-    mesafesi ölçeklenmiyor.
+    4) GÖRÜŞ DE DEĞİŞİR: ders 26'daki kör virajda (r=23 m, görüş
+    23,76 m) güvenli hız asfaltta 42,1 → stabilizede 32,8 km/h.
+    Oran 0,78, çünkü tepki mesafesi ölçeklenmiyor.
 
     KURAL
-    • Tek oran bul (bütçen kaça düştü), her şeyi onunla ölçekle.
-    • Frende tepki payını ayrı tut.
-    • Geçişi düz ve dik geç: bütçenin küçüldüğü an, onu harcamanın en
-      kötü anıdır.
-    • Kendi rakamını ölç. Benim 25 derecem senin yolun değil.
+    • Tek oran bul, sonra her sayıyı KENDİ gücüyle ölçekle.
+    • Durma mesafeni korumak için hızı ×0,82 yap (50 → 41).
+    • Asfaltta 30 derece yatıyorsan burada 18. Eşit pay bu.
+    • Yatıkken frene basma: bedeli 1,3 değil 12,6 metre.
+    • Geçişi dik ve yatışsız geç.
 
-    NE SÖYLEMİYORUM: 25° varsayım. Gevşek kum, çamur ve tekerlek izinde
-    birikmiş çakıl çok daha düşük — onlara rakam vermiyorum.
+    NE SÖYLEMİYORUM: 25° de 40° de VARSAYIM, manşet ikisinin oranı.
+    Asfalt 45 olsaydı oran %47 olurdu. Viraj tutuşundan fren tutuşu
+    çıkarıyorum. Yolu düz ve yatay varsayıyorum (%8 inişte fren 21,1
+    değil 25,5 m). Limit yatışını ÖLÇEMEZSİN — ölçmek aşmak, aşmak
+    düşmek demek. Aşağı yuvarla.
 
     @aae_motorcycle
     #motosiklet #sürüşeğitimi #stabilize #çakıl #tutuş #frenmesafesi #motosikleteğitimi #yolokulu #güvenlisürüş

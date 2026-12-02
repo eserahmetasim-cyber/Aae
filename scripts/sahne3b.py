@@ -6526,10 +6526,12 @@ STAB_ASFALT = 40.0                # derece, VARSAYIM (ekranda)
 STAB_CAKIL = 25.0                 # derece, VARSAYIM (ekranda)
 STAB_V = 50.0                     # km/h, fren karsilastirmasi
 STAB_TEPKI = 1.0                  # s
-STAB_SINIR = 8.0                  # m, asfaltin bittigi yer
 STAB_HIZLAR = (40, 60, 80)        # km/h, viraj tablosu
 STAB_YATISLAR = (20, 25, 30)      # derece, alisilmis yatislar
-STAB_VY = 55.0 / 3.6              # sahnedeki hiz, sadece animasyon icin
+STAB_VY = 55.0 / 3.6              # m/s, sahnedeki hiz
+STAB_GECIS_T = 14.0               # sn, asfaltin bittigi yerden GECTIGIMIZ an
+STAB_GORUS = 23.76                # m, ders 26'daki kor viraj gorusu
+STAB_R = 23.0                     # m, o virajin yaricapi (ders 26)
 
 
 def stab_mu(limit):
@@ -6546,9 +6548,26 @@ def stab_tepki_m(v_kmh=STAB_V):
     return STAB_TEPKI * v_kmh / 3.6
 
 
+def stab_esdeger_hiz(limit=STAB_CAKIL, v_kmh=STAB_V):
+    """Asfalttaki TOPLAM durma mesafesini korumak icin gereken hiz.
+    'Ne kadar yavaslayayim' sorusunun dogrudan cevabi."""
+    hedef = stab_tepki_m(v_kmh) + stab_fren(STAB_ASFALT, v_kmh)
+    mu = stab_mu(limit)
+    # v*T + v^2/(2*mu*g) = hedef  ->  ikinci derece
+    a = 1.0 / (2 * mu * 9.81)
+    kok = math.sqrt(STAB_TEPKI ** 2 + 4 * a * hedef)
+    return (-STAB_TEPKI + kok) / (2 * a) * 3.6
+
+
 def stab_viraj_hizi(v0, limit=STAB_CAKIL):
-    """Asfaltta v0 ile gectigin virajin ayni yatisla stabilize karsiligi."""
+    """Ayni virajda ayni PAYLA gidilebilen hiz. Yatis da degisir."""
     return v0 * math.sqrt(stab_mu(limit) / stab_mu(STAB_ASFALT))
+
+
+def stab_esdeger_yatis(yatis, limit=STAB_CAKIL):
+    """Asfaltta bu yatis neyse, stabilizede ayni PAYI veren yatis."""
+    oran = stab_mu(limit) / stab_mu(STAB_ASFALT)
+    return math.degrees(math.atan(oran * math.tan(math.radians(yatis))))
 
 
 def stab_pay(yatis, limit):
@@ -6556,24 +6575,63 @@ def stab_pay(yatis, limit):
     return math.tan(math.radians(yatis)) / stab_mu(limit)
 
 
-# Besinci alan: asfaltin bittigi yer (m). Ilk uc fazda sinir ONUMUZDE,
-# motor hala asfaltta - "bak, bitmek uzere". Son uc fazda sinir ARKAMIZDA:
-# motor artik stabilizede duruyor. Bu ayrim onemliydi; sinir sabit kalinca
-# "yatis" karesinde panel stabilizeden bahsederken motor asfaltta
-# yatiyordu ve kare "asfaltta 30 derece imkansiz" diye okunuyordu -
-# dersin tam tersi.
+_STAB_KOR = {}
+
+
+def stab_kor_viraj(limit):
+    """R yaricapli kor virajda, S kadar gorus varken guvenli hiz.
+
+    DERS 29'UN ILK TASLAGI BURADA YANILIYORDU. Ders 26'dan 47,5 / 39,1
+    km/h'i aynen almistim. Ama o sayilar SALT FRENLEME varsayiyor:
+    virajin kendisi de butce yiyor. 39,1 km/h'te yanal ivme 5,13 m/s2,
+    stabilize butcesi 4,57 - yani %112, o viraji TUTAMIYORSUN bile.
+    Turev denetcisi yakaladi, hesapla dogruladim.
+
+    Dogrusu surtunme cemberi (ders 23): yanal ivme v^2/R once ayriliyor,
+    frene kalan sqrt((mu*g)^2 - yanal^2) oluyor, durma mesafesi de
+    v*T + v^2/(2*kalan). Bunu S'ye esitleyip v'yi ariyoruz.
+      asfalt 42,1 km/h (yanal %72) · stabilize 32,8 km/h (%79) · oran 0,78
+    Oran 0,745 degil, cunku tepki mesafesi olceklenmiyor - dersin
+    anlatisi bozulmuyor, sadece sayilar dogru hale geliyor."""
+    if limit in _STAB_KOR:
+        return _STAB_KOR[limit]
+    butce = stab_mu(limit) * 9.81
+    alt, ust = 0.1, 40.0
+    for _ in range(90):
+        v = (alt + ust) / 2
+        yan = v * v / STAB_R
+        if yan >= butce:
+            ust = v
+            continue
+        kalan = math.sqrt(butce * butce - yan * yan)
+        if v * STAB_TEPKI + v * v / (2 * kalan) > STAB_GORUS:
+            ust = v
+        else:
+            alt = v
+    _STAB_KOR[limit] = (alt + ust) / 2 * 3.6
+    return _STAB_KOR[limit]
+
+
+# Besinci alan: SAHNEDEKI yatis (derece). Sinir artik burada degil,
+# stab_sinir(t) ile zamana bagli: asfaltin bitisi bir FAZ degil, bir AN.
 STAB_NOKTA = {
-    #            etiket, aciklama, yatis, panel, sinir
-    "asfalt": ("ASFALT · LİMİT 40°", "bildiğin bütçe bu", 0.0, "butce", 40.0),
-    "gecis":  ("ASFALT BİTİYOR", "bütçe aynı kalmıyor", 0.0, "butce", 8.0),
+    #            etiket, aciklama, yatis, panel
+    "asfalt": ("ASFALT · LİMİT 40°", "bildiğin bütçe bu", 0.0, "butce"),
+    "gecis":  ("ASFALT BİTİYOR", "bütçe aynı kalmıyor", 0.0, "butce"),
     "fren":   ("FRENİN 1,80 KATI", "tepki payı büyümez, fren büyür",
-               0.0, "fren", 8.0),
-    "viraj":  ("VİRAJ HIZI 0,75 KATI", "aynı yatış, daha az hız",
-               18.0, "viraj", -1.0),
-    "yatis":  ("30 DERECE ARTIK YOK", "bütçenin %124'ü — imkânsız",
-               30.0, "yatis", -1.0),
-    "kural":  ("NE KADAR DÜŞTÜYSE O KADAR", "hepsi aynı oranla ölçeklenir",
-               0.0, "butce", -1.0),
+               0.0, "fren"),
+    # "AYNI YATIS" YANLISTI ve ekranda duruyordu. v = sqrt(g*R*tan(yatis)):
+    # yatis AYNIYSA hiz da aynidir, mu hic girmez. x0,745 ancak YATIS DA
+    # degisirken cikiyor (30 derece -> 17,8). Turev denetcisi yakaladi.
+    "viraj":  ("VİRAJ HIZI 0,75 KATI", "aynı pay, daha az hız: 30° → 18°",
+               18.0, "viraj"),
+    "yatis":  ("30 DERECE ARTIK YOK", "bütçenin %124'ü — kararlı dönüşte yok",
+               30.0, "yatis"),
+    # "hepsi ayni oranla olceklenir" DERSIN KENDI GOVDESIYLE CELISIYORDU:
+    # tepki x1,00 · hiz x0,75 · fren x1,80 · toplam x1,37. Hicbiri ayni
+    # oran degil. Sloganin kendisi izleyiciyi yanlis hesaba cagiriyordu.
+    "kural":  ("HEPSİ DEĞİŞİR, AYNI ORANDA DEĞİL",
+               "fren 1/μ · hız √μ · tepki hiç", 0.0, "kural"),
 }
 STAB_FAZ = [(4.0, "asfalt")]
 
@@ -6600,45 +6658,126 @@ def stab_evre(t):
     return ad, bas
 
 
-def _stab_cakil(s, z0, z1, kaydir=0.0, yari=4.2):
+def stab_sinir(t):
+    """Asfaltin bittigi yerin ONUMUZDEKI mesafesi (m), negatif = gecildi.
+
+    ONCE faz basina SABITTI: 40 m (0-12 sn), 8 m (12-28), -1 m (28-55).
+    Uc sorun birden cikariyordu ve kadraj denetcisi ucunu de olctu:
+      · t=12'de cakil tek karede 32 metre yaklasiyordu;
+      · 12-28 arasi yol akarken asfaltin sonu 16 saniye kipirdamiyordu,
+        yani 'fren' karesi 'gecis' karesiyle neredeyse ayni kareydi
+        (15.779 piksel fark) - videonun %29'u donmus tek goruntu;
+      · t=28'de sinir motorun onunden arkasina 160 piksel zipliyordu.
+    Ustelik videonun ADINI tasiyan an - asfaltin bitisi - hic
+    gosterilmiyordu, iki kesmeyle gecistiriliyordu.
+
+    Artik sinir dunyada SABIT, biz hareket ediyoruz: yolun akis hiziyla
+    ayni, 55 km/h. STAB_GECIS_T aninda tam altimizdan geciyor."""
+    return min(600.0, (STAB_GECIS_T - t) * STAB_VY)
+
+
+def stab_sahne_yatis(t):
+    """Sahnedeki yatis; faz hedefine 0,8 saniyede yumusakca gider.
+
+    Faz basina sabitken motor kadrajda tek karede 70-90 piksel yana
+    zipliyordu (dort sert sicrama). Kamera yatisi takip etmiyor."""
+    ad, bas = stab_evre(t)
+    hedef = STAB_NOKTA[ad][2]
+    onceki = None
+    for z, a in STAB_FAZ:
+        if z < bas:
+            onceki = a
+    eski = STAB_NOKTA[onceki][2] if onceki else hedef
+    k = min(1.0, max(0.0, (t - bas) / 0.8))
+    return eski + (hedef - eski) * (k * k * (3 - 2 * k))
+
+
+def _stab_cakil(s, z0, z1, kaydir=0.0, yari=4.2, egri=None):
     """Stabilize yuzey: taban renk + tane deseni.
 
     Taneler rastgele DEGIL, konumdan tureyen bir karma ile uretiliyor.
     random kullandigimda her karede ziplayip titriyorlardi; desenin yolla
     birlikte akmasi gerekiyor, kamerayla degil."""
-    # Taban da parcali: 600 metrelik tek dortgenin agirlik merkezi 300
+    kx = egri or (lambda z: 0.0)
+    # Taban parcali: 600 metrelik tek dortgenin agirlik merkezi 300
     # metrede kaliyor ve yakin cim seritlerinin ARKASINA siralaniyordu.
     zt = z0
     while zt < z1:
         zt2 = min(zt + (4.0 if zt < 40 else (20.0 if zt < 160 else 110.0)), z1)
-        s.yuzey([[-yari, 0.012, zt], [yari, 0.012, zt],
-                 [yari, 0.012, zt2], [-yari, 0.012, zt2]], (152, 138, 114),
-                katman=1)
+        a, b = kx(zt), kx(zt2)
+        # Her seride hafif ton oynamasi: tek duz renk "boyanmis zemin"
+        # gibi duruyordu, stabilize yol lekelidir.
+        o = ((int(zt * 7.3) * 2654435761) % 9) - 4
+        s.yuzey([[a - yari, 0.012, zt], [a + yari, 0.012, zt],
+                 [b + yari, 0.012, zt2], [b - yari, 0.012, zt2]],
+                (152 + o, 138 + o, 114 + o), katman=1)
         zt = zt2
     # Ilk denemede taneler i*adim satirlarina dizilmisti ve ekranda
     # parke tasi gibi duruyordu - duzenli bir izgara cakil degildir.
-    # Simdi hem x hem z karmadan tam serbest kayiyor ve tane yaricapi
-    # kucultuldu. 32 metreden sonra tane cizilmiyor: orada bir tane
-    # ekranda yarim pikselden kucuk ve sadece pirpir ediyor.
+    # Simdi hem x hem z karmadan tam serbest kayiyor. 32 metreden sonra
+    # tane cizilmiyor: orada bir tane ekranda yarim pikselden kucuk.
     adim = 1.0
     menzil = min(z1, 32.0)
     i0 = int(z0 / adim) - 2
     i1 = int(menzil / adim) + 2
     for i in range(i0, i1):
-        for j in range(22):
+        for j in range(34):
             h = (i * 7349 + j * 1597 + j * j * 83) % 1000
             h2 = (h * 523 + i * 97) % 1000
             z = i * adim + (h / 1000.0) * adim * 2.0 - kaydir
             if z < z0 or z > menzil:
                 continue
-            x = -yari + 0.2 + (h2 / 1000.0) * (2 * yari - 0.4)
-            r = 0.04 + (h2 % 9) * 0.011
-            # Kontrast dusuktu: ton araligi tabanin (152,138,114)
-            # etrafinda cok darsa doku duz bir boya gibi duruyor.
-            ton = 110 + ((h * 13) % 72)
+            x = kx(z) - yari + 0.2 + (h2 / 1000.0) * (2 * yari - 0.4)
+            # ONCE yaricap 0,04-0,13 ve tonlar tabanin (152,138,114)
+            # USTUNE de cikiyordu: ekranda dagilmis acik PARKE LEVHALARI
+            # gibi duruyordu, cakil gibi degil. Taneler kuculdu, sayisi
+            # artti ve ton araligi tabanin ALTINA cekildi - cakil, acik
+            # zemin uzerinde koyu benek demek.
+            # Perspektif yakindaki taneyi devlestiriyor: 1 metredeki
+            # 6 cm'lik bir tane ekranda 25 piksel, 20 metredeki ayni
+            # tane 2 piksel. Sabit DUNYA boyutu, degisken EKRAN boyutu
+            # demek - yakin plan fayans gibi cikiyordu. Yaricap mesafeye
+            # gore kuculuyor ki ekrandaki boyu kabaca sabit kalsin.
+            olcek = min(1.0, max(0.3, (z + 1.5) / 7.0))
+            r = (0.03 + (h2 % 7) * 0.007) * olcek
+            # Genis ton araligi (104-162) tabanin cok altina inince
+            # taneler ayri ayri FAYANS gibi okunuyordu. Cakil ince
+            # benektir: dar aralik, tabanin biraz altinda.
+            ton = 122 + ((h * 13) % 38)
             s.yuzey([[x - r, 0.015, z - r], [x + r, 0.015, z - r],
                      [x + r, 0.015, z + r], [x - r, 0.015, z + r]],
                     (ton, ton - 11, ton - 26), katman=2)
+
+
+def _stab_kayma_izi(s, x, z, aci_deg, n=16):
+    """Arka tekerlegin cakilda savrulurken biraktigi iz.
+
+    30 derece karesi PANELIN TERSINI gosteriyordu: panel 'butcenin
+    %124'u, kararli donuste yok' derken motor cakilin ustunde 30
+    derecede dimdik, sapasaglam duruyordu. Izleyicinin gordugu sey
+    'imkansiz denen sey yapiliyor iste' oluyordu. Kadraj denetcisi
+    ONEMLI isaretledi, haklıydı. Artik arka tekerlek disari kayiyor ve
+    arkasinda iz birakiyor."""
+    # Ilk denemede 0,62 m adimlarla ayri ayri dortgenler koymustum ve
+    # ekranda MERDIVEN gibi duruyordu, iz gibi degil. Ustelik yanlis
+    # yone gidiyordu: yol saga donuyorsa arka tekerlek DISARI, yani
+    # SOLA savrulur. Simdi adimlar ustuste bindigi icin tek bir smear
+    # cikiyor ve yon ters cevrildi.
+    a = math.radians(aci_deg)
+    adim = 0.3
+    for i in range(n):
+        k = i / float(n - 1)
+        uz = 0.34 + k * 0.26
+        gen = 0.15 + k * 0.17
+        zz = z - 0.3 - i * adim
+        xx = x - math.sin(a) * (i * adim) * 1.15
+        # Taze iz koyu, geride kalani zeminle karisir.
+        karis = 0.32 + 0.4 * k
+        taban = (152, 138, 114)
+        renk = tuple(int(c * (0.42 + 0.58 * karis)) for c in taban)
+        s.yuzey([[xx - gen, 0.016, zz - uz], [xx + gen, 0.016, zz - uz],
+                 [xx + gen, 0.016, zz + uz], [xx - gen, 0.016, zz + uz]],
+                renk, katman=2)
 
 
 def _stab_cubuk(d, x, y, w, h, dolu, renk, zemin=(44, 50, 58)):
@@ -6652,10 +6791,15 @@ def _stab_cubuk(d, x, y, w, h, dolu, renk, zemin=(44, 50, 58)):
                             fill=renk)
 
 
+KREM = (232, 236, 242)
+
+
 def kare_stabilize3b(t):
     """Takip kamerasi: asfalt bitiyor, butce kuculuyor, hepsi olcekleniyor."""
     anahtar, faz_bas = stab_evre(t)
-    etiket, aciklama, yatis, gosterge, sinir = STAB_NOKTA[anahtar]
+    etiket, aciklama, _, gosterge = STAB_NOKTA[anahtar]
+    yatis = stab_sahne_yatis(t)
+    sinir = stab_sinir(t)
     gok, cim, asfalt = _palet()
     im = Image.new("RGB", (G, Y), gok)
     d = ImageDraw.Draw(im, "RGBA")
@@ -6666,76 +6810,87 @@ def kare_stabilize3b(t):
     _stab_tek = (globals().get("_stab_tek", 0.0)
                  + STAB_VY / (FPS * adv_motor.ON_R)) % (2 * math.pi)
 
-    # --- yol: asfalt STAB_SINIR'a kadar, sonrasi stabilize ------------------
-    # Yol 120 metrede bitiyordu ve ufukta cakil yerine CAYIR goruluyordu:
-    # stabilize yol otuz metre sonra tarlaya donusuyormus gibi. Kamera
-    # cok alcak (1,34 m) ve fov dar, o yuzden ufuk 600 metreye kadar
-    # aciliyor; zemin de oraya kadar gidiyor.
+    # VIRAJ. "VIRAJ HIZI 0,75 KATI" karesinde yol DUMDUZDU; duz yolda
+    # yatmis motosiklet viraj degil sallanma gibi okunuyordu (kadraj
+    # denetcisi olctu: yolun sag kenari uc karede birebir ayni pikselde).
+    # Artik egrilik yatistan turetiliyor: kappa = g*tan(yatis)/v^2, yani
+    # motor yattigi icin yol donuyor, ikisi tutarli. Ders 24 ile ayni.
+    kap = stab_mu(yatis) * 9.81 / (STAB_VY ** 2) if yatis > 0.05 else 0.0
+
+    def kx(z):
+        return 0.0 if z <= 0 else kap * z * z / 2.0
+
+    # --- yol: sinira kadar asfalt, sonrasi stabilize ------------------------
+    # Kamera z=-11,2'de. Zemin ONUNDEN baslamali: poligonun bir kosesi
+    # kameranin arkasinda kalirsa projeksiyon tersine donup ekrani
+    # sariyor (ilk surumde cakilin uzerini boyuyordu).
     z = -10.4
     while z < 600:
         z2 = z + (3.0 if z < 40 else (14.0 if z < 140 else 70.0))
         s.yuzey([[-95, 0, z], [95, 0, z], [95, 0, z2], [-95, 0, z2]], cim,
                 katman=0)
         z = z2
-    # ASFALT SERIT SERIT. Tek parca olarak z=-14'ten ciziyordum ve
-    # kamera z=-11,2'de: poligonun iki kosesi KAMERANIN ARKASINDA
-    # kaliyordu. Arkadaki nokta projeksiyonda tersine donuyor, dortgen
-    # ekrani sariyor ve cakilin uzerini boyuyordu - uzak zemin
-    # mavi-grilesiyordu, cakil gibi degil asfalt gibi duruyordu.
-    # Kameranin onunden basla ve parcala: ikisi de gerekli.
-    z = -10.4
-    while z < sinir:
-        z2 = min(z + 3.0, sinir)
-        s.yuzey([[-4.2, 0.01, z], [4.2, 0.01, z],
-                 [4.2, 0.01, z2], [-4.2, 0.01, z2]], asfalt, katman=1)
-        z = z2
-    _stab_cakil(s, sinir, 600.0, kaydir=_stab_s)
-    # Serit cizgileri SADECE asfaltta. Stabilize yolda cizgi olmaz; bunu
-    # cizmek "ayni yol devam ediyor" yanilgisi veriyordu, ki dersin tam
-    # tersi. Kenar cizgisinin bitmesi zaten en guclu isaret.
-    for yan in (-1, 1):
-        zz = -10.4
-        while zz < sinir:
-            z2 = min(zz + 4.0, sinir)
-            s.yuzey([[yan * 4.0, 0.02, zz], [yan * 3.86, 0.02, zz],
-                     [yan * 3.86, 0.02, z2], [yan * 4.0, 0.02, z2]],
-                    (205, 205, 200), katman=2)
-            zz += 4.0
-    for i in range(-2, 4):
-        zc = i * 8.0 - _stab_s
-        if zc + 3.6 > sinir:
-            continue
-        s.yuzey([[-0.11, 0.02, zc], [0.11, 0.02, zc],
-                 [0.11, 0.02, zc + 3.6], [-0.11, 0.02, zc + 3.6]],
-                (210, 210, 205), katman=2)
-    # Gecis cizgisi: asfaltin bittigi yer isaretli
-    _yol_cubugu(s, sinir - 0.35, (232, 196, 86)
-                if anahtar != "asfalt" else (150, 150, 146), kalin=0.35)
+    if sinir > -10.4:
+        z = -10.4
+        while z < sinir:
+            z2 = min(z + 3.0, sinir)
+            s.yuzey([[-4.2, 0.01, z], [4.2, 0.01, z],
+                     [4.2, 0.01, z2], [-4.2, 0.01, z2]], asfalt, katman=1)
+            z = z2
+        # Serit cizgileri SADECE asfaltta. Stabilize yolda cizgi olmaz;
+        # cizmek "ayni yol devam ediyor" yanilgisi veriyordu, dersin tersi.
+        for yan in (-1, 1):
+            zz = -10.4
+            while zz < sinir:
+                z2 = min(zz + 4.0, sinir)
+                s.yuzey([[yan * 4.0, 0.02, zz], [yan * 3.86, 0.02, zz],
+                         [yan * 3.86, 0.02, z2], [yan * 4.0, 0.02, z2]],
+                        (205, 205, 200), katman=2)
+                zz += 4.0
+        for i in range(-2, 30):
+            zc = i * 8.0 - _stab_s
+            if zc < -10.4 or zc + 3.6 > sinir:
+                continue
+            s.yuzey([[-0.11, 0.02, zc], [0.11, 0.02, zc],
+                     [0.11, 0.02, zc + 3.6], [-0.11, 0.02, zc + 3.6]],
+                    (210, 210, 205), katman=2)
+        _yol_cubugu(s, sinir - 0.35, (232, 196, 86), kalin=0.35)
+    _stab_cakil(s, max(sinir, -10.4), 600.0, kaydir=_stab_s, egri=kx)
 
     x0 = FREN_SERIT
+    cakilda = sinir < 0.0
+    if anahtar == "yatis":
+        _stab_kayma_izi(s, x0, 0.0, 16.0)
     model, _, _ = motosiklet(0.0, _stab_tek, 0.0)
-    # Motor sinirin otesindeyse golge cakil renginden turetilir;
-    # asfalt renkli golge cakilin uzerinde yamalı duruyordu.
-    golge(s, x0, 0.0, zemin=(asfalt if sinir > 0.0
-                             else (152, 138, 114)), aci=0.0)
-    s.ekle(model, R=donus([0, 0, 1], -math.radians(yatis)), t=[x0, 0.0, 0.0])
+    # Motor cakildayken golge de cakil renginden turetilir; asfalt renkli
+    # golge cakilin uzerinde yamali duruyordu.
+    golge(s, x0, 0.0, zemin=(asfalt if not cakilda else (152, 138, 114)),
+          aci=0.0)
+    R = donus([0, 0, 1], -math.radians(yatis))
+    if anahtar == "yatis":
+        # Arka savruldu: burun viraja donuk kaliyor, govde disari kayiyor.
+        R = donus([0, 1, 0], math.radians(16.0)) @ R
+    s.ekle(model, R=R, t=[x0, 0.0, 0.0])
 
-    # KADRAJ SAYIYLA KURULDU (KURALLAR.md), ders 23/24 ile ayni yontem:
-    #   goz*F/(D-0,73) = 1285-960 = 325      (arka lastik, en yakin nokta)
-    #   (1,83-goz)*F/(D-0,30) = 960-845 = 115  (kaskin tepesi)
-    # 30 derece yatista motor yana 0,9 m kadar tasiyor; D=11,2'de bu
-    # ekranda 205 piksel ve serit icinde kaliyor (kontrol edildi).
+    # KADRAJ SAYIYLA KURULDU (KURALLAR.md). Ilk surumde modelin boyunu
+    # 1,83 m varsaymistim; kadraj denetcisi kaskin tepesini pikselde
+    # OLCTU ve y=820 cikti, hedefledigim 845 degil. Geriye cozunce model
+    # 1,937 m: kask panelin altindan hayalet gibi sizmis. Dogru boyla
+    # yeniden kuruldu:
+    #   goz*F/(D-0,73) = 1290-960 = 330        (arka lastik, en yakin)
+    #   (1,937-goz)*F/(D-0,30) = 960-860 = 100   (kaskin tepesi)
     STAB_D = 11.2
-    _f = (325.0 * (STAB_D - 0.73) + 115.0 * (STAB_D - 0.30)) / 1.83
-    _goz = 325.0 * (STAB_D - 0.73) / _f
+    STAB_BOY = 1.937
+    _f = (330.0 * (STAB_D - 0.73) + 100.0 * (STAB_D - 0.30)) / STAB_BOY
+    _goz = 330.0 * (STAB_D - 0.73) / _f
     kamera = Kamera([x0 + 0.35, _goz, -STAB_D], [x0 + 0.35, _goz, 14.0],
                     G, Y, fov=2 * math.degrees(math.atan(960.0 / _f)))
     s.ciz(d, kamera, gok)
 
     # --- 2B gostergeler -----------------------------------------------------
-    kotu = anahtar in ("fren", "viraj", "yatis")
-    ust_renk = KIRMIZI if anahtar == "yatis" else (
-        TURUNCU if kotu else YESIL)
+    # "gecis" dersin uyari vurusu ama acilis karesiyle ayni yesildeydi.
+    ust_renk = (KIRMIZI if anahtar == "yatis" else
+                (TURUNCU if anahtar in ("gecis", "fren", "viraj") else YESIL))
     fo = s2.font(40)
     tw = d.textlength(etiket, font=fo)
     d.rounded_rectangle([(G - tw) / 2 - 28, 318, (G + tw) / 2 + 28, 396], 16,
@@ -6744,102 +6899,163 @@ def kare_stabilize3b(t):
     tw2 = d.textlength(aciklama, font=s2.font(28))
     d.rounded_rectangle([(G - tw2) / 2 - 16, 400, (G + tw2) / 2 + 16, 444], 10,
                         fill=(0, 0, 0, 170))
-    s2.yazi(d, (G / 2, 404), aciklama, 28, (206, 212, 220), ortala=True)
+    s2.yazi(d, (G / 2, 404), aciklama, 28, KREM, ortala=True)
 
-    px, py, pw, ph = 62, 462, G - 124, 372
+    px, py, pw, ph = 62, 462, G - 124, 384
     d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 212),
                         outline=(92, 102, 112), width=4)
-    # Varsayim satiri 24 puntoda. Ders 27'de 20 punto kullanmistim ve iki
-    # ayri denetci "telefonda okunmuyor" dedi; butun dersin dayandigi
-    # satir bu, okunmayan bir varsayim varsayim degildir.
-    varsayim = (f"varsayım: tutuşun bittiği yatış — asfalt {STAB_ASFALT:.0f}°,"
-                f" stabilize {STAB_CAKIL:.0f}° (ölçülmedi)")
+    # Varsayim satiri 24 puntoda (ders 27'de 20 punto denendi, iki denetci
+    # "telefonda okunmuyor" dedi). AMA uzun hali 928 px tutuyordu ve panel
+    # ici 908: satir kenarligin USTUNE biniyordu. "tutusun bittigi yatis"
+    # -> "limit yatis" ile 794 px'e indi, 114 px pay kaldi.
+    varsayim = (f"varsayım: limit yatış — asfalt {STAB_ASFALT:.0f}°, "
+                f"stabilize {STAB_CAKIL:.0f}° (ölçülmedi)")
     s2.yazi(d, (px + 24, py + 14), varsayim, 24, (142, 150, 160))
     ic = px + 28
     genis = pw - 56
+    orn_mu = stab_mu(STAB_CAKIL) / stab_mu(STAB_ASFALT)
+    # Panelde "μ 0,84 → 0,47" elle yazilmisti: sabitler degisirse satir
+    # sessizce yalan soylerdi. Artik turetiliyor.
+    mu_metin = (f"μ {stab_mu(STAB_ASFALT):.2f} → {stab_mu(STAB_CAKIL):.2f}"
+                .replace(".", ","))
 
     if gosterge == "butce":
         s2.yazi(d, (ic, py + 58), "TUTUŞ BÜTÇESİ  (μ = tan limit yatış)", 24,
                 (150, 155, 162))
-        cw = genis - 300
+        cw = genis - 320
         for i, (ad, lim, renk) in enumerate(
                 (("ASFALT", STAB_ASFALT, YESIL),
                  ("STABİLİZE", STAB_CAKIL, TURUNCU))):
-            yy = py + 104 + i * 92
-            s2.yazi(d, (ic, yy), ad, 30, (206, 212, 220))
+            yy = py + 108 + i * 96
+            s2.yazi(d, (ic, yy), ad, 30, KREM)
             _stab_cubuk(d, ic + 230, yy + 4, cw, 38,
                         stab_mu(lim) / stab_mu(STAB_ASFALT), renk)
-            s2.yazi(d, (ic + 230 + cw + 16, yy + 2),
-                    f"{lim:.0f}°", 30, renk)
-        oran = stab_mu(STAB_CAKIL) / stab_mu(STAB_ASFALT)
-        s2.yazi(d, (ic, py + 296),
-                f"bütçe %{oran * 100:.0f}'ya düştü  ·  μ 0,84 → 0,47"
-                .replace(".", ","), 28, (206, 212, 220))
+            # Sayi cubukla AYNI renkteydi ve 18 px yanindaydi: telefonda
+            # cubugun devami gibi okunuyordu. 32 px ve krem.
+            s2.yazi(d, (ic + 230 + cw + 32, yy + 2), f"{lim:.0f}°", 30, KREM)
+        s2.yazi(d, (ic, py + 306),
+                f"bütçe %{orn_mu * 100:.0f}'ya düştü  ·  {mu_metin}", 28, KREM)
     elif gosterge == "fren":
         s2.yazi(d, (ic, py + 58),
                 f"{STAB_V:.0f} km/h'TEN DURMA  ({STAB_TEPKI:.0f} sn tepki"
                 " dahil)", 24, (150, 155, 162))
         tep = stab_tepki_m()
         en_uzun = tep + stab_fren(STAB_CAKIL)
-        cw = genis - 360
+        cw = genis - 390
         for i, (ad, lim, renk) in enumerate(
                 (("ASFALT", STAB_ASFALT, YESIL),
                  ("STABİLİZE", STAB_CAKIL, TURUNCU))):
             yy = py + 104 + i * 92
             fr = stab_fren(lim)
-            s2.yazi(d, (ic, yy), ad, 30, (206, 212, 220))
+            s2.yazi(d, (ic, yy), ad, 30, KREM)
             # Tepki payi gri, fren kismi renkli: AYRI cizilmesi dersin
             # kendisi. Tek renk cubuk "hepsi 1,37 kat" diyordu.
             _stab_cubuk(d, ic + 230, yy + 4, cw, 38, (tep + fr) / en_uzun,
                         renk)
             _stab_cubuk(d, ic + 230, yy + 4, cw * tep / en_uzun, 38, 1.0,
                         (110, 116, 124), zemin=(110, 116, 124))
-            s2.yazi(d, (ic + 230 + cw + 14, yy + 2),
-                    f"{tep + fr:.1f} m".replace(".", ","), 30, renk)
-        s2.yazi(d, (ic, py + 290),
+            s2.yazi(d, (ic + 230 + cw + 32, yy + 2),
+                    f"{tep + fr:.1f} m".replace(".", ","), 30, KREM)
+        s2.yazi(d, (ic, py + 288),
                 f"gri = tepki {tep:.1f} m, değişmiyor".replace(".", ","),
                 24, (150, 155, 162))
-        s2.yazi(d, (ic, py + 322),
-                f"fren kısmı {stab_fren(STAB_ASFALT):.1f} → "
-                f"{stab_fren(STAB_CAKIL):.1f} m = "
+        # ONCE sadece 1,80 duruyordu. Yorumumda "tek sayi verseydim ders
+        # yanlis olurdu" yazip panelde tek sayi birakmisim: izleyici
+        # 1,37'yi kendi bolmek zorundaydi. Ikisi de yazili artik.
+        s2.yazi(d, (ic, py + 320),
+                f"fren {stab_fren(STAB_ASFALT):.1f}→"
+                f"{stab_fren(STAB_CAKIL):.1f} = "
                 f"{stab_fren(STAB_CAKIL) / stab_fren(STAB_ASFALT):.2f} KAT"
-                .replace(".", ","), 28, KIRMIZI)
+                .replace(".", ","), 26, KIRMIZI)
+        s2.yazi(d, (ic + 430, py + 320),
+                f"toplam {tep + stab_fren(STAB_ASFALT):.1f}→"
+                f"{en_uzun:.1f} = {en_uzun / (tep + stab_fren(STAB_ASFALT)):.2f}"
+                " KAT".replace(".", ","), 26, TURUNCU)
     elif gosterge == "viraj":
-        s2.yazi(d, (ic, py + 58),
-                "AYNI VİRAJ, AYNI YATIŞ — AZAMİ HIZ", 24, (150, 155, 162))
-        s2.yazi(d, (ic, py + 94), "ASFALTTA", 22, (150, 155, 162))
-        s2.yazi(d, (ic + 330, py + 94), "STABİLİZEDE", 22, (150, 155, 162))
+        s2.yazi(d, (ic, py + 58), "AYNI VİRAJ, AYNI PAY — HIZ", 24,
+                (150, 155, 162))
+        s2.yazi(d, (ic, py + 94), "ASFALTTA", 24, (150, 155, 162))
+        s2.yazi(d, (ic + 300, py + 94), "STABİLİZEDE", 24, (150, 155, 162))
         for i, h in enumerate(STAB_HIZLAR):
-            yy = py + 130 + i * 56
-            s2.yazi(d, (ic, yy), f"{h} km/h", 32, (206, 212, 220))
-            s2.yazi(d, (ic + 250, yy), "→", 32, (120, 126, 134))
-            s2.yazi(d, (ic + 330, yy),
+            yy = py + 132 + i * 56
+            # Asfalt sutunu renksizdi; diger uc panelde asfalt hep yesil.
+            s2.yazi(d, (ic, yy), f"{h} km/h", 32, YESIL)
+            s2.yazi(d, (ic + 232, yy), "→", 32, (120, 126, 134))
+            s2.yazi(d, (ic + 300, yy),
                     f"{stab_viraj_hizi(h):.1f} km/h".replace(".", ","), 32,
                     TURUNCU)
-        orn = math.sqrt(stab_mu(STAB_CAKIL) / stab_mu(STAB_ASFALT))
-        s2.yazi(d, (ic, py + 316),
-                f"hız √μ ile ölçeklenir: × {orn:.2f}".replace(".", ","), 28,
-                (206, 212, 220))
-    else:  # yatis
+        s2.yazi(d, (ic, py + 312),
+                f"hız √μ ile: × {math.sqrt(orn_mu):.2f}".replace(".", ",")
+                + f"   ·   yatış 30° → {stab_esdeger_yatis(30):.0f}°", 26,
+                KREM)
+        # Panelin sag %40'i bombostu; ders 26 bagi hicbir karede yoktu.
+        kx0 = ic + 560
+        d.rounded_rectangle([kx0, py + 86, px + pw - 24, py + 290], 12,
+                            fill=(28, 34, 44, 220), outline=(92, 102, 112),
+                            width=2)
+        s2.yazi(d, (kx0 + 18, py + 98), "KÖR VİRAJDA", 24, (150, 155, 162))
+        s2.yazi(d, (kx0 + 18, py + 126),
+                f"görüş {STAB_GORUS:.1f} m".replace(".", ","), 24, KREM)
+        s2.yazi(d, (kx0 + 18, py + 166),
+                f"{stab_kor_viraj(STAB_ASFALT):.1f} km/h".replace(".", ","),
+                32, YESIL)
+        s2.yazi(d, (kx0 + 18, py + 206),
+                f"{stab_kor_viraj(STAB_CAKIL):.1f} km/h".replace(".", ","),
+                32, TURUNCU)
+        s2.yazi(d, (kx0 + 18, py + 250),
+                f"× {stab_kor_viraj(STAB_CAKIL) / stab_kor_viraj(STAB_ASFALT):.2f}"
+                .replace(".", ","), 26, KREM)
+        s2.yazi(d, (ic, py + 344),
+                "0,75 değil: durma mesafesinin tepki kısmı ölçeklenmiyor",
+                24, (150, 155, 162))
+    elif gosterge == "yatis":
         s2.yazi(d, (ic, py + 58),
                 "ALIŞKIN OLDUĞUN YATIŞ, BÜTÇENİN YÜZDESİ", 24,
                 (150, 155, 162))
-        s2.yazi(d, (ic + 250, py + 94), "ASFALT", 22, (150, 155, 162))
-        s2.yazi(d, (ic + 440, py + 94), "STABİLİZE", 22, (150, 155, 162))
+        s2.yazi(d, (ic + 250, py + 94), "ASFALT", 24, (150, 155, 162))
+        s2.yazi(d, (ic + 440, py + 94), "STABİLİZE", 24, (150, 155, 162))
         for i, ya in enumerate(STAB_YATISLAR):
-            yy = py + 130 + i * 56
+            yy = py + 132 + i * 56
             pa = stab_pay(ya, STAB_ASFALT)
             pc = stab_pay(ya, STAB_CAKIL)
-            s2.yazi(d, (ic, yy), f"{ya}°", 32, (206, 212, 220))
+            s2.yazi(d, (ic, yy), f"{ya}°", 32, KREM)
             s2.yazi(d, (ic + 250, yy), f"%{pa * 100:.0f}", 32, YESIL)
+            # Esik > idi: 25 derece tam 1,0 verdigi icin TURUNCU
+            # kaliyordu, yani "pay sifir" ile "%78 guvenli" ayni renkteydi.
             s2.yazi(d, (ic + 440, yy), f"%{pc * 100:.0f}", 32,
-                    KIRMIZI if pc > 1.0 else (TURUNCU if pc > 0.75
-                                              else YESIL))
+                    KIRMIZI if pc >= 1.0 else (TURUNCU if pc > 0.75
+                                               else YESIL))
             if pc > 1.0:
-                s2.yazi(d, (ic + 600, yy + 4), "İMKÂNSIZ", 28, KIRMIZI)
-        s2.yazi(d, (ic, py + 316),
-                "%100 = tekerlek kayıyor. Asfalttaki rahatlık burada yok.",
-                26, (206, 212, 220))
+                s2.yazi(d, (ic + 610, yy + 4), "YOK", 28, KIRMIZI)
+        s2.yazi(d, (ic, py + 312),
+                "%100 = pay sıfır; ötesi tutuş değil şans.", 26, KREM)
+        s2.yazi(d, (ic, py + 344),
+                f"asfalttaki 30° burada {stab_esdeger_yatis(30):.0f}° eder "
+                "— eşit pay bu", 24, (150, 155, 162))
+    else:  # kural
+        # Kapanis paneli ACILIS paneliyle BIREBIR AYNIYDI (0 piksel fark):
+        # son 10 saniye, videonun %18'i, yeni hicbir sey soylemiyordu.
+        # Simdi dersin butun sonucu tek tabloda: mu'nun farkli kuvvetleri.
+        s2.yazi(d, (ic, py + 58), f"TEK ŞEY DEĞİŞTİ:  {mu_metin}", 24,
+                (150, 155, 162))
+        tep = stab_tepki_m()
+        topA = tep + stab_fren(STAB_ASFALT)
+        satirlar = (
+            ("tepki mesafesi", 1.0, "μ⁰", (150, 155, 162)),
+            ("taşınabilen hız", math.sqrt(orn_mu), "√μ", TURUNCU),
+            ("fren mesafesi",
+             stab_fren(STAB_CAKIL) / stab_fren(STAB_ASFALT), "1/μ", KIRMIZI),
+            ("toplam durma mesafesi",
+             (tep + stab_fren(STAB_CAKIL)) / topA, "karışım", TURUNCU),
+        )
+        for i, (ad, kat, us, renk) in enumerate(satirlar):
+            yy = py + 104 + i * 58
+            s2.yazi(d, (ic, yy), ad, 28, KREM)
+            s2.yazi(d, (ic + 460, yy), f"× {kat:.2f}".replace(".", ","), 30,
+                    renk)
+            s2.yazi(d, (ic + 640, yy + 4), us, 26, (150, 155, 162))
+        s2.yazi(d, (ic, py + 344),
+                "Tek oran bul, her şeyi kendi gücüyle ölçekle.", 24, KREM)
     return im
 
 # ---------------------------------------------------------------------------
