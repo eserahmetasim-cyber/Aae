@@ -141,6 +141,13 @@ gerçekçi, daha kaliteli içerik. Kazanılan zaman şuraya harcanıyor.
   tamamını yakalıyor: eksik ad, bozuk imza, kırık veri.
   İş akışında da var ama koşuyu **düşürmüyor**: bozuk sahne bugünkü
   ders değilse diğer dersler yayınlanmaya devam etmeli.
+- **Bir ifade düzeltilince HER YERDE düzeltilir.** Bir denetçi bir
+  sözcüğü yanlış bulduğunda o sözcük genelde dört yerde birden durur:
+  rozet, alt başlık, ADIM YAZISI ve ders metni. Ders 27'de "gereken boş
+  yol"u rozette düzeltip adım yazısında bıraktım; ders 28'de "iki katı
+  hız"ı rozette düzeltip adım yazısında bıraktım. İkisi de render'dan
+  sonra kontak föyünde çıktı ve ikisi de yeniden render'a mal oldu.
+  Düzeltmeden sonra `grep` ile YAML'in tamamı taranır.
 - **Bulgular kayda geçer.** Denetçi haklıysa düzeltilir; haksızsa neden
   haksız olduğu yazılır, yoksa aynı yanlış alarm geri gelir.
 

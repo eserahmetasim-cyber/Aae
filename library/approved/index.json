@@ -1,5 +1,5 @@
 {
-  "guncelleme": "2026-11-30T09:26:13+00:00",
+  "guncelleme": "2026-12-02T13:43:22+00:00",
   "dersler": [
     {
       "klasor": "01-acil-fren",
@@ -242,6 +242,15 @@
       "video": "library/approved/27-grup/27-grup.mp4",
       "meta": "library/approved/27-grup/meta.json",
       "onay_tarihi": "2026-11-30T09:26:13+00:00",
+      "durum": "onaylandi"
+    },
+    {
+      "klasor": "28-donus",
+      "ders_no": 28,
+      "baslik": "Kavşakta Boşluk Seçmek",
+      "video": "library/approved/28-donus/28-donus.mp4",
+      "meta": "library/approved/28-donus/meta.json",
+      "onay_tarihi": "2026-12-02T13:43:22+00:00",
       "durum": "onaylandi"
     }
   ]
