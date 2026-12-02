@@ -6285,12 +6285,20 @@ DON_NOKTA = {
     # degisiyor, yani ekranda ayni mesafe gorunmuyordu. Gercek
     # karsilastirma "ayni" fazinda, orada arac 100 m'de donuk duruyor.
     "doksan": ("AYNI YOL · 90 km/h", "aynı yol, iki katı hız", 90, False),
-    "ayni":   ("AYNI RESİM, FARKLI SÜRE", "mesafe aldatır, saniye aldatmaz",
+    # Basliklar turev denetiminden sonra keskinlestirildi:
+    #  - "100 metre yeter mi" sorusunun TAM cevabi var: 100/v >= 6
+    #    cozulunce v <= 16,667 m/s = tam 60,0 km/h. Ezberlenecek tek sayi.
+    #  - "metre" fazi tek formulu veriyor: bosluk ~ 1,7 x hiz.
+    #  - "say" fazinin asil degeri hizi BILMEDEN olcebilmek; eski alt
+    #    baslik bunu soylemiyordu.
+    #  - "kural" fazi artik "son araca gore karar ver" diyor: kriter ilk
+    #    aracin varisina degil, senin isgal edecegin bosluga uygulanir.
+    "ayni":   ("100 METRE 60 km/h'E KADAR YETER", "ondan sonrası az gelir",
                90, True),
-    "metre":  ("AYNI 6 SANİYE, FARKLI METRE", "83 m ile 183 m arası", 90, True),
-    "say":    ("SANİYEYİ SAY", "sabit bir şey seç, ordan say", 90, False),
-    "kural":  ("BİLMİYORSAN EN KÖTÜSÜNÜ VARSAY", "hızını bilmiyorsun", 110,
-               False),
+    "metre":  ("GEREKEN BOŞLUK ≈ 1,7 × HIZ", "83 metre ile 183 metre arası",
+               90, True),
+    "say":    ("SANİYEYİ SAY", "hızı bilmene gerek yok", 90, False),
+    "kural":  ("SON ARACA GÖRE KARAR VER", "ilkine göre değil", 110, False),
 }
 DON_FAZ = [(4.0, "elli")]
 
@@ -6406,7 +6414,10 @@ def kare_donus3b(t):
 
     # Panel ALTA alindi: ustteyken kadrajin alt yarisi bombos
     # kaliyordu ve arac da panelin hemen altinda sikisiyordu.
-    px, py, pw, ph = 62, 940, G - 124, 340
+    # ph 340 iken tablonun son satiri (110 km/h, py+260..py+300) ile
+    # esik satiri (py+298) dibine kadar yaklasiyordu. 356 ile arada
+    # 16 piksel var; panelin alti 1296, adim yazisi bandi 1300.
+    px, py, pw, ph = 62, 940, G - 124, 356
     d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 212),
                         outline=(92, 102, 112), width=4)
     varsayim = (f"varsayım: geçiş {DON_GECIS:.0f} sn (KENDİ motorunla ölç) + "
@@ -6432,6 +6443,17 @@ def kare_donus3b(t):
                     YESIL if iyi else KIRMIZI)
             s2.yazi(d, (px + 400, yy + 6), "yeter" if iyi else "yetmez", 24,
                     YESIL if iyi else KIRMIZI)
+        # Esik: 100/v = 6 -> v = 16,667 m/s = TAM 60,0 km/h.
+        # Tablo dort hiz gosteriyor ama sinirin tam nerede oldugunu
+        # soylemiyordu; turev denetcisi bunu istedi, haklıydı.
+        esik = 100.0 / don_gereken() * 3.6
+        s2.yazi(d, (px + 24, py + ph - 40),
+                ("sınır: 100 metre tam "
+                 + f"{esik:.1f} km/h'e kadar {don_gereken():.0f} saniyedir"
+                 .replace(".", ",")
+                 if anahtar == "ayni"
+                 else f"formül: boşluk ≈ {don_gereken() / 3.6:.1f} × hız"
+                 .replace(".", ",")), 22, (176, 182, 190))
     else:
         satirlar = (("YAKLAŞAN HIZ", f"{kmh} km/h", (206, 212, 220)),
                     ("MESAFE", f"{mesafe:.0f} m", (206, 212, 220)),

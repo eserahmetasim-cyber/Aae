@@ -1,0 +1,231 @@
+# Ders 28 · Kavşakta boşluk seçmek
+# Ders 12 KARŞIDAN GELİP SOLA DÖNEN ARABAYI anlatıyordu. Bu ders onun
+# aynası: SEN kavşakta beklerken boşluk nasıl seçilir.
+#
+# DIŞ KAYNAK RAKAMI YOK. İki varsayım ekranda yazılı:
+#   geçiş süresi 4 sn (KENDİ motosikletinle ölç) + emniyet payı 2 sn = 6 sn
+#
+# TEMEL: mesafe aldatır, süre aldatmaz.  süre = mesafe / hız
+#     50 km/h  → 100 m = 7,20 sn · 6 sn =  83,3 m   YETER
+#     70 km/h  → 100 m = 5,14 sn · 6 sn = 116,7 m
+#     90 km/h  → 100 m = 4,00 sn · 6 sn = 150,0 m
+#    110 km/h  → 100 m = 3,27 sn · 6 sn = 183,3 m
+# Aynı 100 metre 110'da 50'dekinin yarısından az süre veriyor (0,4545 =
+# tam olarak 50/110). Gereken boşluk ise 2,2 kat büyüyor (= 110/50).
+# İkisi tek olgunun iki yüzü, bağımsız iki bulgu değil.
+#
+# TÜREV DENETİMİ (02.12, bağımsız alt ajan). Aritmetiğin altı iddiasının
+# ALTISI DA tuttu, hata yok. Ama modelde yedi eksik buldu; hepsi eklendi:
+#
+#  1) EŞİK. 100/v ≥ 6 → v ≤ 16,667 m/s = TAM 60,0 km/h. Yani "100 metre
+#     var, geçerim" ancak 60'a kadar doğru. Tek cümlelik kural.
+#  2) TEK FORMÜL. gereken boşluk [m] = 6/3,6 × hız [km/h] ≈ 1,7 × hız.
+#  3) SAYMA YÖNTEMİ. Dersin kendi tezi ("hızı bilemezsin") hesabı
+#     ("süre = mesafe/hız") boşa düşürüyordu: hızı bilmeden süreyi
+#     hesaplayamazsın. Çözüm hızı hiç gerektirmiyor: aracın yol
+#     kenarındaki sabit bir nesneyi geçtiği an saymaya başla, sana
+#     ulaşana kadar say. 6'ya varmadan geliyorsa geçme.
+#  4) MANEVRA AYRIMI. Bu hesap, geçeceğin AKIŞ için geçerli. Sola
+#     dönüşte ikinci bir akışa KATILIYORSUN; orada clearance yetmez,
+#     hız eşitlemesi de gerekir. 4 sn sonunda ~30 km/h'desin, arkandan
+#     90 geliyorsa yaklaşma hızı 60 km/h. Ne kadar ek süre gerektiği
+#     motorun ivme profilini gerektirir — RAKAM VERİLMİYOR, yön söyleniyor.
+#  5) KALKIŞ GECİKMESİ. 4 saniye tekerlek döndüğü an başlıyor. Karar ile
+#     debriyaj arası 0,5–1,5 sn sessizce payın içinden yeniyor.
+#  6) YAKLAŞAN ARAÇ HIZLANIRSA. 90 km/h, 150 m boşluk, araç sollamaya
+#     çıkıp 1,5 m/s² ile hızlanırsa varış 6,00 → 5,19 sn. 2 saniyelik
+#     payın %40'ı tek bir sollama ivmesiyle gidiyor. (a=2 ise %50.)
+#  7) ARKADAKİ İKİNCİ ARAÇ. Kriter ilk aracın varışına değil, senin
+#     işgal edeceğin boşluğa uygulanır. İlk araç geçer, arkasındaki 2 sn
+#     gerideyse elinde 6 değil 2 saniye vardır.
+#  8) GÖRÜŞ KISITI. 6 saniyelik boşluğu GÖRMEK için en az 83/117/150/183
+#     metre görüş gerekir. 90 km/h'lik bir yolda 80 m görüyorsan hiçbir
+#     an güvenli değildir (görülebilen en büyük boşluk 3,2 sn). Karar
+#     "bekle" değil, "bu kavşak bu manevra için uygun değil".
+#  9) DUYARLILIK. Hızı %50 küçük tahmin edersen 6 sn sandığın boşluk
+#     4,00 sn'ye düşer — tam geçiş süresi, pay sıfır. "50 km/h YETER"
+#     verdicti de rahat değil: fazlalık 1,2 sn = 16,7 m, mesafeyi %17
+#     yanlış tahmin etmek onu bitirir.
+#
+# NE SÖYLENMİYOR: 4 saniye bir varsayım, ölçüm değil — yaş zemin, yük,
+# yokuş ve kalkışta stop etme ihtimali içinde yok. Katılmalı dönüş için
+# gereken ek süreye rakam verilmiyor. İki aşamalı geçişin (refüjde
+# durma) kazancına da rakam verilmiyor; yön kesin ama ölçü yok.
+
+ders_no: 28
+slug: donus
+baslik: "Kavşakta Boşluk Seçmek"
+alt_baslik: "Mesafe aldatır, saniye aldatmaz"
+seri: "MOTOSİKLET YOL OKULU"
+surum: 1
+
+kaynak: ""
+sahne: donus
+boyut: 3
+kamera: yan
+gunduz: true
+baslangic: 0
+sure: 55
+kaynak_ses: 0.035
+muzik: "assets/muzik/aae_okul.mp3"
+muzik_ses: 0.36
+
+sahne_fazlari: "4:elli, 12:doksan, 20:ayni, 28:metre, 36:say, 44:kural"
+
+kapanis: "Mesafe aldatır, saniye aldatmaz"
+
+adimlar:
+  - { t: 4,  sure: 6, metin: "1 · Boşluk metreyle değil saniyeyle ölçülür" }
+  - { t: 12, sure: 7, metin: "2 · Aynı yol, iki katı hız: 7,2 saniye 4,0 oldu" }
+  - { t: 20, sure: 7, metin: "3 · 100 metre ancak 60 km/h'e kadar 6 saniyedir" }
+  - { t: 28, sure: 7, metin: "4 · Gereken boşluk ≈ 1,7 × karşı hız" }
+  - { t: 36, sure: 7, metin: "5 · Sabit bir şey seç, ordan say: hızı bilmene gerek yok" }
+  - { t: 44, sure: 7, metin: "6 · Son araca göre karar ver, ilkine göre değil" }
+
+youtube:
+  baslik: "Kavşakta Boşluk Seçmek: Mesafe Aldatır, Saniye Aldatmaz | Yol Okulu #28"
+  aciklama: |
+    Kavşakta bekliyorsun. Yaklaşan araç "yeterince uzak" görünüyor.
+    Görünmesi hiçbir şey ifade etmiyor — çünkü gözün mesafe görüyor,
+    kararı belirleyen ise süre.
+
+    0:04 Boşluk saniyeyle ölçülür
+    0:12 Aynı yol, iki katı hız
+    0:20 100 metre ne zaman yeter
+    0:28 Gereken boşluk
+    0:36 Saniyeyi say
+    0:44 Son araca göre karar ver
+
+    HESAP
+    Varsayım (ikisi de ekranda): karşıya geçiş 4 saniye, emniyet payı
+    2 saniye, yani gereken boşluk 6 saniye.
+
+      süre = mesafe / hız
+
+      50 km/h  → 100 m =  7,20 sn ·  6 sn =  83 m   YETER
+      70 km/h  → 100 m =  5,14 sn ·  6 sn = 117 m
+      90 km/h  → 100 m =  4,00 sn ·  6 sn = 150 m
+      110 km/h → 100 m =  3,27 sn ·  6 sn = 183 m
+
+    Aynı 100 metre, 110'da 50'dekinin yarısından az süre veriyor. Tersten
+    bakınca gereken boşluk 83'ten 183 metreye, 2,2 kat çıkıyor. Saniye
+    ise hiç değişmiyor — o yüzden ölçü birimi saniye olmalı.
+
+    TEK EŞİK, EZBERLENECEK TEK SAYI
+    100/v ≥ 6 çözülünce v ≤ 16,67 m/s çıkıyor, yani:
+
+      "100 metre var, geçerim" ancak 60 km/h'e kadar doğrudur.
+
+    TEK FORMÜL
+
+      gereken boşluk [metre] ≈ 1,7 × karşıdan gelenin hızı [km/h]
+
+    SANİYEYİ NASIL SAYARSIN
+    Burada bir çelişki var gibi duruyor: süre = mesafe/hız diyorum ama
+    karşıdan gelenin hızını bilmiyorsun. Çözüm hızı hiç gerektirmiyor:
+
+      Yol kenarında sabit bir şey seç — direk, tabela, çizgi başı.
+      Araç oradan geçtiği an saymaya başla. Sana ulaşana kadar say.
+      6'ya varmadan geliyorsa GEÇME.
+
+    BU HESABIN SINIRLARI — ATLAMA
+    Bu rakamlar geçeceğin TEK akış için. Gerçek bir sola dönüşte ikinci
+    bir akışa KATILIRSIN; orada karşıya geçmek yetmez, hızını da
+    eşitlemen gerekir. 4 saniye sonunda ancak 30 km/h'desin, arkandan 90
+    geliyorsa aradaki fark 60 km/h. Ne kadar ek süre gerektiğini
+    söylemiyorum — motosikletinin ivme eğrisini bilmeden hesaplanamaz.
+
+    Payı yiyen dört şey daha var ve hepsi ölçülebilir:
+
+    • KALKIŞ GECİKMESİ: 4 saniye tekerlek döndüğü an başlıyor. Karar ile
+      debriyaj arasındaki 0,5–1,5 saniye payın içinden sessizce yeniyor.
+    • ARAÇ HIZLANIRSA: 90 km/h'de 150 metrelik boşlukta araç sollamaya
+      çıkıp 1,5 m/s² ile hızlanırsa varış 6,00 saniyeden 5,19'a düşüyor.
+      2 saniyelik payın %40'ı tek bir sollama ivmesiyle gidiyor.
+    • ARKADAKİ ARAÇ: kriter ilk aracın varışına değil, senin işgal
+      edeceğin boşluğa uygulanır. İlk araç geçer ama arkasındaki 2 saniye
+      gerideyse elinde 6 değil 2 saniye vardır. Boşluğu konvoyun SON
+      aracının arkasında ara.
+    • HIZ TAHMİN HATASI: hızı %50 küçük tahmin edersen 6 saniye sandığın
+      boşluk 4,00 saniyeye düşer — tam geçiş süren, pay sıfır.
+
+    "50 km/h YETER" bile rahat değil: fazlalık 1,2 saniye, yani 16,7
+    metre. Mesafeyi %17 yanlış tahmin etmek (100 sandığın aslında 83 m)
+    o fazlalığı bitirir. İnsanın mesafe tahmin hatası bunu rahat bulur.
+
+    GÖREMİYORSAN HESAP ÇALIŞMAZ
+    6 saniyelik boşluğu görebilmek için en az şu kadar görüş gerekir:
+    83 / 117 / 150 / 183 metre. Çit, park etmiş araç ya da tepe yüzünden
+    80 metre görüyorsan ve yol 90 km/h'lik bir yolsa, görebileceğin en
+    büyük boşluk 3,2 saniyedir — yani hiçbir an güvenli değildir. Orada
+    karar "bekle" değil, "bu kavşak bu manevra için uygun değil"dir.
+    Başka bir çıkış, başka bir yön, ya da iki aşamalı geçiş.
+
+    KURAL
+    • Boşluğu saniyeyle ölç, metreyle değil. Sabit bir noktadan say.
+    • 6'ya varmadan geliyorsa geçme.
+    • Son araca göre karar ver, ilkine göre değil.
+    • Kendi 4 saniyeni ölç: boş alanda, kendi motosikletinle, yüklüyken
+      ve ıslakta ayrı ayrı. Benim 4 saniyem seninki değil.
+    • Hızını bilmiyorsan en kötüsünü varsay — ama "en kötü"yü somut tut:
+      yolun yasal hızının üstünü varsay, sınırsız değil.
+    • Tekerlek dönmeden hemen önce sayımı tazele; karar verdiğin anla
+      hareket ettiğin an arasında dünya değişmiş olabilir.
+
+    Bu video genel bilgilendirmedir, birebir eğitim yerine geçmez.
+
+    @aae_motorcycle
+  etiketler:
+    - "motosiklet"
+    - "sürüş eğitimi"
+    - "kavşak"
+    - "boşluk"
+    - "sola dönüş"
+    - "motosiklet eğitimi"
+    - "yol okulu"
+    - "güvenli sürüş"
+  kategori: "2"
+  gizlilik: "private"
+
+instagram:
+  caption: |
+    Kavşakta bekliyorsun. Yaklaşan araç "yeterince uzak" görünüyor.
+    Görünmesi hiçbir şey ifade etmiyor — göz mesafe görür, kararı süre
+    belirler.
+
+    süre = mesafe / hız
+    varsayım: geçiş 4 sn + pay 2 sn = 6 sn
+
+    AYNI 100 METRE 👇
+    50 km/h → 7,20 sn · gereken 83 m · YETER
+    70 km/h → 5,14 sn · gereken 117 m
+    90 km/h → 4,00 sn · gereken 150 m
+    110 km/h → 3,27 sn · gereken 183 m
+
+    Aynı 100 metre, 110'da yarısından az süre veriyor. Gereken boşluk
+    2,2 kat büyüyor, saniye hiç değişmiyor.
+
+    EZBERLENECEK TEK SAYI
+    "100 metre var, geçerim" ancak 60 km/h'e kadar doğrudur.
+
+    TEK FORMÜL
+    gereken boşluk [m] ≈ 1,7 × karşı hız [km/h]
+
+    SANİYEYİ NASIL SAYARSIN: hızını bilmiyorsun, o yüzden hesap değil
+    SAYIM. Yol kenarında sabit bir şey seç. Araç oradan geçtiği an
+    saymaya başla. 6'ya varmadan geliyorsa GEÇME. Hızı bilmeye gerek yok.
+
+    SINIRLAR — ATLAMA
+    • Bu hesap geçeceğin TEK akış için. Sola dönüşte ikinci akışa
+      KATILIRSIN; orada hız eşitlemesi de gerekir, 6 sn yetmez.
+    • 4 sn tekerlek döndüğü an başlar; karar ile debriyaj arası payı yer.
+    • Araç sollamaya çıkıp hızlanırsa 6,00 sn → 5,19 sn: payın %40'ı.
+    • Son araca göre karar ver. İlk araç geçer, arkasındaki 2 sn
+      gerideyse elinde 6 değil 2 saniye vardır.
+    • Hızı %50 küçük tahmin edersen pay SIFIRLANIR (6 → 4,00 sn).
+    • 6 saniyelik boşluğu GÖRMEK için 83–183 m görüş gerekir. 90 km/h'lik
+      yolda 80 m görüyorsan hiçbir an güvenli değil — karar "bekle"
+      değil, "bu kavşak bu manevra için uygun değil".
+
+    @aae_motorcycle
+    #motosiklet #sürüşeğitimi #kavşak #soladönüş #motosikleteğitimi #yolokulu #güvenlisürüş
