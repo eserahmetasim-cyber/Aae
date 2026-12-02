@@ -92,9 +92,9 @@ kapanis: "Ne kadar düştüyse her şey o kadar"
 
 adimlar:
   - { t: 4,  sure: 7, metin: "1 · Asfaltta bildiğin bütçe: limit yatış 40 derece" }
-  - { t: 12, sure: 7, metin: "2 · Asfalt bitince bütçe %56'ya düşer" }
+  - { t: 12, sure: 7, metin: "2 · Asfalt bitince tutuş bütçesi %56'ya düşer" }
   - { t: 20, sure: 7, metin: "3 · Frenin kendisi 1,80 kat uzar, tepki payı büyümez" }
-  - { t: 28, sure: 7, metin: "4 · Aynı viraj, aynı yatış: hız 0,75 katı" }
+  - { t: 28, sure: 7, metin: "4 · Aynı virajda azami hız 0,75 katına düşer" }
   - { t: 36, sure: 8, metin: "5 · Asfaltta rahat ettiğin 30 derece burada bütçenin %124'ü" }
   - { t: 45, sure: 8, metin: "6 · Ne kadar düştüyse her şey o kadar ölçeklenir" }
 
