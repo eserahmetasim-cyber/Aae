@@ -6692,6 +6692,25 @@ def stab_sahne_yatis(t):
     return eski + (hedef - eski) * (k * k * (3 - 2 * k))
 
 
+def stab_savrulma(t):
+    """0..1: arka tekerlegin disari savrulma miktari (yumusatilmis).
+
+    Izin kendisi yetmedi: iz motorun ARKASINDA, takip kamerasinda bu
+    kadrajin ALTI demek - ve orasi adim yazisi kutusunun altinda
+    kaliyor. Karede gorunmeyen duzeltme duzeltme degil. Bu yuzden
+    motosiklet ayrica virajin DISINA kayiyor: yol saga donerken govde
+    sola gidiyor, burun iceride kaliyor. Gorunur bantta okunan sey bu."""
+    ad, bas = stab_evre(t)
+    hedef = 1.0 if ad == "yatis" else 0.0
+    onceki = None
+    for z, a in STAB_FAZ:
+        if z < bas:
+            onceki = a
+    eski = 1.0 if onceki == "yatis" else 0.0
+    k = min(1.0, max(0.0, (t - bas) / 0.8))
+    return eski + (hedef - eski) * (k * k * (3 - 2 * k))
+
+
 def _stab_cakil(s, z0, z1, kaydir=0.0, yari=4.2, egri=None):
     """Stabilize yuzey: taban renk + tane deseni.
 
@@ -6749,7 +6768,7 @@ def _stab_cakil(s, z0, z1, kaydir=0.0, yari=4.2, egri=None):
                     (ton, ton - 11, ton - 26), katman=2)
 
 
-def _stab_kayma_izi(s, x, z, aci_deg, n=16):
+def _stab_kayma_izi(s, x, z, aci_deg, n=10):
     """Arka tekerlegin cakilda savrulurken biraktigi iz.
 
     30 derece karesi PANELIN TERSINI gosteriyordu: panel 'butcenin
@@ -6857,19 +6876,21 @@ def kare_stabilize3b(t):
         _yol_cubugu(s, sinir - 0.35, (232, 196, 86), kalin=0.35)
     _stab_cakil(s, max(sinir, -10.4), 600.0, kaydir=_stab_s, egri=kx)
 
-    x0 = FREN_SERIT
+    sav = stab_savrulma(t)
+    # Yol saga donuyor; disari SOLA dogru. Govde 1,15 m disari kayiyor.
+    x0 = FREN_SERIT - 1.15 * sav
     cakilda = sinir < 0.0
-    if anahtar == "yatis":
-        _stab_kayma_izi(s, x0, 0.0, 16.0)
+    if sav > 0.02:
+        _stab_kayma_izi(s, x0, 0.0, 20.0 * sav)
     model, _, _ = motosiklet(0.0, _stab_tek, 0.0)
     # Motor cakildayken golge de cakil renginden turetilir; asfalt renkli
     # golge cakilin uzerinde yamali duruyordu.
     golge(s, x0, 0.0, zemin=(asfalt if not cakilda else (152, 138, 114)),
           aci=0.0)
     R = donus([0, 0, 1], -math.radians(yatis))
-    if anahtar == "yatis":
-        # Arka savruldu: burun viraja donuk kaliyor, govde disari kayiyor.
-        R = donus([0, 1, 0], math.radians(16.0)) @ R
+    if sav > 0.02:
+        # Burun viraja donuk kaliyor, govde disari kayiyor.
+        R = donus([0, 1, 0], math.radians(20.0 * sav)) @ R
     s.ekle(model, R=R, t=[x0, 0.0, 0.0])
 
     # KADRAJ SAYIYLA KURULDU (KURALLAR.md). Ilk surumde modelin boyunu
