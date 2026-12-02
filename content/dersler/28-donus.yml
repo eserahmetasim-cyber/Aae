@@ -106,7 +106,7 @@ kapanis: "Mesafe aldatır, saniye aldatmaz"
 
 adimlar:
   - { t: 4,  sure: 6, metin: "1 · Boşluk metreyle değil saniyeyle ölçülür" }
-  - { t: 12, sure: 7, metin: "2 · Aynı yol, iki katı hız: 7,2 saniye 4,0 oldu" }
+  - { t: 12, sure: 7, metin: "2 · Aynı yol, 1,8 katı hız: 7,2 saniye 4,0 oldu" }
   - { t: 20, sure: 7, metin: "3 · 100 metre ancak 60 km/h'e kadar 6 saniyedir" }
   - { t: 28, sure: 7, metin: "4 · Gereken boşluk ≈ 1,7 × karşı hız" }
   - { t: 36, sure: 7, metin: "5 · Sabit bir şey seç, ordan say: hızı bilmene gerek yok" }
@@ -120,7 +120,7 @@ youtube:
     kararı belirleyen ise süre.
 
     0:04 Boşluk saniyeyle ölçülür
-    0:12 Aynı yol, iki katı hız
+    0:12 Aynı yol, 1,8 katı hız
     0:20 100 metre ne zaman yeter
     0:28 Gereken boşluk
     0:36 Saniyeyi say
