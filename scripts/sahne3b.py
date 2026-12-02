@@ -837,21 +837,27 @@ def _kor_nokta_mi(bagil_z, bagil_x=None):
     return (z_ar0 + (z_ar1 - z_ar0) * p) <= bagil_z <= (z_on0 + (z_on1 - z_on0) * p)
 
 
-def _araba(s, x, z, renk=(58, 92, 150)):
-    """Basit binek arac: govde, kabin, camlar, tekerlekler, aynalar."""
+def _araba(s, x, z, renk=(58, 92, 150), yon=1):
+    """Basit binek arac: govde, kabin, camlar, tekerlekler, aynalar.
+
+    yon=+1 aracin onu +z'ye bakar (bizden UZAKLASIR), yon=-1 ise -z'ye
+    (BIZE DOGRU gelir). Ters cevirmeden kullanilinca bize dogru gelen
+    arabanin farlari arkada, stoplari onde kaliyordu."""
     s.kutu([x, 0.62, z], [1.82, 0.74, 4.40], renk)
-    s.kutu([x, 1.22, z - 0.25], [1.66, 0.52, 2.30],
+    s.kutu([x, 1.22, z - 0.25 * yon], [1.66, 0.52, 2.30],
            tuple(int(k * 0.82) for k in renk))
     for dz, boy in ((1.00, 1.58), (-1.45, 1.52)):            # on ve arka cam
-        s.kutu([x, 1.24, z + dz], [boy, 0.44, 0.10], (36, 46, 60))
+        s.kutu([x, 1.24, z + dz * yon], [boy, 0.44, 0.10], (36, 46, 60))
     for yan in (-1, 1):                                      # yan camlar
-        s.kutu([x + yan * 0.84, 1.26, z - 0.25], [0.06, 0.40, 2.10], (36, 46, 60))
-        s.kutu([x + yan * 1.02, 1.08, z + 0.95], [0.26, 0.14, 0.12],
+        s.kutu([x + yan * 0.84, 1.26, z - 0.25 * yon], [0.06, 0.40, 2.10],
+               (36, 46, 60))
+        s.kutu([x + yan * 1.02, 1.08, z + 0.95 * yon], [0.26, 0.14, 0.12],
                (30, 34, 40))                                 # dis ayna
         for dz in (1.35, -1.45):                             # tekerlekler
-            s.kutu([x + yan * 0.86, 0.32, z + dz], [0.22, 0.60, 0.68], (26, 26, 28))
-    s.kutu([x, 0.74, z + 2.22], [1.60, 0.26, 0.10], (236, 236, 228))   # far
-    s.kutu([x, 0.78, z - 2.22], [1.56, 0.24, 0.10], (198, 52, 44))     # stop
+            s.kutu([x + yan * 0.86, 0.32, z + dz * yon], [0.22, 0.60, 0.68],
+                   (26, 26, 28))
+    s.kutu([x, 0.74, z + 2.22 * yon], [1.60, 0.26, 0.10], (236, 236, 228))  # far
+    s.kutu([x, 0.78, z - 2.22 * yon], [1.56, 0.24, 0.10], (198, 52, 44))  # stop
 
 
 def kare_kornokta3b(t):
@@ -6214,6 +6220,239 @@ def kare_grup3b(t):
     return im
 
 
+
+
+# ---------------------------------------------------------------------------
+#  SOLA DONERKEN BOSLUK SECMEK
+# ---------------------------------------------------------------------------
+# Ders 12 KARSIDAN GELIP SOLA DONEN ARABAYI anlatiyordu. Bu ders onun
+# aynasi: SEN donerken bosluk nasil secilir.
+#
+# DIS KAYNAK RAKAMI YOK. Iki varsayim ekranda yazili:
+#   gecis suresi 4 sn (kendi motosikletinle OLC, benimkini kullanma)
+#   emniyet payi 2 sn  -> gereken bosluk 6 sn
+#
+# TEMEL: mesafe aldatir, SURE aldatmaz. Yaklasan aracin ne kadar uzakta
+# oldugu gorunuste ayni kalirken, sana ulasma suresi hizla degisiyor:
+#       sure = mesafe / hiz
+#
+# AYNI 100 METRE:
+#    50 km/h -> 7,20 sn   (6 sn'den buyuk  -> GEC)
+#    70 km/h -> 5,14 sn   (yetmez -> GECME)
+#    90 km/h -> 4,00 sn   (yetmez)
+#   110 km/h -> 3,27 sn   (yetmez)
+# Yani ayni resim, 50'de yeterli, 110'da yarisindan az sure veriyor
+# (orani 0,45).
+#
+# AYNI 6 SANIYE, FARKLI METRE:
+#    50 km/h ->  83,3 m     70 km/h -> 116,7 m
+#    90 km/h -> 150,0 m    110 km/h -> 183,3 m
+# Gereken bosluk 50 ile 110 arasinda 2,2 KAT buyuyor; saniye ise hic
+# degismiyor. Insan metreyi kotu, saniyeyi iyi olcer - o yuzden ders
+# saniye uzerinden anlatiliyor (ders 13 ile ayni mantik).
+#
+# NE SOYLENMIYOR: gecis suresi motosiklete, yuke, egime ve yol
+# genisligine gore degisir; 4 sn bir varsayim, olcum degil. Yaklasan
+# aracin hizi da bilinmiyor - zaten dersin butun noktasi bu, o yuzden
+# "bilmiyorsan en kotusunu varsay" deniyor.
+DON_GECIS = 4.0                   # sn, varsayim (ekranda)
+DON_PAY = 2.0                     # sn, emniyet payi (ekranda)
+DON_HIZLAR = (50, 70, 90, 110)    # km/h, tablo icin
+DON_SERIT = -2.1                  # m, gecilecek seridin ortasi
+DON_BEKLE = 5.4                   # m, bizim bekledigimiz yer (yan yol)
+
+
+def don_gereken():
+    return DON_GECIS + DON_PAY
+
+
+def don_sure(mesafe, kmh):
+    return mesafe / (kmh / 3.6)
+
+
+def don_bosluk(kmh):
+    """Gereken bosluk, metre."""
+    return kmh / 3.6 * don_gereken()
+
+
+DON_NOKTA = {
+    # (etiket, aciklama, hiz, donuk mu)
+    # Basliklar once "100 METRE" diyordu ama panelde CANLI mesafe
+    # yaziyordu (114 m, 70 m...); ikisi celisiyordu. Baslik artik
+    # mesafe vaat etmiyor, sayiyi panel veriyor.
+    "elli":   ("YAKLAŞAN ARAÇ · 50 km/h", "boşluk saniyeyle ölçülür", 50, False),
+    # Alt baslik once "ayni mesafe, yari sure" diyordu ama mesafe CANLI
+    # degisiyor, yani ekranda ayni mesafe gorunmuyordu. Gercek
+    # karsilastirma "ayni" fazinda, orada arac 100 m'de donuk duruyor.
+    "doksan": ("AYNI YOL · 90 km/h", "aynı yol, iki katı hız", 90, False),
+    "ayni":   ("AYNI RESİM, FARKLI SÜRE", "mesafe aldatır, saniye aldatmaz",
+               90, True),
+    "metre":  ("AYNI 6 SANİYE, FARKLI METRE", "83 m ile 183 m arası", 90, True),
+    "say":    ("SANİYEYİ SAY", "sabit bir şey seç, ordan say", 90, False),
+    "kural":  ("BİLMİYORSAN EN KÖTÜSÜNÜ VARSAY", "hızını bilmiyorsun", 110,
+               False),
+}
+DON_FAZ = [(4.0, "elli")]
+
+
+def don_faz_ayarla(metin):
+    global DON_FAZ
+    if not metin:
+        return
+    f = []
+    for parca in metin.split(","):
+        t_str, _, ad = parca.strip().partition(":")
+        ad = ad.strip()
+        if ad not in DON_NOKTA:
+            raise SystemExit(f"HATA: bilinmeyen donus noktasi '{ad}'")
+        f.append((float(t_str), ad))
+    DON_FAZ = sorted(f)
+
+
+def don_evre(t):
+    ad, bas = DON_FAZ[0][1], DON_FAZ[0][0]
+    for z, a in DON_FAZ:
+        if t >= z:
+            ad, bas = a, z
+    return ad, bas
+
+
+def kare_donus3b(t):
+    """Bekleyen surucunun gozunden: yaklasan arac ve sana ulasma suresi."""
+    anahtar, faz_bas = don_evre(t)
+    etiket, aciklama, kmh, donuk = DON_NOKTA[anahtar]
+    gecen = max(0.0, t - faz_bas)
+    v = kmh / 3.6
+    # Arac 170 m'den gelir; donuk fazlarda tam 100 m'de durur ki
+    # "ayni resim" karsilastirmasi yapilabilsin.
+    # Menzil 170 -> 55 m. Daha yakina gelirse arac kadrajin SOLUNDAN
+    # cikiyor (6,2 m yandan bakiyoruz, 20 m'de aci cok buyuyor) - ve
+    # zaten dersin anlattigi an UZAKTAKI araci degerlendirme ani.
+    mesafe = 100.0 if donuk else 170.0 - 115.0 * ((gecen * v / 115.0) % 1.0)
+    sure = don_sure(mesafe, kmh)
+    yeter = sure >= don_gereken()
+    gok, cim, asfalt = _palet()
+    im = Image.new("RGB", (G, Y), gok)
+    d = ImageDraw.Draw(im, "RGBA")
+    s = Sahne()
+
+    z = -30.0
+    while z < 230:
+        z2 = z + (6.0 if z < 80 else 24.0)
+        s.yuzey([[-95, 0, z], [95, 0, z], [95, 0, z2], [-95, 0, z2]], cim,
+                katman=0)
+        s.yuzey([[-4.2, 0.01, z], [4.2, 0.01, z], [4.2, 0.01, z2],
+                 [-4.2, 0.01, z2]], asfalt, katman=1)
+        z = z2
+    # Bizim bekledigimiz yan yol
+    s.yuzey([[4.2, 0.012, -3.4], [12.0, 0.012, -3.4], [12.0, 0.012, 3.4],
+             [4.2, 0.012, 3.4]], asfalt, katman=1)
+    for yan in (-1, 1):
+        zz = -30.0
+        while zz < 200:
+            z2 = zz + 4.0
+            s.yuzey([[yan * 4.0, 0.02, zz], [yan * 3.86, 0.02, zz],
+                     [yan * 3.86, 0.02, z2], [yan * 4.0, 0.02, z2]],
+                    (205, 205, 200), katman=2)
+            zz = z2
+    for i in range(0, 26):
+        zc = i * 8.0 + 6.0
+        s.yuzey([[-0.11, 0.02, zc], [0.11, 0.02, zc], [0.11, 0.02, zc + 3.6],
+                 [-0.11, 0.02, zc + 3.6]], (210, 210, 205), katman=2)
+    # Durma cizgisi: bizim beklediğimiz yer
+    s.yuzey([[4.3, 0.03, -2.6], [4.3, 0.03, 2.6], [4.9, 0.03, 2.6],
+             [4.9, 0.03, -2.6]], (226, 226, 220), katman=2)
+
+    # "say" fazinda yol kenarinda sabit bir isaret: saniyeyi ondan say
+    if anahtar == "say":
+        for yuk in (0.0, 1.0, 2.0):
+            s.kutu([4.9, 0.6 + yuk * 0.6, 100.0], [0.16, 0.55, 0.16],
+                   (240, 210, 90) if yuk == 1 else (62, 66, 72))
+
+    golge(s, DON_SERIT, mesafe, uzun=4.6, genis=1.9, zemin=asfalt)
+    _araba(s, DON_SERIT, mesafe, renk=(176, 62, 54), yon=-1)
+
+    # KENDI MOTOSIKLETIMIZ CIZILMIYOR. Kamera zaten bekleyen surucunun
+    # gozu; motoru da cizince kask kadrajin alt yarisini kapliyordu
+    # (kamera ona 0,8 m uzaktaydi). Birinci sahis bakista kendini
+    # gormezsin. Kavsak baglami durma cizgisi ve yan yoldan geliyor.
+
+    # KADRAJ SAYIYLA KURULDU. Uc sey ayni anda kadraja SIGMIYOR: 100
+    # metredeki arac, durma cizgisi ve kendi motorumuz. 5400 kamera
+    # denedim, hicbiri ucunu birden tutmadi - geometri cok yayvan.
+    # Kendi motorumuz kadraj disinda birakildi (sahnede duruyor), cunku
+    # dersin konusu YAKLASAN ARAC.
+    # Hedef yer seviyesinin 1,5 m ALTINDA: bu kamerayi asagi egiyor,
+    # ufuk 589'a cikiyor ve arac 627 (170 m) ile 705 (55 m) arasinda,
+    # yani kadrajin ust-ortasinda kaliyor. Hedef yolun uzerindeyken
+    # arac 837-939'a dusuyor ve panele giriyordu.
+    # fov 22: 100 metredeki arac 87 piksel genis. Daha genis fov ile
+    # 38 piksele kadar kuculuyor ve ders okunmaz hale geliyor.
+    kamera = Kamera([DON_BEKLE + 0.8, 2.4, -3.0], [DON_SERIT, -2.4, 60.0],
+                    G, Y, fov=22)
+    s.ciz(d, kamera, gok)
+
+    # --- 2B gostergeler -----------------------------------------------------
+    ust_renk = YESIL if yeter else KIRMIZI
+    fo = s2.font(40)
+    tw = d.textlength(etiket, font=fo)
+    d.rounded_rectangle([(G - tw) / 2 - 28, 318, (G + tw) / 2 + 28, 396], 16,
+                        fill=(0, 0, 0, 200), outline=ust_renk, width=5)
+    s2.yazi(d, (G / 2, 330), etiket, 40, ust_renk, ortala=True)
+    tw2 = d.textlength(aciklama, font=s2.font(28))
+    d.rounded_rectangle([(G - tw2) / 2 - 16, 400, (G + tw2) / 2 + 16, 444], 10,
+                        fill=(0, 0, 0, 170))
+    s2.yazi(d, (G / 2, 404), aciklama, 28, (206, 212, 220), ortala=True)
+
+    # Panel ALTA alindi: ustteyken kadrajin alt yarisi bombos
+    # kaliyordu ve arac da panelin hemen altinda sikisiyordu.
+    px, py, pw, ph = 62, 940, G - 124, 340
+    d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 212),
+                        outline=(92, 102, 112), width=4)
+    varsayim = (f"varsayım: geçiş {DON_GECIS:.0f} sn (KENDİ motorunla ölç) + "
+                f"pay {DON_PAY:.0f} sn = {don_gereken():.0f} sn")
+    s2.yazi(d, (px + 24, py + 14), varsayim, 20, (124, 132, 142))
+
+    if anahtar in ("ayni", "metre"):
+        # Tablo: dort hiz yan yana. Tek satirda dort sutun.
+        basliklar = ("HIZ", "100 m KAÇ SANİYE" if anahtar == "ayni"
+                     else f"{don_gereken():.0f} SANİYE KAÇ METRE")
+        s2.yazi(d, (px + 24, py + 52), basliklar[0], 24, (150, 155, 162))
+        s2.yazi(d, (px + 230, py + 52), basliklar[1], 24, (150, 155, 162))
+        for i, h in enumerate(DON_HIZLAR):
+            yy = py + 92 + i * 56
+            sr = don_sure(100.0, h)
+            iyi = sr >= don_gereken()
+            s2.yazi(d, (px + 24, yy), f"{h} km/h", 32, (206, 212, 220))
+            if anahtar == "ayni":
+                metin = f"{sr:.2f} sn".replace(".", ",")
+            else:
+                metin = f"{don_bosluk(h):.0f} m"
+            s2.yazi(d, (px + 230, yy), metin, 32,
+                    YESIL if iyi else KIRMIZI)
+            s2.yazi(d, (px + 400, yy + 6), "yeter" if iyi else "yetmez", 24,
+                    YESIL if iyi else KIRMIZI)
+    else:
+        satirlar = (("YAKLAŞAN HIZ", f"{kmh} km/h", (206, 212, 220)),
+                    ("MESAFE", f"{mesafe:.0f} m", (206, 212, 220)),
+                    ("SANA ULAŞMA", f"{sure:.1f} sn".replace(".", ","),
+                     ust_renk),
+                    ("GEREKEN", f"{don_gereken():.0f} sn", (150, 155, 162)))
+        for i, (ad, deger, renk) in enumerate(satirlar):
+            yy = py + 56 + i * 64
+            s2.yazi(d, (px + 24, yy + 10), ad, 24, (150, 155, 162))
+            s2.yazi(d, (px + 320 - d.textlength(deger, font=s2.font(34)) / 2,
+                        yy), deger, 34, renk)
+        karar = "GEÇ" if yeter else "GEÇME"
+        kw2 = 300
+        d.rounded_rectangle([px + pw - 24 - kw2, py + 70, px + pw - 24,
+                             py + 70 + 150], 16, fill=ust_renk + (46,),
+                            outline=ust_renk, width=5)
+        s2.yazi(d, (px + pw - 24 - kw2 / 2, py + 112), karar, 72, ust_renk,
+                ortala=True)
+    return im
+
+
 # ---------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser(description="AAE 3 boyutlu sahne uretici")
@@ -6222,7 +6461,7 @@ def main():
                              "kornokta", "manevra", "gece", "kontrol",
                              "kacinma", "yolcu", "kavsak", "takip", "konum",
                              "sollama", "zemin", "hizli", "durma", "bakis", "egim", "ruzgar", "yuk",
-                             "tutus", "basinc", "kamber", "cizgi", "gorus", "grup"),
+                             "tutus", "basinc", "kamber", "cizgi", "gorus", "grup", "donus"),
                     required=True)
     ap.add_argument("--sure", type=float, default=60.0)
     ap.add_argument("--fazlar", default="")
@@ -6281,6 +6520,9 @@ def main():
     elif args.sahne == "grup":
         grup_faz_ayarla(args.fazlar)
         cizer = kare_grup3b
+    elif args.sahne == "donus":
+        don_faz_ayarla(args.fazlar)
+        cizer = kare_donus3b
     elif args.sahne == "ruzgar":
         ruzgar_faz_ayarla(args.fazlar)
         cizer = kare_ruzgar3b
