@@ -27,6 +27,11 @@ VARSAYILAN_SURE = 60
 IG_CAPTION_SINIR = 2200
 IG_ETIKET_SINIR = 30
 YT_BASLIK_SINIR = 100
+# YouTube aciklama siniri 5000 karakter. publish_youtube.shorts_isaretle
+# yukleme aninda "\n\n#Shorts" (10 karakter) ekliyor, pay birakiyoruz.
+# Ders 30'da aciklama 6768 karaktere cikti ve HIC kontrol yoktu: API
+# reddederdi, biz de render ettikten sonra ogrenirdik.
+YT_ACIKLAMA_SINIR = 4980
 SERI_VARSAYILAN = "MOTOSİKLET YOL OKULU"
 HANDLE = "@aae_motorcycle"
 VIDEO_UZANTI = (".mp4", ".mov", ".mkv", ".m4v", ".webm", ".MP4", ".MOV")
@@ -117,6 +122,11 @@ def yukle(yol: str) -> dict:
     gizlilik = str(yt.get("gizlilik") or "private").strip()
     if gizlilik not in ("private", "unlisted", "public"):
         raise DersHatasi(f"{yol}: 'youtube.gizlilik' private|unlisted|public olmali.")
+
+    if len(yt_aciklama) > YT_ACIKLAMA_SINIR:
+        raise DersHatasi(
+            f"{yol}: 'youtube.aciklama' {len(yt_aciklama)} karakter — "
+            f"sinir {YT_ACIKLAMA_SINIR} (YouTube 5000, #Shorts payi dusuldu).")
 
     caption = str(ig.get("caption") or f"{baslik}\n\n{HANDLE}").strip()
     if len(caption) > IG_CAPTION_SINIR:

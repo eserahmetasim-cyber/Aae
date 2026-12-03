@@ -7180,21 +7180,37 @@ def tep_gecikme_tavan():
 # var - viraj egriligi, bariyer, karsi seritte arac - ve egrilik
 # motorun yatisindan turetiliyor, yani yol dondugu icin motor yatiyor.
 #
-# etiket, aciklama, gosterge, hiz(km/h), araba_z (m), yatis(derece,
-# + saga), bariyer
+# etiket, aciklama, gosterge, hiz(km/h), yatis(derece, + SOLA), bariyer
+# Aciklama satirlarindaki sayilar ELLE yazilmiyor: TEPKI_A ya da TEPKI_T
+# degisirse sessizce yalan soylerlerdi (ders 29'da panelde "mu 0,84" elle
+# yazilmisti, ayni sebeple turetilmeye cevrilmisti). Burada da oyle.
+def _tep_aciklama(ad):
+    tp, fr = tep_mesafe(50)
+    if ad == "yarisi":
+        return (f"{tp:.1f} m tepki + {fr:.1f} m fren".replace(".", ","))
+    if ad == "hiz":
+        return ("tepki payı %" + f"{100 * tep_pay(min(TEPKI_HIZLAR)):.0f}"
+                + "'ten %" + f"{100 * tep_pay(max(TEPKI_HIZLAR)):.0f}" + "'e")
+    if ad == "kural":
+        return ("yarım saniye en çok " +
+                f"{tep_gecikme_tavan():.1f}".replace(".", ",") +
+                " km/h fazla hız")
+    return ""
+
+
 TEPKI_NOKTA = {
     "gorundu": ("TEHLİKE GÖRÜNDÜ", "frene dokunmadın, saniye işliyor",
-                "kronometre", 50, 0.0, 0.0, False),
-    "yarisi":  ("YARISI SEN", "13,9 m tepki + 13,8 m fren",
-                "cubuk", 50, 4.6, 0.0, False),
-    "hiz":     ("HIZ ARTINCA PAYIN ERİR", "tepki payı %63'ten %31'e",
-                "tablo", 90, 0.0, 0.0, True),
+                "kronometre", 50, 0.0, False),
+    "yarisi":  ("YARISI SEN", None, "cubuk", 50, 0.0, False),
+    "hiz":     ("HIZ ARTINCA PAYIN ERİR", None, "tablo", 90, 0.0, True),
     "esik":    ("İKİ EŞİK", "biri tepki lehine, biri fren lehine",
-                "esik", 50.4, 0.0, -10.0, False),
+                "esik", 50.4, -10.0, False),
+    # Hiz 0 idi: tep_yol sabit kaliyor, 8,2 SANIYE birebir ayni kare
+    # uretiliyordu (videonun %15'i). Artik yavasca kenara suzuluyoruz -
+    # hem kare yasiyor hem "durup kendini olc" anlatisi 3B'de oluyor.
     "cetvel":  ("KENDİNİ ÖLÇ", "cetvel tabanı verir, yolu vermez",
-                "cetvel", 0, 0.0, 0.0, False),
-    "kural":   ("KURAL", "yarım saniye en çok 12,6 km/h'ye bedel",
-                "kural", 70, 0.0, 9.0, True),
+                "cetvel", 1.8, 0.0, False),
+    "kural":   ("KURAL", None, "kural", 70, 9.0, True),
 }
 
 TEPKI_FAZ = [(4.0, "gorundu")]
@@ -7236,7 +7252,58 @@ def tep_faz_sonu(bas):
 # bir kimlik olacak kadar buyuk (354 piksel), objektif olabildigince
 # uzun (fov 32) cunku fov buyudukce kenarlarda sekil bozuluyor.
 TEP_X, TEP_H, TEP_D, TEP_HZ, TEP_FOV = 2.0, 7.0, 17.0, 6.0, 32.0
-TEP_AGIR = 0.75        # 'gorundu' fazinin ilk %75'i agir cekim saniyedir
+# ONCE 0,75 idi: fazin son %25'inde kare DONUYOR, stop lambasi yaniyor ve
+# panel hala "FRENE DOKUNMADIN" diyordu - kadraj denetcisi hem donuk blogu
+# (2 sn) hem celiskiyi olctu. Artik agir cekim saniye fazin TAMAMI: motor
+# hic durmuyor, fren hic yanmiyor, panelin dedigi birebir oynaniyor.
+# Fren 'yarisi' fazinda, tam saniye dolunca basliyor.
+TEP_AGIR = 1.0
+
+# 'yarisi' fazinda 3B, PANELIN SAYISINI BIREBIR OYNUYOR.
+# Ilk surumde bu faz boyunca (8 sn) stop lambasi yaniyor, catal %90
+# cokmus duruyor ve motosiklet 111 metreyi degismeyen 50 km/h ile
+# aliyordu - yanindaki panel ise "fren 13,8 m" yaziyordu. Fizik
+# denetcisi olctu: 3B'nin fiziksel bir iddiada bulunup panelin onu
+# curuttugu tek yer. Artik faz gercek frenlemeyi oynuyor:
+#   v0 = 13,889 m/s · a = 7 m/s^2 -> 1,984 saniyede 13,78 metrede durus
+# Gercek 1,98 saniye ekranda 5 saniyede gosteriliyor (ayni 'gorundu'
+# gibi agir cekim), kalan 3 saniye motor durmus bekliyor.
+TEPKI_V0 = 50.0 / 3.6
+TEP_FREN_SURE = TEPKI_V0 / TEPKI_A        # 1,984 sn — gercek
+# 5,0 iken frenleme fazin ilk 5 saniyesinde bitiyor ve kalan 3 saniye
+# BIREBIR AYNI kare uretiliyordu (donuk kare taramasi: 0 piksel fark).
+# 6,6'da durus payi 1,4 saniyeye indi ama tarama hala yakaladi: t=19,0
+# ile 19,5 arasinda yalnizca 152 piksel degisiyordu (duran aracin
+# dortlu flasoru). 7,6 ile pay 0,4 saniye: taramanin 0,5 sn adimindan
+# KISA, yani iki ardisik ornek birden olu bolgeye dusemiyor. Durusun
+# kendisi hala gorunuyor (motor duruyor, panel 13,8 metreyi yaziyor).
+TEP_FREN_EKRAN = 7.6                      # ekranda kac saniyede gosteriliyor
+TEP_ARABA_PAY = 6.0                       # durdugunda onde kalan bosluk (m)
+# MOTORUN Z KAYDIRMASI. Kadrajı z=0'daki "temas noktasina" gore cozmustum
+# (y=1280), ama arka lastik z=-1,05'te, yani kameraya 1 metre DAHA YAKIN:
+# gercek dip y=1338, golge dibi 1346. Adim yazisi kutusu 1305'te basladigi
+# icin arka tekerin yere bastigi yer ve golgenin arka ucu kutunun altinda
+# kayboluyordu - golgenin varlik sebebi tam da bu. Model 0,9 m ileri
+# alindi: dip 1272, kask 901, boy 371 px (kimlik korunuyor).
+TEP_ILERI = 0.9
+# cetvel fazinda serit ici konum: kenar cizgisine YANASIR, gecmez.
+# bx=3,6'da modelin dis kenari 4,07 m'ye ciktigindan yan canta ve ayna
+# 3,84-4,00 m'deki kenar cizgisinin USTUNE biniyordu.
+TEP_CETVEL_X = 3.25
+
+
+def tep_tau(t):
+    """'yarisi' fazinda GECEN GERCEK fren zamani (sn), yoksa None."""
+    ad, bas = tep_evre(t)
+    if ad != "yarisi":
+        return None
+    return min(TEP_FREN_SURE,
+               max(0.0, (t - bas) * TEP_FREN_SURE / TEP_FREN_EKRAN))
+
+
+def tep_fren_yolu(tau):
+    """Frene bastiktan tau saniye sonra alinan yol (m)."""
+    return TEPKI_V0 * tau - 0.5 * TEPKI_A * tau * tau
 
 
 def tep_kronometre(t):
@@ -7252,16 +7319,19 @@ def tep_kronometre(t):
 def tep_hiz(t):
     """Yolun EKRANDAKI akis hizi (m/s).
 
-    'gorundu' agir cekimde: 13,89 metre fazin ilk %75'ine yayiliyor, yani
-    yol 2,3 m/s akiyor. Gercek hiz panelde yazili ve ustte 'AGIR CEKIM'
-    etiketi var - izleyici yavasligi hiz saniyor diye degil, saniyeyi
-    GORSUN diye."""
+    Agir cekim iki fazda var ve ikisinde de ustte "AGIR CEKIM" etiketi
+    duruyor - izleyici yavasligi hiz saniyor diye degil, saniyeyi GORSUN
+    diye. 'gorundu'da 13,89 metre 6 saniyeye yayiliyor; 'yarisi'da 1,98
+    saniyelik frenleme 5 saniyeye."""
     ad, bas = tep_evre(t)
     if ad == "gorundu":
         son = tep_faz_sonu(bas)
         if t <= bas + (son - bas) * TEP_AGIR:
             return tep_mesafe(50)[0] / max(0.1, (son - bas) * TEP_AGIR)
-        return 0.0                      # saniye doldu, fren basti, duruyor
+        return 0.0            # saniye doldu, kare donuyor, el frene gidiyor
+    if ad == "yarisi":
+        tau = tep_tau(t)
+        return (TEPKI_V0 - TEPKI_A * tau) * TEP_FREN_SURE / TEP_FREN_EKRAN
     return TEPKI_NOKTA[ad][3] / 3.6
 
 
@@ -7287,38 +7357,84 @@ def tep_yol(t):
             pencere = max(0.1, (son - bas0) * TEP_AGIR)
             v = tep_mesafe(50)[0] / pencere
             toplam += max(0.0, min(ust, bas0 + pencere) - bas) * v
+        elif ad == "yarisi":
+            tau = min(TEP_FREN_SURE,
+                      max(0.0, (ust - bas) * TEP_FREN_SURE / TEP_FREN_EKRAN))
+            toplam += tep_fren_yolu(tau)
         else:
             toplam += (ust - bas) * (TEPKI_NOKTA[ad][3] / 3.6)
     return toplam
 
 
+def tep_gidilen(t):
+    """Tehlikenin GORUNDUGU andan beri alinan yol (m).
+
+    tep_yol ile karistirilmamali: o dokuyu kaydirmak icin, jenerik
+    suresini de sayiyor. Ilk surumde arac tep_yol ile konumlanmisti ve
+    jenerigin 6,94 metresi yuzunden 'yarisi' sonunda araba_z -0,94'e
+    dusuyordu - yani motosiklet arabanin ICINDEN geciyordu. Bu fonksiyon
+    kronometreyle AYNI kaynaktan turuyor."""
+    ad, _ = tep_evre(t)
+    tp, fr = tep_mesafe(50)
+    if ad == "gorundu":
+        return tep_kronometre(t)[1]
+    if ad == "yarisi":
+        return tp + tep_fren_yolu(tep_tau(t))
+    return tp + tep_fren_yolu(TEP_FREN_SURE)
+
+
+def tep_araba_z(t):
+    """Duran aracin ONUMUZDEKI mesafesi (m); gorunmuyorsa 0.
+
+    Arac dunyada SABIT: tehlike 'gorundu' aninda 27,67 + 6,0 metre
+    ileride duruyor ve biz ona yaklasiyoruz. 'gorundu' boyunca 33,7'den
+    19,8 metreye geliyor (panelin arkasinda), 'yarisi' boyunca 19,8'den
+    6,0 metreye. Panelin "13,9 + 13,8 = 27,7 m" cubugu ile 3B'deki arac
+    AYNI olayin iki anlatimi; 6,0 metrelik pay OLCUM DEGIL, kadraj
+    tercihi - 1,6 metrede kask arabanin arka paneline biniyor ve kare
+    "carpmis" gibi okunuyordu."""
+    ad, _ = tep_evre(t)
+    if ad not in ("gorundu", "yarisi"):
+        return 0.0
+    tp, fr = tep_mesafe(50)
+    return tp + fr + TEP_ARABA_PAY - tep_gidilen(t)
+
+
 def tep_yatis(t):
     """Fazin hedef yatisina 0,8 saniyede yumusak gecis (derece)."""
     ad, bas = tep_evre(t)
-    hedef = TEPKI_NOKTA[ad][5]
+    hedef = TEPKI_NOKTA[ad][4]
     i = [a for _, a in TEPKI_FAZ].index(ad) if ad in [a for _, a in TEPKI_FAZ] else 0
-    onceki = TEPKI_NOKTA[TEPKI_FAZ[i - 1][1]][5] if i > 0 else hedef
+    onceki = TEPKI_NOKTA[TEPKI_FAZ[i - 1][1]][4] if i > 0 else hedef
     p = yumusak(max(0.0, min(1.0, (t - bas) / 0.8)))
     return onceki + (hedef - onceki) * p
 
 
 def tep_egrilik(t):
     """Yatistan turetilen yol egriligi (1/m). Yol dondugu icin motor
-    yatiyor, ikisi tutarli: kappa = g*tan(yatis)/v^2 (ders 24, 29)."""
+    yatiyor, ikisi tutarli: |kappa| = g*tan(yatis)/v^2 (ders 24, 29).
+
+    ISARET: donus([0,0,1], +aci) modelin tepesini -x'e goturuyor, yani
+    POZITIF YATIS SOLA yatistir. Yol da sola kivrilmali, yani kx(z)
+    negatif olmali. Ilk surumde kappa'nin isareti pozitifti: motor sola
+    yatarken yol SAGA doniyordu - motosiklet virajin DISINA yatiyordu.
+    Bir motosiklet dersinde bu, icerikten daha yuksek sesle okunur."""
     yat = tep_yatis(t)
     v = max(4.0, TEPKI_NOKTA[tep_evre(t)[0]][3] / 3.6)
-    return math.tan(math.radians(yat)) * 9.81 / (v * v)
+    return -math.tan(math.radians(yat)) * 9.81 / (v * v)
 
 
 def tep_fren_orani(t):
-    """0-1 catal cokmesi. 'gorundu'nun SONUNDA ve 'yarisi' boyunca fren."""
+    """0-1 catal cokmesi. 'gorundu'nun sonunda el frene gidiyor, 'yarisi'
+    boyunca basili; durduktan sonra kuvvet aziciyor ama catal cokuk
+    kaliyor (duran motosiklette fren hala tutuluyor)."""
     ad, bas = tep_evre(t)
     son = tep_faz_sonu(bas)
     if ad == "yarisi":
-        return 0.9
-    if ad == "gorundu":
-        g = bas + (son - bas) * TEP_AGIR
-        return 0.9 * yumusak(max(0.0, min(1.0, (t - g) / 0.6)))
+        tau = tep_tau(t)
+        return 0.9 if tau < TEP_FREN_SURE - 1e-6 else 0.55
+    if ad == "cetvel":
+        return 0.45          # kenara suzuluyor, fren tutuluyor
     return 0.0
 
 
@@ -7344,19 +7460,38 @@ def _tep_bariyer(s, yan, z0, z1, kx):
     # donuk olmadigi icin. Kutu iki yuzlu, her acidan gorunur.
     z = z0
     while z < z1:
-        z2 = min(z + 2.4, z1)
+        # Adim 2,4 m iken virajda kusak merdiven gibi kiriliyordu (her
+        # kutu kendi orta noktasinin kx'inde, uclar birlesmiyor). 1,1 m.
+        z2 = min(z + 1.1, z1)
         xo = yan * 4.9 + kx((z + z2) / 2.0)
         s.kutu([xo, 0.68, (z + z2) / 2.0], [0.09, 0.30, z2 - z],
                (184, 188, 192))
-        s.kutu([xo, 0.26, z], [0.07, 0.52, 0.09], (116, 120, 124))
+        if int(round(z / 1.1)) % 2 == 0:
+            s.kutu([xo, 0.26, z], [0.07, 0.52, 0.09], (116, 120, 124))
         z = z2
+
+
+def _tep_ekran_y(z, x=None):
+    """Yoldaki z metresinin ekran y'si (yoksa None). Kamera sabit oldugu
+    icin kare basina yeniden kurulmasi ucuz."""
+    k = Kamera([TEP_X, TEP_H, -TEP_D], [TEP_X, 0.0, TEP_HZ], G, Y, fov=TEP_FOV)
+    kn = k.kameraya(np.array([[TEP_X if x is None else x, 0.05, z]]))
+    if kn[0, 2] <= 0.4:
+        return None
+    return float(k.ekrana(kn)[0][1])
 
 
 def kare_tepki3b(t):
     """Takip kamerasi: tehlike gorundu, saniye isliyor, sen henuz yoksun."""
     anahtar, faz_bas = tep_evre(t)
-    etiket, aciklama, gosterge, hiz_kmh, araba_z, _, bariyer = \
-        TEPKI_NOKTA[anahtar]
+    etiket, aciklama, gosterge, hiz_kmh, _, bariyer = TEPKI_NOKTA[anahtar]
+    aciklama = aciklama if aciklama is not None else _tep_aciklama(anahtar)
+    araba_z = tep_araba_z(t)
+    def _sy(x, n=1):
+        """Turkce ondalik: 13.9 -> "13,9". Yalniz SAYIYA uygulaniyor ki
+        cumle sonundaki nokta virgule donmesin (ders 29'da donmustu)."""
+        return f"{x:.{n}f}".replace(".", ",")
+
     fren = tep_fren_orani(t)
     yatis = tep_yatis(t)
     kap = tep_egrilik(t)
@@ -7420,35 +7555,78 @@ def kare_tepki3b(t):
                   (62, 50, 40), (58, 84, 52))
 
     # --- 1 saniye sonra bulunacagin nokta -----------------------------------
+    # Cubuk PANELIN ARKASINA dustugu surece cizilmiyor: panel yari saydam
+    # oldugu icin oradan "camur rengi bant" olarak siziyor, render hatasi
+    # gibi duruyordu (kadraj denetimi). Gorunur bantta (y>880) beliriyor.
+    # Ayrica kamera x=2'de oldugu icin yoldan simetrik kesiliyor, yoksa
+    # "soldan giren sari serit" gibi duruyordu; ve golgenin (y=0,004)
+    # ustune binmemesi icin yukseklik 0,05.
     isz = tep_isaret_z(t)
-    if isz is not None and isz > -1.0:
-        _yol_cubugu(s, isz, (236, 198, 70), yari=4.0, kalin=0.55)
+    isaret_y = None
+    if isz is not None and isz > -1.2:
+        kn = kamera_on = None
+        isaret_y = _tep_ekran_y(isz)
+        if isaret_y is not None and isaret_y > 876:
+            s.yuzey([[TEP_X - 4.2, 0.05, isz], [TEP_X + 4.2, 0.05, isz],
+                     [TEP_X + 4.2, 0.05, isz + 0.55],
+                     [TEP_X - 4.2, 0.05, isz + 0.55]],
+                    (236, 198, 70), isiksiz=True, katman=2)
+        else:
+            isaret_y = None
 
     # --- araclar ------------------------------------------------------------
     if araba_z > 0.1:
-        _araba(s, FREN_SERIT + kx(araba_z), araba_z, renk=(150, 62, 58),
-               yon=1)
-    if anahtar == "esik" and -24.0 < karsi_z < 150.0:
-        _araba(s, -FREN_SERIT + kx(max(0.0, karsi_z)), karsi_z,
-               renk=(72, 86, 112), yon=-1)
+        _araba(s, FREN_SERIT + kx(araba_z), araba_z + TEP_ILERI,
+               renk=(150, 62, 58), yon=1)
+    # Karsi seritteki arac ONCE yola bagliydi ve 8 saniyelik fazin ancak
+    # 1,5 saniyesinde okunuyordu, ornek karede hic yoktu. Artik faza
+    # bagli tek gecis: fazin ortasinda yanimizdan geciyor.
+    if anahtar == "esik":
+        karsi_z = 128.0 - (t - faz_bas) * 17.0
+        if -4.0 < karsi_z < 150.0:
+            _araba(s, -FREN_SERIT + kx(max(0.0, karsi_z)), karsi_z,
+                   renk=(72, 86, 112), yon=-1)
 
     # --- motosiklet ---------------------------------------------------------
-    # 'cetvel' fazinda kenara cekilmis ve durmus: olcum yolda yapilmaz.
-    bx = 3.6 if anahtar == "cetvel" else FREN_SERIT
+    # 'cetvel' fazinda yavasca kenara suzuluyor: olcum yolda yapilmaz.
+    bx = FREN_SERIT
+    if anahtar == "cetvel":
+        # Kayma 4,5 saniyede bitince kalan 4,5 saniye neredeyse donuk
+        # kaliyordu; artik fazin tamamina yayiliyor.
+        p = yumusak(max(0.0, min(1.0, (t - faz_bas)
+                                 / max(0.1, tep_faz_sonu(faz_bas) - faz_bas))))
+        bx = FREN_SERIT + (TEP_CETVEL_X - FREN_SERIT) * p
     model, _, _ = motosiklet(fren, tek_aci, 0.0)
     _yolcu(model)
-    golge(s, bx, 0.0, zemin=asfalt, aci=0.0)
+    # genis 0,52 -> 0,90: isik yonu golgeyi 0,28 m sola kaydiriyor, dar
+    # elips siluetin disina cikip temas yamasini aciktA birakiyordu.
+    golge(s, bx, TEP_ILERI, zemin=asfalt, aci=0.0, genis=0.90)
     R = donus([0, 0, 1], math.radians(yatis))
     R = donus([1, 0, 0], -0.030 * fren) @ R
-    s.ekle(model, R=R, t=[bx, 0.0, 0.0])
+    s.ekle(model, R=R, t=[bx, 0.0, TEP_ILERI])
 
     kamera = Kamera([TEP_X, TEP_H, -TEP_D], [TEP_X, 0.0, TEP_HZ], G, Y,
                     fov=TEP_FOV)
     s.ciz(d, kamera, gok)
 
+    # HIZ ROZETI. Panelden ONCE ve sari cubugun etiketinden once ciziliyor:
+    # rozet en sonda iken cubuk motorun hizasina geldiginde "BURADASIN"
+    # yazisinin ustunu kapatiyordu.
+    # HIZ ROZETI ayrinti. Fazlarin hizi 50 / 50 / 90 / 50,4 / ~0 / 70 km/h ama
+    # kareler bunu soylemiyordu: panelde "90 km/h" satiri vurguluyken 3B
+    # 50'lik kareyle ayniydi (kadraj denetimi, merkez seritte fark %5,7).
+    rozet = ("KENARA ÇEKİLİYOR" if anahtar == "cetvel"
+             else _sy(hiz_kmh, 0 if float(hiz_kmh).is_integer() else 1)
+             + " km/h")
+    fo = s2.font(28)
+    rw = d.textlength(rozet, font=fo)
+    d.rounded_rectangle([54, 1206, 54 + rw + 36, 1258], 10,
+                        fill=(0, 0, 0, 206), outline=(120, 130, 140), width=2)
+    s2.yazi(d, (72, 1210), rozet, 28, KREM)
+
     # Stop lambasi 2B: kutu olarak eklenince Lambert'ten sonuk cikiyordu.
     if fren > 0.05:
-        kn = kamera.kameraya(np.array([[bx, 0.82, -1.02]]))
+        kn = kamera.kameraya(np.array([[bx, 0.82, TEP_ILERI - 1.02]]))
         if kn[0, 2] > 0.3:
             sx, sy = kamera.ekrana(kn)[0]
             r = 12 + 5 * fren
@@ -7457,20 +7635,54 @@ def kare_tepki3b(t):
             d.ellipse([sx - r * 1.7, sy - r, sx + r * 1.7, sy + r],
                       fill=(246, 64, 48, 236))
 
-    # Isaret etiketi cubugun KENDI yerinden okunur; kadraj disina tasarsa
-    # hic yazilmaz (ilk surumde sol kenarda "TEP..." diye kesiliyordu).
-    if isz is not None and 0.2 < isz < 8.5:
-        kn = kamera.kameraya(np.array([[-2.2, 0.06, isz]]))
-        if kn[0, 2] > 0.4:
+    # 'cetvel' fazinda sag sinyal: kenara cekilirken yanar. Hem dogru
+    # surus davranisi hem de karenin donmasini engelleyen hareket.
+    if anahtar == "cetvel" and (t * 1.3) % 1.0 < 0.5:
+        kn = kamera.kameraya(np.array([[bx + 0.30, 0.86, TEP_ILERI - 0.98]]))
+        if kn[0, 2] > 0.3:
             sx, sy = kamera.ekrana(kn)[0]
-            yazi_m = "1 SANİYE SONRA BURADASIN"
-            fo = s2.font(26)
-            tw = d.textlength(yazi_m, font=fo)
-            x1 = max(16.0, min(float(G) - tw - 32.0, float(sx) - tw / 2))
-            if 880 < sy < 1286:
-                d.rounded_rectangle([x1 - 12, sy - 36, x1 + tw + 12, sy + 2],
-                                    8, fill=(0, 0, 0, 196))
-                s2.yazi(d, (x1, sy - 34), yazi_m, 26, (236, 198, 70))
+            d.ellipse([sx - 15, sy - 10, sx + 15, sy + 10],
+                      fill=(255, 176, 48, 245))
+
+    # Isaret etiketi. Ilk surumde cipa karsi seritteydi (-2,2) ve
+    # projeksiyonu kadraj disina cikinca kelepce onu her karede sol kenara
+    # yapistiriyordu: yazi neyi gosterdigini soylemiyordu. Artik cipa
+    # motorun SOLUNDA, kelepce yok, ve cubuk motora vardiginda yazi
+    # degisiyor - fazin can alici ani artik yazisiz degil.
+    # Dunya cipasi denendi ve calismadi: cubuk yaklastikca yolun sol ucu
+    # kadrajin cok disina kayiyor (t=9'da etiket x=-5, t=11,9'da -91), yani
+    # etiket cizilemiyordu. Cubuk ekranin ENINI bastan sona kestigi icin
+    # etiketin dogru yeri sabit: cubugun SOL UCU, cubugun KENDI y'sinde.
+    # Boylece hem yapisik duruyor hem motorun (x 457-623) soluna sigiyor.
+    if isaret_y is not None and isz is not None and isaret_y < 1286:
+        yazi_m = "BURADASIN" if isz < 0.9 else "1 SANİYE SONRA BURADASIN"
+        fo = s2.font(26)
+        tw = d.textlength(yazi_m, font=fo)
+        d.rounded_rectangle([16, isaret_y - 42, 16 + tw + 24, isaret_y - 2],
+                            8, fill=(0, 0, 0, 206))
+        s2.yazi(d, (28, isaret_y - 39), yazi_m, 26, (236, 198, 70))
+
+    # O10: duran aracin stop lambalari. _araba stop seridini govdeyle
+    # neredeyse ayni kirmiziya boyuyor, "duran arac" oldugunu soyleyen tek
+    # isaret sonuk kaliyordu.
+    if araba_z > 0.1:
+        kn = kamera.kameraya(np.array([
+            [FREN_SERIT + kx(araba_z) - 0.62, 0.80, araba_z + TEP_ILERI - 2.3],
+            [FREN_SERIT + kx(araba_z) + 0.62, 0.80, araba_z + TEP_ILERI - 2.3]]))
+        for i in range(2):
+            if kn[i, 2] <= 0.4:
+                continue
+            lx, ly = kamera.ekrana(kn[i:i + 1])[0]
+            if not (300 < ly < 1290):
+                continue
+            r = max(5.0, 150.0 / max(3.0, kn[i, 2]))
+            d.ellipse([lx - r * 1.5, ly - r * 0.8, lx + r * 1.5,
+                       ly + r * 0.8], fill=(252, 70, 52, 240))
+            # Dortlu flasor: duran aracin duruyor oldugunu soyleyen isaret
+            # ve kare basina piksel degistiren tek sey (donuk kare).
+            if (t * 1.4) % 1.0 < 0.5:
+                d.ellipse([lx - r * 0.9, ly - r * 0.5, lx + r * 0.9,
+                           ly + r * 0.5], fill=(255, 196, 64, 250))
 
     # --- 2B gostergeler -----------------------------------------------------
     ust_renk = (KIRMIZI if anahtar in ("gorundu", "yarisi") else
@@ -7486,150 +7698,182 @@ def kare_tepki3b(t):
     s2.yazi(d, (G / 2, 404), aciklama, 28, KREM, ortala=True)
 
     px, py, pw, ph = 62, 462, G - 124, 384
-    d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 212),
+    # Dolgu 212 -> 238. Yari saydam panelde arkadaki yol cizgileri
+    # rakamlarin arasindan hayalet gibi geciyordu (kadraj denetimi:
+    # yazisiz panel pikselleri 20-89 arasi dalgalaniyor). Tablo okunacaksa
+    # arkasi sakin olmali.
+    d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 238),
                         outline=(92, 102, 112), width=4)
     # Varsayim satiri 24 puntoda. Ders 29'da uzun hali panelin kenarligina
     # biniyordu (928 px / 908 ic genislik); bu satir olculdu: 692 px.
     varsayim = (f"varsayım: tepki {TEPKI_T:.1f} sn · fren {TEPKI_A:.0f} m/s² "
                 f"(ölçülmedi)".replace(".", ","))
-    s2.yazi(d, (px + 24, py + 14), varsayim, 24, (142, 150, 160))
+    s2.yazi(d, (px + 24, py + 12), varsayim, 24, (142, 150, 160))
     ic = px + 28
     genis = pw - 56
 
     if gosterge == "kronometre":
         sn, yol = tep_kronometre(t)
-        s2.yazi(d, (ic, py + 56), "GEÇEN SÜRE", 24, (150, 155, 162))
-        s2.yazi(d, (ic, py + 88), f"{sn:.2f}".replace(".", ",") + " sn", 86,
+        s2.yazi(d, (ic, py + 52), "GEÇEN SÜRE", 24, (150, 155, 162))
+        s2.yazi(d, (ic, py + 84), _sy(sn, 2) + " sn", 86,
                 KIRMIZI if sn > 0.45 else TURUNCU)
-        s2.yazi(d, (ic + 470, py + 56), "FRENE DOKUNMADIN", 24,
+        s2.yazi(d, (ic + 470, py + 52), "FRENE DOKUNMADIN", 24,
                 (150, 155, 162))
-        s2.yazi(d, (ic + 470, py + 88), f"{yol:.1f} m".replace(".", ","), 86,
-                KREM)
-        d.rounded_rectangle([ic, py + 196, ic + genis, py + 230], 8,
-                            fill=(40, 46, 54, 230))
-        d.rounded_rectangle([ic, py + 196,
+        s2.yazi(d, (ic + 470, py + 84), _sy(yol) + " m", 86, KREM)
+        d.rounded_rectangle([ic, py + 192, ic + genis, py + 226], 8,
+                            fill=(40, 46, 54, 240))
+        d.rounded_rectangle([ic, py + 192,
                              ic + genis * max(0.005, sn / TEPKI_T),
-                             py + 230], 8, fill=KIRMIZI)
-        s2.yazi(d, (ic, py + 242),
-                "50 km/h saniyede 13,9 metre. Bu çubuk dolarken", 24,
-                (176, 182, 190))
-        s2.yazi(d, (ic, py + 274),
+                             py + 226], 8, fill=KIRMIZI)
+        s2.yazi(d, (ic, py + 238),
+                "50 km/h saniyede " + _sy(tep_mesafe(50)[0])
+                + " metre. Bu çubuk dolarken", 24, (176, 182, 190))
+        s2.yazi(d, (ic, py + 270),
                 "motosiklet hiçbir şey yapmadı: hız aynı, yol gidiyor.", 24,
                 (176, 182, 190))
-        s2.yazi(d, (ic, py + 316), "AĞIR ÇEKİM — gerçeği 1 saniye", 24,
+        s2.yazi(d, (ic, py + 312),
+                "AĞIR ÇEKİM — gerçeği " + _sy(TEPKI_T) + " saniye", 24,
                 (236, 198, 70))
 
     elif gosterge == "cubuk":
         tp, fr = tep_mesafe(50)
-        s2.yazi(d, (ic, py + 56), "50 KM/H · ÇUBUKLAR GERÇEK ÖLÇEKLİ", 24,
+        s2.yazi(d, (ic, py + 50), "50 KM/H · ÇUBUKLAR GERÇEK ÖLÇEKLİ", 24,
                 (150, 155, 162))
-        olcek = (genis - 150) / (tp + fr)
+        # Olcek TOPLAMA gore hesaplaniyordu; iki cubuk ayni x'ten ciktigi
+        # icin panelin %44'u bos kaliyor, dersin en guclu gorseli yarim
+        # boyda duruyordu. Artik olcek UZUN cubuga gore.
+        olcek = (genis - 190) / max(tp, fr)
         for i, (ad, uz, renk) in enumerate(
                 (("TEPKİ", tp, (170, 176, 184)), ("FREN", fr, TURUNCU))):
-            yy = py + 96 + i * 72
+            yy = py + 84 + i * 62
             s2.yazi(d, (ic, yy + 2), ad, 28, renk)
             d.rounded_rectangle([ic + 130, yy, ic + 130 + uz * olcek,
-                                 yy + 40], 8, fill=renk)
-            s2.yazi(d, (ic + 146, yy + 4), f"{uz:.1f} m".replace(".", ","),
-                    28, (16, 20, 26))
-        yy = py + 244
-        d.line([ic + 130, yy, ic + 130 + (tp + fr) * olcek, yy],
+                                 yy + 42], 8, fill=renk)
+            s2.yazi(d, (ic + 146, yy + 5), _sy(uz) + " m", 28, (16, 20, 26))
+        yy = py + 212
+        d.line([ic + 130, yy, ic + 130 + max(tp, fr) * olcek, yy],
                fill=(120, 128, 138), width=3)
-        s2.yazi(d, (ic, yy + 14), "TOPLAM", 28, KREM)
-        s2.yazi(d, (ic + 130, yy + 14),
-                f"{tp + fr:.1f} m".replace(".", ",")
-                + f"   ·   %{100 * tep_pay(50):.0f}'i tepki", 28, KREM)
-        s2.yazi(d, (ic, yy + 62),
-                "İki çubuk aynı uzunlukta. Fren pabucunu değil,", 24,
-                (176, 182, 190))
-        s2.yazi(d, (ic, yy + 94), "bu saniyeyi kısaltmak yarısını siler.",
+        s2.yazi(d, (ic, yy + 12), "TOPLAM", 28, KREM)
+        # "TOPLAM" 28 puntoda x 90-221 tutuyordu, ikinci yazi 220'den
+        # basliyordu: "TOPLAM27,7 m" diye tek kelime okunuyordu.
+        s2.yazi(d, (ic + 210, yy + 12), _sy(tp + fr) + " m", 28, KREM)
+        # KAHRAMAN SAYI. Dersin mansedi 28 puntoda bir satirin icinde
+        # kayboluyordu; 1/3 kucultmede goz nereye bakacagini bilmiyordu.
+        s2.yazi(d, (ic, yy + 56), "%" + f"{100 * tep_pay(50):.0f}" + "'si",
+                64, KIRMIZI)
+        s2.yazi(d, (ic + 268, yy + 74), "TEPKİ — frene basmadan", 28, KREM)
+        s2.yazi(d, (ic, yy + 136),
+                "İki çubuk aynı uzunlukta. Kısaltılacak yer fren değil.",
                 24, (176, 182, 190))
 
     elif gosterge == "tablo":
         kol = (0, 108, 226, 344, 486)
         for xo, bas_m in zip(kol, ("km/h", "tepki", "fren", "toplam", "pay")):
-            s2.yazi(d, (ic + xo, py + 54), bas_m, 24, (150, 155, 162))
+            s2.yazi(d, (ic + xo, py + 48), bas_m, 24, (150, 155, 162))
         en_uzun = sum(tep_mesafe(max(TEPKI_HIZLAR)))
         bar_x, bar_g = ic + 588, genis - 588
         for i, kmh in enumerate(TEPKI_HIZLAR):
             tp, fr = tep_mesafe(kmh)
-            yy = py + 88 + i * 50
-            vurgu = KREM if kmh in (50, 90) else (184, 190, 198)
-            for xo, m in zip(kol, (f"{kmh}",
-                                   f"{tp:.1f}".replace(".", ","),
-                                   f"{fr:.1f}".replace(".", ","),
-                                   f"{tp + fr:.1f}".replace(".", ","),
+            yy = py + 82 + i * 42
+            onemli = kmh in (50, 90)
+            if onemli:
+                # Krem/gri punto farki 1/3 kucultmede kayboluyordu.
+                d.rounded_rectangle([ic - 10, yy - 4, ic + genis + 6, yy + 34],
+                                    6, fill=(38, 46, 56, 235))
+            vurgu = KREM if onemli else (184, 190, 198)
+            for xo, m in zip(kol, (f"{kmh}", _sy(tp), _sy(fr), _sy(tp + fr),
                                    f"%{100 * tp / (tp + fr):.0f}")):
                 s2.yazi(d, (ic + xo, yy), m, 26, vurgu)
             o = bar_g / en_uzun
-            d.rectangle([bar_x, yy + 6, bar_x + tp * o, yy + 28],
+            d.rectangle([bar_x, yy + 5, bar_x + tp * o, yy + 25],
                         fill=(170, 176, 184))
-            d.rectangle([bar_x + tp * o, yy + 6, bar_x + (tp + fr) * o,
-                         yy + 28], fill=TURUNCU)
-        s2.yazi(d, (ic, py + 344),
-                "Tepki payı erir ama METRESİ erimez: 8,3 → 30,6 m.", 24,
+            d.rectangle([bar_x + tp * o, yy + 5, bar_x + (tp + fr) * o,
+                         yy + 25], fill=TURUNCU)
+        t0 = tep_mesafe(min(TEPKI_HIZLAR))[0]
+        t1 = tep_mesafe(max(TEPKI_HIZLAR))[0]
+        s2.yazi(d, (ic, py + 294), _sy(t0) + " → " + _sy(t1) + " m", 52,
+                (236, 198, 70))
+        s2.yazi(d, (ic + 396, py + 312),
+                "payın erir, METREN " + _sy(t1 / t0) + " kat büyür", 26,
                 (236, 198, 70))
 
     elif gosterge == "esik":
         e1, e2 = tep_esik1(), tep_esik2()
+        tp50, fr50 = tep_mesafe(50)
         kutular = (
-            ("EŞİK 1 — tepki mesafesi = fren mesafesi",
-             f"{e1:.1f} km/h".replace(".", ","), TURUNCU,
-             "v = 2aT. Altında tepki ağır basar, üstünde fren.",
-             "Şehir hızları hep bu eşiğin altında."),
-            ("EŞİK 2 — hangi iyileştirme daha kârlı",
-             f"{e2:.1f} km/h".replace(".", ","), YESIL,
-             "0,3 sn hızlı tepki mi, dörtte bir kısa fren mi?",
-             "Altında tepki, üstünde fren kazanır."),
+            ("EŞİK 1 — tepki mesafesi = fren mesafesi", _sy(e1) + " km/h",
+             TURUNCU, 164,
+             ("v = 2aT. Altında tepki ağır basar, üstünde fren.",
+              "Sonsuz iyi fren kapatamaz: " + _sy(tp50, 2) + " m > "
+              + _sy(fr50, 2) + " m tepkisiz durma."),
+             "Şehir hızlarının çoğu altında."),
+            ("EŞİK 2 — hangi iyileştirme daha çok metre getirir",
+             _sy(e2) + " km/h", YESIL, 146,
+             ("0,3 sn hızlı tepki mi, dörtte bir kısa fren mi?",),
+             "Altında tepki, üstünde fren."),
         )
-        for i, (bas_m, deger, renk, alt1, alt2) in enumerate(kutular):
-            yy = py + 54 + i * 158
-            d.rounded_rectangle([ic - 10, yy - 6, ic + genis + 10, yy + 142],
-                                12, fill=(26, 32, 40, 205))
-            s2.yazi(d, (ic + 4, yy + 2), bas_m, 24, (150, 155, 162))
-            s2.yazi(d, (ic + 4, yy + 34), deger, 52, renk)
-            s2.yazi(d, (ic + 4, yy + 102), alt1, 24, (178, 184, 192))
-            s2.yazi(d, (ic + 320, yy + 46), alt2, 24, (178, 184, 192))
+        yy = py + 46
+        for bas_m, deger, renk, yuk, altlar, sag in kutular:
+            d.rounded_rectangle([ic - 10, yy - 6, ic + genis + 10, yy + yuk],
+                                12, fill=(26, 32, 40, 215))
+            s2.yazi(d, (ic + 4, yy), bas_m, 24, (150, 155, 162))
+            s2.yazi(d, (ic + 4, yy + 30), deger, 52, renk)
+            for j, alt in enumerate(altlar):
+                s2.yazi(d, (ic + 4, yy + 96 + j * 32), alt, 24,
+                        (178, 184, 192))
+            s2.yazi(d, (ic + 400, yy + 44), sag, 24, (178, 184, 192))
+            yy += yuk + 10
 
     elif gosterge == "cetvel":
-        s2.yazi(d, (ic, py + 54), "CETVEL TESTİ    t = √(2d/g)", 24,
+        s2.yazi(d, (ic, py + 48), "CETVEL TESTİ    t = √(2d/g)", 24,
                 (150, 155, 162))
         for i, cm in enumerate(TEPKI_CETVEL):
             xx = ic + (i % 3) * 302
-            yy = py + 92 + (i // 3) * 52
-            s2.yazi(d, (xx, yy), f"{cm} cm", 28, (184, 190, 198))
-            s2.yazi(d, (xx + 112, yy),
-                    f"{tep_cetvel(cm):.2f} sn".replace(".", ","), 28, KREM)
-        s2.yazi(d, (ic, py + 208),
-                "Cetveli biri bıraksın, parmaklarının arasından kaç", 24,
+            yy = py + 82 + (i // 3) * 46
+            s2.yazi(d, (xx, yy), f"{cm} cm", 26, (184, 190, 198))
+            s2.yazi(d, (xx + 110, yy), _sy(tep_cetvel(cm), 2) + " sn", 26,
+                    KREM)
+        s2.yazi(d, (ic, py + 178), _sy(tep_cetvel(20), 2) + " sn", 52, YESIL)
+        s2.yazi(d, (ic + 234, py + 192), "→", 40, (150, 155, 162))
+        s2.yazi(d, (ic + 286, py + 178), _sy(TEPKI_T, 2) + " sn", 52, KIRMIZI)
+        s2.yazi(d, (ic + 504, py + 180), "ölçtüğün taban", 24, (178, 184, 192))
+        s2.yazi(d, (ic + 504, py + 210), "→ varsaydığım", 24,
                 (178, 184, 192))
-        s2.yazi(d, (ic, py + 240),
-                "santim geçtiğine bak. Tablo saniyeyi veriyor.", 24,
-                (178, 184, 192))
-        s2.yazi(d, (ic, py + 282), "AMA BU TABAN — YOL DEĞİL", 26, KIRMIZI)
-        s2.yazi(d, (ic, py + 316),
-                "Elin hazır, uyaran belli, karar yok. Yolda 0,2 → 1,0.", 24,
+        s2.yazi(d, (ic, py + 252),
+                "Cetveli biri haber vermeden bıraksın, kaç santim geçtiğine",
+                24, (178, 184, 192))
+        s2.yazi(d, (ic, py + 284),
+                "bak. AMA BU TABAN: elin hazır, uyaran belli, karar yok.",
+                24, (178, 184, 192))
+        s2.yazi(d, (ic, py + 322),
+                "Aradaki " + _sy(TEPKI_T - tep_cetvel(20), 1)
+                + " saniye 50 km/h'te "
+                + _sy((TEPKI_T - tep_cetvel(20)) * 50 / 3.6) + " metre.", 24,
                 (236, 198, 70))
 
     elif gosterge == "kural":
-        tavan = tep_gecikme_tavan()
+        tp50, fr50 = tep_mesafe(50)
+        g50 = tep_esdeger(50 / 3.6 * 1.5 + (50 / 3.6) ** 2 / (2 * TEPKI_A)) * 3.6 - 50
+        g90 = tep_esdeger(90 / 3.6 * 1.5 + (90 / 3.6) ** 2 / (2 * TEPKI_A)) * 3.6 - 90
         satirlar = (
             ("Durma mesafesinin bir parçası makine, bir parçası sen.", KREM),
-            ("50 km/h'te tepki 13,9 m — frenin tamamı kadar.",
+            ("50 km/h'te tepki " + _sy(tp50) + " m — frenin tamamı kadar.",
              (184, 190, 198)),
-            ("Yarım saniye geç: 50'de +8, 90'da +9,5 km/h'ye bedel.",
+            ("Yarım saniye geç: 50'de +" + _sy(g50) + ", 90'da +" + _sy(g90)
+             + " km/h gibi.", (184, 190, 198)),
+            ("Tavanı " + _sy(tep_gecikme_tavan()) + " km/h — yol hızlarında "
+             + _sy(g50, 0) + "-" + _sy(g90 + 0.5, 0) + " arası.",
              (184, 190, 198)),
-            # DIKKAT: .replace(".", ",") cumle sonundaki noktayi da
-            # virgule ceviriyordu ("kacamiyorsun,"). Sayi ayri bicimleniyor.
-            ("Tavanı " + f"{tavan:.1f}".replace(".", ",")
-             + " km/h (0,5 sn × 7 m/s²) — kaçışı yok.", (184, 190, 198)),
             ("Hız arttıkça payın yüzdesi erir, metresi büyür.",
              (184, 190, 198)),
-            ("Kısaltabileceğin tek parça: bakışının nerede olduğu.",
+            # "Kisaltabilecegin TEK parca" dersin kendi tablosuyla
+            # celisiyordu: hiz iki terimi birden kisaltiyor. Donanimla
+            # kisaltilamayan parca demek dogrusu.
+            ("Donanımla kısaltamadığın parça: bakışının nerede olduğu.",
              (236, 198, 70)),
         )
         for i, (satir, renk) in enumerate(satirlar):
-            yy = py + 54 + i * 52
+            yy = py + 52 + i * 52
             d.ellipse([ic, yy + 12, ic + 13, yy + 25], fill=renk)
             s2.yazi(d, (ic + 28, yy), satir, 26, renk)
 
