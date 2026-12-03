@@ -73,12 +73,18 @@ gerekçe **Politika merkezi**nde (İngilizce: **Policy center**) yazılı.
    görünmüyorsa panelin **arama kutusuna** "Politika merkezi" (ya da
    "Policy center") yaz; menü düzeni hesaba göre değişiyor, ezberden
    arama yapma.
-2. `saemuhendislik.com` için listelenen **her** maddeyi **harfi harfine**
-   yaz: politikanın adı, etkilenen sayfa adresleri, tarih, durum.
-   Ekran görüntüsü alabiliyorsan al.
-3. Sonra sol menü **Siteler** (**Sites**) → `saemuhendislik.com` satırı:
+2. `saemuhendislik.com` satırında **"İşlem" sütunundaki "Düzelt"**e bas.
+   Açılan **"Sorun ayrıntıları"** sayfasında sorunun açıklaması yazılı —
+   **her maddeyi harfi harfine** yaz: politikanın adı, etkilenen sayfa
+   adresleri, tarih.
+3. 🔑 **"Sorunu göster" sütunundaki simgeye bas.** Google ihlalin sayfadaki
+   yerini işaretlediği **ekran görüntülerini** veriyor. Bu en kıymetli şey:
+   okumaya gerek yok, bakmak yeterli. Görüntüleri AAE'ye getir.
+4. **"Durum" sütununa** bak: "İnceleniyor" yazıyorsa karar henüz
+   verilmemiştir, bu da bir cevaptır.
+5. Sonra sol menü **Siteler** (**Sites**) → `saemuhendislik.com` satırı:
    buradaki **durum** metnini ve **`ads.txt` durumunu** da yaz.
-4. ⚠ **Politika merkezi BOŞSA bu da bir cevaptır, "bulamadım" deme —
+6. ⚠ **Politika merkezi BOŞSA bu da bir cevaptır, "bulamadım" deme —
    "Politika merkezi boş" diye yaz.** Google'ın "siteniz reklam göstermeye
    hazır değil" sayfası dört sebep sayıyor: (a) reklam kodu eksik/yarım,
    (b) siteye erişilemiyor, (c) yeterli özgün içerik yok / kötü kullanıcı
@@ -112,12 +118,29 @@ Gerekçe aşağıdakilerden biriyse **sen çöz**, AAE'ye sorma (şifre hariç):
 
 Gerekçe bu listede yoksa: **hiçbir şey değiştirme**, metni aynen yaz, dur.
 
-### 3) Düzelttiysen inceleme iste
+### 3) Düzelttiysen inceleme iste — **iki ayrı yol var, karıştırma**
 
-Panelde `saemuhendislik.com` için **"İnceleme isteyin" / "Request review"**
-düğmesi aktifse bas. Sonuç 1-14 gün içinde e-postayla gelir.
+Google'ın yardım sayfalarına göre hangi yolu kullanacağın duruma bağlı:
 
-⚠ Gerekçeyi çözmeden inceleme isteme — tekrar reddedilir ve sıra uzar.
+- **"Reklam göstermeye hazır değil" durumu** (bizim 22.11 postamız bu):
+  **Siteler** sayfası → `saemuhendislik.com`a tıkla → **reklam kodunun
+  sitede olduğunu onayla** → **"İnceleme iste"**.
+- **Politika merkezinde yaptırım varsa:** **Politika merkezi** → ilgili
+  sitenin yanındaki **"Düzelt"** → **"Bulunan sorunlar"** bölümünde
+  **"İnceleme sürecini başlat"** → sebebi açılır menüden seç
+  ("İhlalleri düzelttim" ya da "Bu sayfada bu ihlallerin olduğunu
+  düşünmüyorum") → onay kutusu → **"İnceleme iste"**.
+
+⚠ **"İnceleme sürecini başlat" düğmesi devre dışıysa:** site yakın zamanda
+birkaç kez incelenip reddedilmiş demektir. Düğmenin yanında **ne zaman
+tekrar isteyebileceğinin tarihi** yazar — o tarihi AAE'ye bildir, zorlamaya
+çalışma.
+
+⚠ Gerekçeyi çözmeden inceleme isteme: reddedilme sayısı artar ve düğme
+devre dışı kalır.
+
+ℹ Süre: Google "genelde birkaç gün, bazı durumlarda **2 ila 4 hafta**"
+diyor. Politika merkezindeki **"Durum"** sütunu "İnceleniyor" gösterir.
 
 ### 4) ✅ YALNIZCA onay geldiyse — reklamları aç
 
