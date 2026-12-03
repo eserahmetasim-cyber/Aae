@@ -182,9 +182,25 @@ def main() -> None:
         return
 
     if args.kalan:
-        # Yalnizca sayi: is akisi bunu okuyup kuyruk tukenmeden uyariyor.
+        # STDOUT SOZLESMESI: YALNIZCA SAYI, baska hicbir sey.
+        # gunluk-yayin.yml bunu KALAN="$(...)" ile okuyup [ "$KALAN" -le 6 ]
+        # diye karsilastiriyor; stdout'a ikinci bir satir eklemek o testi
+        # "integer expression expected" ile dusurur. Bilgi satiri bu yuzden
+        # STDERR'e gidiyor: is akisini etkilemiyor, insan ve oturum gorsun.
         yapildi = yapilanlar(veri, args.platform)
         print(sum(1 for d in dersler() if _anahtar(d["dosya"]) not in yapildi))
+        # KAYNAK: 'veri' YEREL calisma agacindaki yayin_kaydi.json. Baska bir
+        # oturum bu sayiyi varsayilan dali BIRLESTIRMEDEN koskmus ve kuyrugu
+        # 17 sanmisti (dogrusu 16); yerel kayit eski kalmisti. Dosya adi
+        # sorunu gostermiyor, ICINDEKI son yayin gosteriyor - o yuzden
+        # yayinlanan sayisi ve SON DERSIN ADI basiliyor: uzaktan bilinen
+        # yayinla uyusmuyorsa goze carpar.
+        yapilan_liste = sorted(yapildi)
+        son = yapilan_liste[-1] if yapilan_liste else "(yok)"
+        print(f"[bilgi] {args.platform}: {len(yapilan_liste)} ders yayinlanmis, "
+              f"son '{son}' (kaynak: yerel content/yayin_kaydi.json). "
+              f"Varsayilan dali birlestirmeden kostuysan bu kayit eski olabilir.",
+              file=sys.stderr)
         return
 
     if args.plan_md is not None:
