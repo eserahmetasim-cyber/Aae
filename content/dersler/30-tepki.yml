@@ -1,0 +1,331 @@
+# Ders 30 · Frene basmadan önce
+# Serinin EN ÇOK KULLANILAN, hiç İNCELENMEMİŞ varsayımı. "tepki" sözcüğü
+# ders 08, 18, 19, 20, 21, 26, 27 ve 29'da geçiyor; sekizinde de 1 saniye
+# varsayılıyor ve hiçbirinde o saniyenin ne olduğu sorulmuyor. Bu ders onu
+# soruyor. Çakışma denetimi (scripts/cakisma.py) temiz çıktı.
+#
+# DIŞ KAYNAK RAKAMI YOK. İki varsayım ekranda yazılı:
+#   tepki süresi T = 1,0 sn       (ölçülmedi, seri boyunca sabit)
+#   fren ivmesi  a = 7,0 m/s²     (ders 08, 18, 19 ile AYNI)
+#
+# NEDEN 7,0 VE 8,23 DEĞİL: ders 23-29 limit yatış 40 dereceden
+# a = g·tan40 = 8,23 çıkarıyor. Burada 7,0 kullanılıyor çünkü TEZ İÇİN
+# MUHAFAZAKÂR olan odur — fren ivmesi büyüdükçe fren mesafesi kısalır ve
+# tepki payının ağırlığı ARTAR. 8,23 ile her tepki yüzdesi daha da
+# büyürdü; yani 7,0 iddianın zayıf halini savunuyor. Serideki bu
+# tutarsızlık (7,0 ile 8,23 yan yana) ekranda da, açıklamada da yazılı.
+#
+# DERSİN OMURGASI — türetilmiş üç sonuç, hepsi tek satırlık cebirden:
+#
+#   1) EŞİK 1:  v·T = v²/(2a)  →  v = 2aT = 14,0 m/s = 50,4 km/h
+#      Altında tepki mesafesi fren mesafesinden UZUN.
+#
+#   2) AYNI EŞİĞİN DAHA SERT HALİ: sonsuz iyi bir fren bile tepkiyi
+#      telafi edemez. Mükemmel frenle durma mesafesi v·T'dir; gerçek
+#      frenle ama tepkisiz durma mesafesi v²/(2a). Birincisi ikincisinden
+#      kısa olsun istiyorsan v > 2aT olmalı. Yani 50,4 km/h'in ALTINDA,
+#      sınırsız iyi bir fren 1 saniyelik tepkiyi kapatamaz.
+#      50 km/h'te sayılarla: tepki 13,89 m, tepkisiz durma 13,78 m.
+#
+#   3) EŞİK 2:  0,3 sn daha hızlı tepki mi, dörtte bir kısa fren mi?
+#      dT·v = k·v²/(2a)  →  v = dT·2a/k = 16,8 m/s = 60,5 km/h
+#
+#   4) GECİKMENİN TAVANI: yarım saniye geç kalmak, zamanında tepki
+#      veren birinin kaç km/h fazla hızına denk? d(v) = vT + v²/2a
+#      olduğundan Δv = δ·v/(T + v/a), v büyürken δ·a'ya yaklaşır.
+#      δ = 0,5 sn için tavan 3,5 m/s = 12,6 km/h. Gerçek hızlarda
+#      50'de +8,0 · 70'te +8,9 · 90'da +9,5 · 110'da +9,9 km/h.
+#
+# İZLEYİCİNİN KENDİ ÖLÇEBİLECEĞİ TEK SAYI (seride ilk kez):
+# cetvel testi, t = √(2d/g) — saf kinematik, kaynak gerekmiyor.
+#   15 cm → 0,17 sn · 20 → 0,20 · 25 → 0,23 · 30 → 0,25 · 35 → 0,27 ·
+#   40 cm → 0,29 sn
+# AMA BU TABANDIR, YOL DEĞİL: el hazır, uyaran belli, karar yok. Yolda
+# algılama + tanıma + karar da var; seride 1,0 saniye varsayılıyor.
+# Aradaki 0,8 saniye 50 km/h'te 11,1 metre, yani beş motosiklet boyu.
+#
+# TASARIM KARARI — 3B NEYİ ANLATMIYOR
+# Ders 29'un dersi: perspektif uzunluk hakkında yalan söyler, çubuk
+# söylemez. Burada uzunluk karşılaştırması 3B'de HİÇ yok; panelde,
+# gerçek ölçekli iki çubukta. 3B'nin tek işi saniyenin geçtiğini
+# göstermek: ağır çekimde dolan kronometre, altından akan yol ve
+# "1 saniye sonra buradasın" çubuğunun yaklaşması.
+#
+# KADRAJ SAYIYLA KURULDU, GÖZ KARARIYLA DEĞİL (KURALLAR.md)
+# Kamera gerçek Kamera sınıfına karşı arandı (kam30.py): motorun temas
+# noktası y=1280 (bant dibi), motor 354 piksel boyunda (serinin kimliği),
+# objektif olabildiğince uzun (fov 32). İlk sürümde 27,67 m işareti
+# y=488'e, 13,89 m işareti y=717'ye düşüyordu — İKİSİ DE PANELİN
+# ARKASINDA. Kamerayı yükseltip 47 metreyi panelin altına sığdırmayı
+# denedim (kam30b.py): geçen 6 kombinasyonun en iyisinde motor 167
+# piksel kalıyordu. İkisi birden olmuyor; 3B uzağı anlatmaktan vazgeçti.
+#
+# FAZ AYRIMI ÖLÇÜLDÜ, BAKILMADI (fark30.py)
+# İlk sürümde hiz/esik/kural kareleri 3B bandında (y 850-1290) birbirinden
+# yalnızca %0,4-0,8 farklıydı — videonun 27 saniyesi tek donmuş görüntü.
+# Ders 29'da aynı hata "fren karesi geçiş karesiyle aynı" diye çıkmıştı.
+# Çözüm kozmetik değil: her fazın kendi yol geometrisi var — viraj
+# eğriliği (yatıştan türetiliyor, ders 24/29 ile aynı), oto korkuluğu,
+# karşı şeritte araç. Yeni en düşük fark %8,3.
+#
+# KARE FONKSİYONU SAF (tep_yol)
+# Ders 29'da yol birikimli bir global'di ve ölçümü kirletmişti. Burada
+# kapalı formül: her kare tek başına üretilebiliyor, kontak sayfası da
+# denetim de gerçek durumu gösteriyor.
+
+ders_no: 30
+slug: tepki
+baslik: "Frene Basmadan Önce"
+alt_baslik: "50 km/h'te durma mesafesinin yarısı sensin"
+seri: "MOTOSİKLET YOL OKULU"
+surum: 1
+
+kaynak: ""
+sahne: tepki
+boyut: 3
+kamera: takip
+gunduz: true
+baslangic: 0
+sure: 55
+kaynak_ses: 0.035
+muzik: "assets/muzik/aae_okul.mp3"
+muzik_ses: 0.36
+
+sahne_fazlari: "4:gorundu, 12:yarisi, 20:hiz, 28:esik, 36:cetvel, 45:kural"
+
+kapanis: "Kısaltabileceğin tek parça: bakışın"
+
+adimlar:
+  - { t: 4,  sure: 7, metin: "1 · Tehlikeyi gördün. 1 saniye sonra 13,9 metre geçmiş olacak" }
+  - { t: 12, sure: 7, metin: "2 · 50 km/h'te tepki 13,9 m, frenin tamamı 13,8 m" }
+  - { t: 20, sure: 7, metin: "3 · Payın erir ama metren erimez: 8,3'ten 30,6 metreye" }
+  - { t: 28, sure: 7, metin: "4 · 50,4 km/h'in altında sonsuz iyi fren bile tepkiyi kapatamaz" }
+  - { t: 36, sure: 8, metin: "5 · Cetvel testi tabanı ölçer: 20 cm 0,20 saniye, yolda 1,0" }
+  - { t: 45, sure: 8, metin: "6 · Yarım saniye gecikme en çok 12,6 km/h fazla hıza bedel" }
+
+youtube:
+  baslik: "Frene Basmadan Önce: Durma Mesafesinin Yarısı Sensin | Yol Okulu #30"
+  aciklama: |
+    Yirmi dokuz derstir "1 saniye tepki" diye bir sayı kullandım ve bir
+    kez bile ne olduğunu sormadım. Otuzuncu ders onun hesabını veriyor.
+
+    0:04 Tehlike göründü
+    0:12 Yarısı sen
+    0:20 Hız artınca payın erir
+    0:28 İki eşik
+    0:36 Kendini ölç
+    0:45 Kural
+
+    VARSAYIM (ikisi de ekranda, ikisi de ölçüm değil)
+    tepki süresi 1,0 saniye · fren ivmesi 7 m/s²
+
+    7 m/s² ders 08, 18 ve 19 ile aynı. Ders 23-29 limit yatış 40
+    dereceden 8,23 çıkarıyor; seride bu tutarsızlık var. Bilerek 7,0
+    kullanıyorum, çünkü MUHAFAZAKÂR olan o: fren ne kadar iyiyse
+    tepkinin ağırlığı o kadar ARTAR.
+
+      durma mesafesi = v·T  +  v²/(2a)
+                       tepki     fren
+
+    1) 50 KM/H'TE YARI YARIYA
+    13,9 metre tepki + 13,8 metre fren = 27,7 metre. Frenle ilgisi
+    olmayan bir yarısı var ve o yarı sensin.
+
+    2) HIZ ARTINCA PAYIN ERİR, METREN ERİMEZ
+
+      km/h   tepki   fren   toplam   tepki payı
+       30     8,3     5,0    13,3       %63
+       50    13,9    13,8    27,7       %50
+       70    19,4    27,0    46,5       %42
+       90    25,0    44,6    69,6       %36
+      110    30,6    66,7    97,2       %31
+
+    Yüzde düşüyor diye rahatlama: tepki MESAFESİ 8,3 metreden 30,6
+    metreye çıkıyor. Payın küçülme sebebi senin iyileşmen değil, fren
+    teriminin karesel büyümesi.
+
+    3) BİRİNCİ EŞİK — 50,4 km/h
+    Tepki mesafesi fren mesafesine nerede eşitlenir?
+
+      v·T = v²/(2a)  →  v = 2aT = 14,0 m/s = 50,4 km/h
+
+    Altında tepki ağır basar, üstünde fren. Şehir hızlarının neredeyse
+    tamamı bu eşiğin altında.
+
+    AYNI EŞİĞİN DAHA SERT HALİ
+    Aynı sayı ikinci bir şey daha söylüyor: 50,4 km/h'in altında,
+    SONSUZ İYİ bir fren bile 1 saniyelik tepkiyi kapatamaz. Mükemmel
+    frenle durma mesafen v·T olurdu; gerçek frenle ama tepkisiz durma
+    mesafen v²/(2a). Birincinin kısa olması için v > 2aT gerekiyor.
+
+      50 km/h'te: tepki mesafesi 13,89 m · tepkisiz durma 13,78 m
+
+    Şehirde fren donanımına harcadığın hiçbir kuruş, o saniyeye
+    harcadığının yerini tutmuyor.
+
+    4) İKİNCİ EŞİK — 60,5 km/h
+    İki iyileştirme arasında seçim yapsan: 0,3 saniye daha hızlı tepki
+    mi, fren mesafeni dörtte bir kısaltmak mı?
+
+      dT·v = k·v²/(2a)  →  v = dT·2a/k = 16,8 m/s = 60,5 km/h
+
+      50 km/h'te  tepki kazancı 4,17 m · fren kazancı 3,44 m  → TEPKİ
+      90 km/h'te  tepki kazancı 7,50 m · fren kazancı 11,16 m → FREN
+
+    Şehirde kafan, yolda donanımın.
+
+    5) KENDİNİ ÖLÇ — SERİDE İLK KEZ ÖLÇEBİLECEĞİN BİR SAYI
+    Biri cetveli dikine tutsun, haber vermeden bıraksın. Kaç santim
+    sonra yakaladıysan:
+
+      t = √(2d/g)
+
+      15 cm → 0,17 sn      30 cm → 0,25 sn
+      20 cm → 0,20 sn      35 cm → 0,27 sn
+      25 cm → 0,23 sn      40 cm → 0,29 sn
+
+    AMA BU TABAN, YOL DEĞİL. Cetvelde elin hazır, uyaran belli, karar
+    yok. Yolda önce algılıyorsun, sonra tanıyorsun, sonra karar
+    veriyorsun, sonra el gidiyor. 1,0 saniye varsaymamın sebebi bu.
+    Aradaki 0,8 saniye 50 km/h'te 11,1 metre — beş motosiklet boyu.
+    Cetvel tavanını değil TABANINI gösteriyor.
+
+    6) GEÇ KALMANIN FİYATI
+    Yarım saniye geç tepki vermek, zamanında tepki veren birinin kaç
+    km/h fazla hızına denk?
+
+       50 km/h → 58,0    (+8,0)
+       70 km/h → 78,9    (+8,9)
+       90 km/h → 99,5    (+9,5)
+      110 km/h → 119,9   (+9,9)
+
+    Fark hızla büyüyor ama bir tavana dayanıyor: δ·a = 0,5 × 7 = 3,5
+    m/s = 12,6 km/h. Yarım saniye dalgınlık, hangi hızda olursan ol,
+    yaklaşık on km/h fazla hız demek.
+
+    ZEMİN DEĞİŞİRSE (DERS 29 BAĞI)
+    Stabilizede fren ivmesi 7 değil 4,57 m/s². 50 km/h'te tepki yine
+    13,9 metre — zemin tepki süresini değiştirmiyor — ama fren 21,1
+    metreye çıkıyor, yani tepki PAYI %50'den %40'a düşüyor. Payın
+    düşmesi iyi haber değil: toplam 27,7'den 35,0 metreye çıktı.
+    Tepki mesafesi zeminden bağımsız tek terim.
+
+    KURAL
+    • Durma mesafesinin bir parçası makine, bir parçası sen. Şehir
+      hızlarında o parça yarıdan fazla.
+    • Tepkiyi frenle telafi edemezsin. 50,4 km/h'in altında hiçbir fren
+      iyileştirmesi o saniyeyi kapatmıyor.
+    • Hız arttıkça yüzden rahatlama, metreye bak: 8,3 → 30,6.
+    • Şehirde kafana, yolda donanımına yatırım yap. Eşik 60,5 km/h.
+    • Cetvelle kendi tabanını ölç. Yoldaki sayın onun epey üstünde.
+    • Kısaltabileceğin tek parça bakışının nerede olduğu: erken bakan
+      erken görür, saniye oradan kazanılır.
+
+    NE SÖYLEMİYORUM
+    1,0 saniye bir VARSAYIM, ölçüm değil. 0,75 saniye olsaydı 50
+    km/h'te toplam 27,7 değil 24,2 metre, 1,5 saniye olsaydı 34,6
+    metre olurdu. Tabloyu kendi sayınla yeniden okuyabilirsin: tepki
+    mesafesi hızla DOĞRU orantılı, çarp geç.
+
+    7 m/s² de bir varsayım ve seride 8,23 ile çelişiyor; bunu
+    gizlemiyorum. 8,23 kullansaydım tepki payları %50 yerine %55
+    olurdu — yani bu dersin iddiası güçlenirdi, zayıflamazdı.
+
+    Frenin bir de KURULMA süresi var: el gittikten sonra tam kuvvete
+    ulaşması anlık değil. Hesaba katmıyorum, çünkü elimde sayı yok.
+    Katsaydım durma mesafesi daha da uzardı; yani buradaki rakamlar
+    iyimser taraf.
+
+    Yorgunluk, alkol, telefon ve beklenmediklik tepkiyi uzatır; ne kadar
+    uzattığına rakam VERMİYORUM, kaynağım yok. Cetvel testi de bunları
+    ölçmez — o dinlenmiş, hazır elin tabanı.
+
+    Yol düz, yatay ve kuru varsayılıyor. Virajda, inişte ve ıslakta
+    fren terimi büyür, tepki terimi aynı kalır.
+
+    Bu video genel bilgilendirmedir, birebir eğitim yerine geçmez.
+
+    @aae_motorcycle
+  etiketler:
+    - "motosiklet"
+    - "sürüş eğitimi"
+    - "tepki süresi"
+    - "durma mesafesi"
+    - "fren mesafesi"
+    - "reaksiyon"
+    - "motosiklet eğitimi"
+    - "yol okulu"
+    - "güvenli sürüş"
+  kategori: "2"
+  gizlilik: "private"
+
+instagram:
+  caption: |
+    Yirmi dokuz derstir "1 saniye tepki" diye bir sayı kullandım ve bir
+    kez bile ne olduğunu sormadım. Otuzuncu ders onun hesabını veriyor.
+
+    VARSAYIM (ekranda): tepki 1,0 sn · fren 7 m/s²
+    durma mesafesi = v·T + v²/(2a)   →   tepki + fren
+
+    1) 50 KM/H'TE YARI YARIYA
+    13,9 m tepki + 13,8 m fren = 27,7 m. Frenle ilgisi olmayan bir
+    yarısı var ve o yarı sensin.
+
+    2) PAYIN ERİR, METREN ERİMEZ
+    30 · 8,3 + 5,0 = 13,3 · %63
+    50 · 13,9 + 13,8 = 27,7 · %50
+    70 · 19,4 + 27,0 = 46,5 · %42
+    90 · 25,0 + 44,6 = 69,6 · %36
+    110 · 30,6 + 66,7 = 97,2 · %31
+    Yüzde düşüyor ama tepki mesafesi 8,3'ten 30,6 metreye çıkıyor.
+
+    3) BİRİNCİ EŞİK 50,4 km/h
+    v·T = v²/(2a) → v = 2aT. Altında tepki ağır basar, üstünde fren.
+    Aynı sayının sert hali: 50,4'ün altında SONSUZ İYİ bir fren bile o
+    saniyeyi kapatamaz. 50 km/h'te tepki 13,89 m, tepkisiz durma 13,78 m.
+
+    4) İKİNCİ EŞİK 60,5 km/h
+    0,3 sn hızlı tepki mi, dörtte bir kısa fren mi?
+    50'de tepki kazanır (4,17 m / 3,44 m) · 90'da fren kazanır
+    (7,50 m / 11,16 m). Şehirde kafan, yolda donanımın.
+
+    5) KENDİNİ ÖLÇ (seride ilk kez ölçebileceğin sayı) 📏
+    Biri cetveli haber vermeden bıraksın. t = √(2d/g)
+    15 cm 0,17 · 20 cm 0,20 · 25 cm 0,23 · 30 cm 0,25 · 35 cm 0,27 ·
+    40 cm 0,29 sn
+    AMA BU TABAN: elin hazır, uyaran belli, karar yok. Yolda 1,0
+    varsayıyorum. Aradaki 0,8 saniye 50 km/h'te 11,1 metre.
+
+    6) GEÇ KALMANIN FİYATI
+    Yarım saniye geç = 50'de +8,0 · 90'da +9,5 km/h fazla hız gibi.
+    Tavanı 0,5 × 7 = 12,6 km/h.
+
+    DERS 29 BAĞI: stabilizede tepki yine 13,9 m ama fren 21,1'e
+    çıkıyor, pay %40'a iniyor. Toplam 27,7 → 35,0 m: pay düşmesi iyi
+    haber değil.
+
+    KURAL
+    • Durma mesafesinin yarıdan fazlası şehir hızlarında sensin.
+    • Tepkiyi frenle telafi edemezsin.
+    • Yüzden değil metreden bak: 8,3 → 30,6.
+    • Şehirde kafana, yolda donanımına yatır. Eşik 60,5 km/h.
+    • Kısaltabileceğin tek parça: bakışının nerede olduğu.
+
+    NE SÖYLEMİYORUM: 1,0 sn ölçüm değil varsayım (0,75 olsa 24,2 m, 1,5
+    olsa 34,6 m). 7 m/s² seride 8,23 ile çelişiyor; 8,23 ile pay %55
+    olur, iddia güçlenirdi. Frenin kurulma süresini saymıyorum —
+    saysaydım mesafe uzardı. Yorgunluk ve telefona rakam vermiyorum:
+    kaynağım yok.
+
+    Genel bilgilendirmedir, birebir eğitim yerine geçmez.
+
+    @aae_motorcycle
+  etiketler:
+    - "motosiklet"
+    - "motosikletegitimi"
+    - "tepkisuresi"
+    - "durmamesafesi"
+    - "frenmesafesi"
+    - "guvenlisurus"
+    - "yolokulu"
+    - "aaemotorcycle"
