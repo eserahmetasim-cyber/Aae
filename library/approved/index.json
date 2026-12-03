@@ -1,5 +1,5 @@
 {
-  "guncelleme": "2026-12-02T13:43:22+00:00",
+  "guncelleme": "2026-12-03T07:34:46+00:00",
   "dersler": [
     {
       "klasor": "01-acil-fren",
@@ -251,6 +251,15 @@
       "video": "library/approved/28-donus/28-donus.mp4",
       "meta": "library/approved/28-donus/meta.json",
       "onay_tarihi": "2026-12-02T13:43:22+00:00",
+      "durum": "onaylandi"
+    },
+    {
+      "klasor": "29-stabilize",
+      "ders_no": 29,
+      "baslik": "Asfalt Bitince",
+      "video": "library/approved/29-stabilize/29-stabilize.mp4",
+      "meta": "library/approved/29-stabilize/meta.json",
+      "onay_tarihi": "2026-12-03T07:34:44+00:00",
       "durum": "onaylandi"
     }
   ]

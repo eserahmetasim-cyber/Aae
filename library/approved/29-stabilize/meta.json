@@ -1,0 +1,70 @@
+{
+  "klasor": "29-stabilize",
+  "ders_no": 29,
+  "slug": "stabilize",
+  "seri": "MOTOSİKLET YOL OKULU",
+  "baslik": "Asfalt Bitince",
+  "alt_baslik": "Bütçe küçülür, her sayı kendi gücüyle",
+  "handle": "@aae_motorcycle",
+  "video": "29-stabilize.mp4",
+  "kaynak_render": "output/ders29_stabilize_v1.mp4",
+  "onay_tarihi": "2026-12-03T07:34:44+00:00",
+  "durum": "onaylandi",
+  "adimlar": [
+    {
+      "t": 4.0,
+      "bitis": 11.0,
+      "metin": "1 · Asfaltta bildiğin bütçe: limit yatış 40 derece"
+    },
+    {
+      "t": 12.0,
+      "bitis": 19.0,
+      "metin": "2 · Asfalt bitince tutuş bütçesi %56'ya düşer"
+    },
+    {
+      "t": 20.0,
+      "bitis": 27.0,
+      "metin": "3 · Frenin kendisi 1,80 kat uzar, tepki payı büyümez"
+    },
+    {
+      "t": 28.0,
+      "bitis": 35.0,
+      "metin": "4 · Aynı virajda hız 0,75 katı, yatış 30° → 18°"
+    },
+    {
+      "t": 36.0,
+      "bitis": 44.0,
+      "metin": "5 · Asfaltta rahat ettiğin 30 derece burada bütçenin %124'ü"
+    },
+    {
+      "t": 45.0,
+      "bitis": 53.0,
+      "metin": "6 · Hepsi değişir ama aynı oranda değil"
+    }
+  ],
+  "youtube": {
+    "baslik": "Asfalt Bitince: Fren 1,80 Kat, Hız 0,75 Kat | Yol Okulu #29",
+    "aciklama": "Asfalt bitti, stabilize başladı. Motosiklet aynı, sen aynısın, yol\naynı yol gibi duruyor. Değişen tek şey tutuş — ama tutuş değişince\nbildiğin sayılar aynı oranla değil, FARKLI GÜÇLERLE değişiyor.\n\n0:04 Asfaltta bildiğin bütçe\n0:12 Asfalt bitiyor\n0:20 Fren 1,80 kat\n0:28 Viraj hızı 0,75 kat\n0:36 30 derece artık yok\n0:45 Kural\n\nVARSAYIM (ikisi de ekranda, ikisi de ölçüm değil)\nTutuşun bittiği yatış: asfalt 40°, stabilize 25°. Buradan\n\n  μ = tan(limit yatış)\n  μ asfalt 0,84 · μ stabilize 0,47 · oran 0,56\n\nBütçen %56'ya düşüyor. Ama bu tek oran her sayıya aynı şekilde\nGİRMİYOR — dersin bütün meselesi bu:\n\n  tepki mesafesi        μ⁰        × 1,00\n  taşınabilen hız       √μ        × 0,75\n  fren mesafesi         1/μ       × 1,80\n  toplam durma mesafesi karışım   × 1,37\n\n\"Her şey aynı oranla değişir\" demek kolay ve yanlış olurdu.\n\n1) FREN — VE EN SIK YAPILAN HATA\nFren mesafesi 1/μ ile büyür. Tepki mesafesi BÜYÜMEZ: tepki süresi\nzeminden bağımsız, o mesafeyi hız belirler.\n\n  50 km/h, 1 saniye tepki = 13,9 metre (iki zeminde de aynı)\n\n    asfalt     13,9 + 11,7 = 25,6 m\n    stabilize  13,9 + 21,1 = 35,0 m\n\nToplam 1,37 kat uzuyor ama FRENİN KENDİSİ 1,80 kat. Videodaki\nçubukta tepki payı gri, fren kısmı renkli — ikisi ayrı çizili.\n\n1,37 bir zemin özelliği DEĞİL, hıza bağlı: 30 km/h'te 1,27 · 50'de\n1,37 · 70'te 1,43 · 90'da 1,48 · 110'da 1,52. Hızlandıkça tepki\npayının ağırlığı eriyor ve toplam oran 1,80'e doğru gidiyor.\n\nEN KULLANIŞLI TEK SAYI\n\"Ne kadar yavaşlayayım?\" sorusunun doğrudan cevabı: asfaltta 50\nkm/h'in durma mesafesi 25,6 metre. Stabilizede AYNI 25,6 metrede\ndurmak için 41,0 km/h.\n\n2) VİRAJ HIZI\nViraj hızı μ'nün KAREKÖKÜ ile ölçeklenir:\n\n  × √0,56 = × 0,75\n\n  asfaltta 40 km/h → stabilizede 29,8\n  asfaltta 60 km/h → stabilizede 44,7\n  asfaltta 80 km/h → stabilizede 59,6\n\nDikkat: \"aynı virajda aynı yatışla daha yavaş\" DEĞİL. Aynı virajda\nyatış hızı zaten belirler (v = √(gR·tan yatış)); yatış aynıysa hız\nda aynıdır. 0,75 ancak yatış DA düşerken çıkar: asfalttaki 30\nderecenin stabilizedeki eşiti 18 derece.\n\nVe şunu karıştırma: 1,80 bir MESAFE oranı, 0,75 bir HIZ oranı.\nAynı birimde bakınca aynı fren mesafesine sığdırabileceğin hız da\n×0,75 — yani hız cinsinden fren ve viraj aynı cezayı yiyor. Fren\ntarafındaki tek fazladan ceza, tepki mesafesinin küçülmemesi.\n\n3) ASIL MESELE: ALIŞKIN OLDUĞUN YATIŞ\nAsfaltta kaç derece yattığını düşünmezsin, çünkü bütçenin içinde\nkalıyorsun. Aynı yatışın stabilizede bütçenin ne kadarını yediğine\nbak:\n\n  yatış    asfalt    stabilize\n  20°       %43        %78\n  25°       %56       %100     ← pay sıfır\n  30°       %69       %124     ← kararlı dönüşte yok\n\n%100 demek payın bittiği yer demek. Ve o bütçeyi sadece viraja\nharcamıyorsun: fren, gaz ve viraj aynı daireye sığmak zorunda\n(ders 23). 50 km/h'te 20 derece yatıkken frene kalanla durmak:\n\n  asfalt     11,7 → 13,0 m   (yatmak 1,3 metreye mal oluyor)\n  stabilize  21,1 → 33,7 m   (yatmak 12,6 metreye mal oluyor)\n\nAynı 20 derece, aynı hız. Fark doğrusal değil — bütçe küçüldükçe\nyatmanın bedeli patlıyor.\n\n4) GÖRÜŞ DE DEĞİŞİYOR (DERS 26 BAĞI)\nDers 26'daki kör virajda (r=23 m) görüş 23,76 metreydi. O görüşte\ndurabilmek için güvenli hız — virajın yediği bütçe de düşülerek:\n\n  asfalt     42,1 km/h\n  stabilize  32,8 km/h\n\nOran 0,78 — viraj hızındaki 0,75 DEĞİL, çünkü durma mesafesinin\ntepki kısmı ölçeklenmiyor. Aynı olgunun başka bir yüzü, bağımsız\nyeni bir kural değil.\n\nKURAL\n• Zemin değişince tek bir oran bul: bütçen kaça düştü. Sonra her\n  sayıyı KENDİ gücüyle ölçekle — tepki hiç, hız √, fren 1/.\n• Frende tepki payını ayrı tut: o büyümez, fren büyür.\n• Asfalttaki durma mesafeni korumak istiyorsan hızı ×0,82 yap\n  (50 → 41 km/h). Tek pratik sayı bu.\n• Yatışını ölçüye bağla: asfaltta 30 derece yatıyorsan burada 18.\n  Eşit pay bu; 20 bile biraz fazla.\n• Yatıkken frene basma. Bütçe küçüldükçe yatmanın bedeli patlıyor:\n  20 derece yatık fren, asfaltta 1,3 metre, burada 12,6 metre.\n• Geçişi dik ve yatışsız geç. Bütçenin küçüldüğü an, bütçeyi\n  harcamanın en kötü anıdır.\n\nNE SÖYLEMİYORUM\n25 derece bir varsayım; 20 çıksaydı bütçe %43 olur ve alıştığın 25\nderece yatış %128 ederdi. Ama 40 derece DE bir varsayım ve manşet\nikisinin oranı: asfalt 45 derece olsaydı oran %47, fren oranı 2,14\nolurdu. Viraj tutuşundan fren tutuşu çıkarıyorum — çakılda bu\nikisinin aynı olması gerekmez. Yolu düz ve yatay varsayıyorum,\noysa stabilize tam da eğimin dik olduğu yol türü: %8 inişte fren\n21,1 yerine 25,5 metre. Gevşek kum, çamur ve tekerlek izinde\nbirikmiş çakıl çok daha düşüktür — onlara rakam vermiyorum.\nÇakıl üstünde motosikletin kendi davranışı da bu derste yok;\nburada anlatılan tutuş bütçesinin ölçeği, sürüş tekniği değil.\n\nLimit yatışını ÖLÇEMEZSİN — ölçmek onu aşmak, aşmak düşmek demek.\nO yüzden aşağı yuvarla: 25 yerine 20 varsay, tabloyu öyle oku.\n\nBu video genel bilgilendirmedir, birebir eğitim yerine geçmez.\n\n@aae_motorcycle",
+    "etiketler": [
+      "motosiklet",
+      "sürüş eğitimi",
+      "stabilize yol",
+      "çakıl",
+      "tutuş",
+      "fren mesafesi",
+      "motosiklet eğitimi",
+      "yol okulu",
+      "güvenli sürüş"
+    ],
+    "kategori": "2",
+    "gizlilik": "private"
+  },
+  "instagram": {
+    "caption": "Asfalt bitti, stabilize başladı. Motosiklet aynı, sen aynısın.\nDeğişen tek şey tutuş — ama bildiğin sayılar aynı oranla değil,\nFARKLI GÜÇLERLE değişiyor.\n\nVARSAYIM (ekranda): limit yatış asfalt 40°, stabilize 25°\nμ = tan(limit yatış) → 0,84 ve 0,47 → bütçe %56'ya düşer\n\nTEK ORAN, DÖRT FARKLI GÜÇ 👇\ntepki mesafesi · μ⁰ · × 1,00\ntaşınabilen hız · √μ · × 0,75\nfren mesafesi · 1/μ · × 1,80\ntoplam durma · karışım · × 1,37\n\n1) FREN (50 km/h, 1 sn tepki)\nasfalt     13,9 + 11,7 = 25,6 m\nstabilize  13,9 + 21,1 = 35,0 m\nToplam 1,37 kat ama FRENİN KENDİSİ 1,80 kat. Tepki mesafesini hız\nbelirler, zemin değil. 1,37 de sabit değil: 30 km/h'te 1,27,\n110'da 1,52.\n\nEN KULLANIŞLI SAYI: asfalttaki 25,6 m'de durmak için stabilizede\n41,0 km/h. Yani ×0,82.\n\n2) VİRAJ HIZI √μ ile: × 0,75 → 40'tan 29,8 · 60'tan 44,7 · 80'den\n59,6 km/h. DİKKAT: \"aynı yatışla daha yavaş\" değil — aynı virajda\nyatış hızı zaten belirler. 0,75 ancak yatış da düşerken çıkar:\nasfalttaki 30 derecenin eşiti 18 derece.\n\n3) ASIL MESELE — ALIŞKIN OLDUĞUN YATIŞ\n20° · %43 · %78\n25° · %56 · %100 (pay sıfır)\n30° · %69 · %124 (kararlı dönüşte yok)\n\nVe bütçeyi sadece viraja harcamıyorsun. 50 km/h'te 20 derece\nyatıkken durmak: asfalt 11,7 → 13,0 m, stabilize 21,1 → 33,7 m.\nAynı yatış asfaltta 1,3 metreye, burada 12,6 metreye mal oluyor.\n\n4) GÖRÜŞ DE DEĞİŞİR: ders 26'daki kör virajda (r=23 m, görüş\n23,76 m) güvenli hız asfaltta 42,1 → stabilizede 32,8 km/h.\nOran 0,78, çünkü tepki mesafesi ölçeklenmiyor.\n\nKURAL\n• Tek oran bul, sonra her sayıyı KENDİ gücüyle ölçekle.\n• Durma mesafeni korumak için hızı ×0,82 yap (50 → 41).\n• Asfaltta 30 derece yatıyorsan burada 18. Eşit pay bu.\n• Yatıkken frene basma: bedeli 1,3 değil 12,6 metre.\n• Geçişi dik ve yatışsız geç.\n\nNE SÖYLEMİYORUM: 25° de 40° de VARSAYIM, manşet ikisinin oranı.\nAsfalt 45 olsaydı oran %47 olurdu. Viraj tutuşundan fren tutuşu\nçıkarıyorum. Yolu düz ve yatay varsayıyorum (%8 inişte fren 21,1\ndeğil 25,5 m). Limit yatışını ÖLÇEMEZSİN — ölçmek aşmak, aşmak\ndüşmek demek. Aşağı yuvarla.\n\n@aae_motorcycle\n#motosiklet #sürüşeğitimi #stabilize #çakıl #tutuş #frenmesafesi #motosikleteğitimi #yolokulu #güvenlisürüş",
+    "feed_de_paylas": true,
+    "kapak_url": ""
+  },
+  "genislik": 1080,
+  "yukseklik": 1920,
+  "sure_sn": 55.0
+}

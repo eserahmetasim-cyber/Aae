@@ -43,9 +43,20 @@ def _ad(ders: dict) -> str:
 
 def _son_video(ders: dict) -> str | None:
     """Bu derse ait en yeni render. cikti alani tarihi bugunden urettigi icin
-    dunku render'i da bulabilmek gerekiyor."""
-    kalip = f"output/*_ders{ders['no']:02d}_{ders['slug']}_v*.mp4"
-    adaylar = sorted(glob.glob(kalip), key=os.path.getmtime)
+    dunku render'i da bulabilmek gerekiyor.
+
+    IKI KALIP ARANIYOR. Olagan ad tarih onekli (2026-12-03_ders30_tepki_v1),
+    ama ders 29'un render'i elle verilen bir yolla 'ders29_stabilize_v1.mp4'
+    olarak kaydedilmisti: onek olmadigi icin '*_ders29_' kalibi dosyayi HIC
+    gormedi ve ders onaylandigi halde kutuphaneye girmedi. Hata, baska bir
+    oturum "29 ve 30 icin giris yok" diye sorana kadar sessiz kaldi. Oneksiz
+    ad da artik kabul ediliyor."""
+    adlar = (f"output/*_ders{ders['no']:02d}_{ders['slug']}_v*.mp4",
+             f"output/ders{ders['no']:02d}_{ders['slug']}_v*.mp4")
+    adaylar = []
+    for kalip in adlar:
+        adaylar.extend(glob.glob(kalip))
+    adaylar = sorted(set(adaylar), key=os.path.getmtime)
     return adaylar[-1] if adaylar else None
 
 
