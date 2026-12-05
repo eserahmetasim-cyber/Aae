@@ -28,6 +28,25 @@ kendi hesabında, tarayıcı tıklamaları.
 
 ---
 
+# ⛔ TEK VE KESİN YASAK — ÖNCE BUNU OKU
+
+**Bu oturumda İNCELEME İSTEĞİ GÖNDERMEYECEKSİN.** "İnceleme iste", "İnceleme
+sürecini başlat", "Request review" düğmelerinin **hiçbirine basma**, isteği
+hazırlama, onay kutusunu işaretleme. Görevin **tek şey**: gerekçeyi okumak ve
+getirmek.
+
+**Neden:** 22.11'de bir red geldi. Sonra gerekçe okunmadan bir inceleme isteği
+gönderilmiş ve **04.12'de ikinci red geldi** — metni birebir aynı, gerekçe yine
+yok. Google'ın kendi sayfası: *"Siteniz yakın zamanda birkaç kez incelenip
+reddedildiyse İnceleme sürecini başlat düğmesi devre dışı olur."* Yani gerekçe
+bilinmeden atılan her istek bir slot yakıyor ve sırayı uzatıyor. İki red var,
+üçüncüyü yakmayacağız.
+
+İnceleme isteği, gerekçe öğrenilip düzeltme yapıldıktan sonra **ayrı bir iş
+emriyle** gönderilecek. O emir sana gelmediyse gönderilmeyecek.
+
+---
+
 Merhaba. Ekrandaki tarayıcıyı kullanarak bir AdSense işi yapacaksın. AAE teknik
 değil — ona adım sorma, yapabildiğin her şeyi kendin yap. Yalnızca şifre
 ekranlarında ve "İzin Ver" kutularında ona dokundur. Yapamadığın madde olursa
@@ -118,29 +137,21 @@ Gerekçe aşağıdakilerden biriyse **sen çöz**, AAE'ye sorma (şifre hariç):
 
 Gerekçe bu listede yoksa: **hiçbir şey değiştirme**, metni aynen yaz, dur.
 
-### 3) Düzelttiysen inceleme iste — **iki ayrı yol var, karıştırma**
+### 3) ⛔ İnceleme isteği — BU OTURUMDA YOK
 
-Google'ın yardım sayfalarına göre hangi yolu kullanacağın duruma bağlı:
+Adımları bilerek buraya yazmıyorum, çünkü önüne koyunca basılıyor: 22.11'den
+sonra gerekçe okunmadan bir istek gönderildi ve **04.12'de ikinci red geldi.**
 
-- **"Reklam göstermeye hazır değil" durumu** (bizim 22.11 postamız bu):
-  **Siteler** sayfası → `saemuhendislik.com`a tıkla → **reklam kodunun
-  sitede olduğunu onayla** → **"İnceleme iste"**.
-- **Politika merkezinde yaptırım varsa:** **Politika merkezi** → ilgili
-  sitenin yanındaki **"Düzelt"** → **"Bulunan sorunlar"** bölümünde
-  **"İnceleme sürecini başlat"** → sebebi açılır menüden seç
-  ("İhlalleri düzelttim" ya da "Bu sayfada bu ihlallerin olduğunu
-  düşünmüyorum") → onay kutusu → **"İnceleme iste"**.
+**Yapacağın:** hiçbir şey. İstek gönderme.
 
-⚠ **"İnceleme sürecini başlat" düğmesi devre dışıysa:** site yakın zamanda
-birkaç kez incelenip reddedilmiş demektir. Düğmenin yanında **ne zaman
-tekrar isteyebileceğinin tarihi** yazar — o tarihi AAE'ye bildir, zorlamaya
-çalışma.
+**Yalnızca şunu not et ve getir:** Politika merkezinde (ya da Siteler'de)
+**"İnceleme sürecini başlat" / "İnceleme iste" düğmesi devre dışı mı?** Devre
+dışıysa yanında **ne zaman tekrar istenebileceğinin tarihi** yazar — o tarihi
+yaz. Aktifse "aktif" yaz, **basma**.
 
-⚠ Gerekçeyi çözmeden inceleme isteme: reddedilme sayısı artar ve düğme
-devre dışı kalır.
-
-ℹ Süre: Google "genelde birkaç gün, bazı durumlarda **2 ila 4 hafta**"
-diyor. Politika merkezindeki **"Durum"** sütunu "İnceleniyor" gösterir.
+ℹ Bilgi olarak: Google incelemenin "genelde birkaç gün, bazı durumlarda
+**2 ila 4 hafta**" sürdüğünü söylüyor; Politika merkezindeki **"Durum"**
+sütunu süreç devam ederken "İnceleniyor" gösteriyor.
 
 ### 4) ✅ YALNIZCA onay geldiyse — reklamları aç
 
