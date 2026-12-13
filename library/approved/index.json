@@ -1,5 +1,5 @@
 {
-  "guncelleme": "2026-12-03T07:34:46+00:00",
+  "guncelleme": "2026-12-13T18:56:25+00:00",
   "dersler": [
     {
       "klasor": "01-acil-fren",
@@ -260,6 +260,15 @@
       "video": "library/approved/29-stabilize/29-stabilize.mp4",
       "meta": "library/approved/29-stabilize/meta.json",
       "onay_tarihi": "2026-12-03T07:34:44+00:00",
+      "durum": "onaylandi"
+    },
+    {
+      "klasor": "30-tepki",
+      "ders_no": 30,
+      "baslik": "Frene Basmadan Önce",
+      "video": "library/approved/30-tepki/30-tepki.mp4",
+      "meta": "library/approved/30-tepki/meta.json",
+      "onay_tarihi": "2026-12-13T18:56:25+00:00",
       "durum": "onaylandi"
     }
   ]
