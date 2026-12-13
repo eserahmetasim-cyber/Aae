@@ -418,5 +418,20 @@
     "AAE_DEN_GEREKEN": "Play Console > Android vitals > P90 bellek olcumleri ve Play Console > app bundle explorer > DEX boyutu (iki uygulama icin). Bir de sorulan soru: uygulamalarin kaynagi bakilabilecek bir depoda mi? Varsa DEX tarafina simdiden bakilabilir.",
     "ACELE_DEGIL": "Son tarih 15 Subat 2027, iki aydan fazla var. Acil ilan edilmedi.",
     "AAE_KARARI_10_12": "AAE: 'subatta bakariz.' Karar onun, kabul edildi. Uygulama kaynaginin nerede oldugu sorusu da kapandi: simdilik bakilmayacak. ZAMANLAMA UYARISI, bir kez soylendi: son tarih 15 SUBAT 2027. 'Subat'ta bakmak' dar kaliyor, cunku DEX/bellek isi yalniz olcmek degil — yeni surum derleyip Play'e yukleyip yayina almak gerekiyor. Bu yuzden HATIRLATMA SUBAT DEGIL, 25-31 OCAK 2027 araligina alindi; boylece iki hafta pay kaliyor. AAE'ye bu gerekceyle soylendi, zorlanmadi. O tarihte istenecek iki olcum: Play Console > Android vitals > P90 bellek; Play Console > app bundle explorer > DEX boyutu (iki uygulama icin). Ayrica uygulama kaynaginin bakilabilir bir depoda olup olmadigi yeniden sorulacak. BU MADDE GUNLUK KONTROLDE TEKRAR EDILMEYECEK; Ocak sonuna kadar sessiz kalinacak."
+  },
+  "_DERS_30_BIRLESTIRME_TUZAGI_13_12": {
+    "ne_oldu": "Video oturumu ders 29'u yayin daline itti (f2e3c53) ve bir tuzak uyarisi gonderdi. Iddialarini bagimsiz dogruladim, hepsi dogru cikti.",
+    "olcum": {
+      "ders_29_yayin_dalinda": "content/dersler/29-stabilize.yml var; ders dosyasi 28 -> 29",
+      "sahnesi_de_gitti": "sahne3b.py icinde 'def kare_stabilize3b' tanim sayisi = 1 (YAML tek basina ise yaramazdi)",
+      "ders_30_disarida": "content/dersler/30-tepki.yml yayin dalinda YOK",
+      "kuyruk": "29 ders - 21 yayin = 8 (onceki 7)"
+    },
+    "TUZAK": "yayin_sirasi.py kuyrugu content/dersler/'den kuruyor. Ders 30'un YAML'i oraya girdigi an gunluk is akisi sirasi gelince dersi AAE ONAYLAMADAN yayinlar. sistem_kontrol 'onaylanmamis ders' deyip kod 1 veriyor AMA is akisini DURDURMUYOR. Sahne kare_tepki3b yayin dalinda zaten tanimli (1), yani YAML tek basina yeter. Tek koruma: dosyanin orada olmamasi.",
+    "KALICI_KURAL": "Video oturumunun uretim dali (claude/kanka-aae-video-uretimi-yccuq1) yayin daline ASLA birlestirilmez. Senkron yalniz yayin dalindan bana dogru akar. content/dersler/30-tepki.yml bu oturumdan yayin daline tasinmaz; onay AAE'nin, aktarim video oturumunun isi.",
+    "neden_kural_lazim": "Uretim dalinin uzak izi benim klonumda duruyor, yani yanlislikla 'git merge' etmek teknik olarak mumkun. Bugun degil, haftalar sonra bu konusma unutuldugunda. Yazili olmayan koruma koruma degil.",
+    "kendi_yolum_olculdu": "Ders 30 ne benim dalimda ne main'de -> senkronum onu sizdiramaz. Benim dalim yayin dalinin 4 commit gerisinde, 0 commit ilerisindeydi -> senkron tamamen bana dogru ileri-sarma; yayin daline itecek seyim yoktu.",
+    "yanlarinda_gelen_dogrulanmis_duzeltmeler": "lesson.py YouTube aciklama siniri, onayla.py oneksiz render adi, yayin_sirasi.py stderr satiri, gunluk-yayin.yml kuyruk uyarisi, scripts/olcum/",
+    "ders_30_durumu": "AAE videoyu yeniden gormek istedi; video oturumunun konteyneri yenilendigi ve output/*.mp4 gitignore'da oldugu icin render silinmisti, yeniden uretiliyor. Onay gelirse aktarimi onlar yapacak."
   }
 }
