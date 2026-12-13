@@ -155,6 +155,34 @@ jobs:
             echo "CIKTI=$CIKTI"
           } >> "$GITHUB_ENV"
 
+      # ONAY KAPISI. Yayinin sarti "ders kuyrukta" OLMAMALI.
+      # 13 Aralik'ta ders 30 uretildi, AAE onaylamadi, ve onu yayindan
+      # alikoyan TEK sey YAML'inin bu dala konmamasiydi: kuyruk
+      # content/dersler'den kuruluyor, yani dosya bir sekilde buraya
+      # girse (elle kopyalama, uretim dalini birlestirme, kotu bir
+      # cherry-pick) is akisi dersi sirasi gelince YAYINLARDI.
+      # sistem_kontrol "onaylanmamis ders" diye uyariyor ama o kod 1 ve
+      # hicbir adim onu okumuyordu; yani koruma dosyanin KONUMUNA
+      # bagliydi, kurala degil.
+      # DEGISMEZ KURAL: onay = library/approved/<ders>/ altinda karsiligi
+      # olmak. Devir sozlesmesi (library/approved/_SOZLESME.md) zaten
+      # boyle tanimliyor, burada ARTIK ZORUNLU.
+      # Bugun hicbir seyi degistirmiyor: 29 dersin 29'unun da girisi var
+      # (olculdu, iki yonde de bosluk yok). Yarin onaysiz bir ders
+      # kuyruga girerse kosu UPLOAD'DAN ONCE duser.
+      - name: Onay kapisi
+        if: steps.sec.outputs.bos != 'evet'
+        run: |
+          AD="$(basename "$DERS" .yml)"
+          if [ ! -d "library/approved/$AD" ]; then
+            echo "::error::ONAYSIZ DERS YAYINLANMAZ: library/approved/$AD/ yok. Onay, dersin onayli kutuphanede bulunmasidir."
+            echo "Ders onaylandiysa uretim tarafinda: python3 scripts/onayla.py $DERS" >&2
+            echo "Kutuphanedekiler:" >&2
+            ls library/approved/ >&2
+            exit 1
+          fi
+          echo "Onay dogrulandi: library/approved/$AD/"
+
       # KUYRUK DERINLIGI. Kuyruk tukendiginde is akisi HATA VERMIYOR
       # (bos=evet yolu bilincli: ders bitmesi ariza degil), ama o yuzden
       # de kimse farketmiyor ve yayin SESSIZCE duruyor. Cozum tukenmeden
