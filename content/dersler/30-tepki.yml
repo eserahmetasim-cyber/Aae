@@ -120,7 +120,12 @@ gunduz: true
 baslangic: 0
 sure: 55
 kaynak_ses: 0.035
-muzik: "assets/muzik/aae_okul.mp3"
+# AAE 13 Aralik: "muzigi degistir artik, daha ilgi cekici olsun ve
+# rahatsiz etmesin". Olculdu (scripts/olcum/olcmuzik.py): aae_okul'da
+# 400-1200 Hz %39, 1,2 kHz ustu %0,4, RMS std 2,4 dB - camurlu, sagir ve
+# tek duze. aae_yol: %19 / %30 / 4,3 dB, ve bolumleri dersin fazlarina
+# hizali (nefes 39-48 sn = "kendini olc").
+muzik: "assets/muzik/aae_yol.mp3"
 muzik_ses: 0.36
 
 sahne_fazlari: "4:gorundu, 12:yarisi, 20:hiz, 28:esik, 36:cetvel, 45:kural"

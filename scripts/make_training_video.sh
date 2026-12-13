@@ -34,7 +34,14 @@ OUTRO="${OUTRO:-3}"
 # ucu de -14,1 LUFS veriyor, yani 17 dB'lik kisma hic duyulmuyor.
 # muzik_ses yalnizca MOTOR/MUZIK ORANINI kurar; toplam seviye buradan.
 HEDEF_LUFS="${HEDEF_LUFS:--18}"
-LOUDNORM="loudnorm=I=${HEDEF_LUFS}:TP=-1.5:LRA=11"
+# LRA = izin verilen yuksek-alcak farki. 11 ile baslamistik; AAE 13 Aralik'ta
+# "rahatsiz etmesin" deyince olctuk (scripts/olcum/olcmuzik.py): muzigin kendi
+# nefes bolumu final mikste 3 dB geri geliyordu, cunku LRA=11 onu yukari
+# cekiyordu. Ayni parca LRA=11 ile RMS std 3,7 dB, LRA=16 ile 4,2 dB.
+# Dersin tamami muzik (30 dersin 30'unda kaynak: "" - motor sesi yok), yani
+# burada kisilan sey konusma degil, bilerek yazilmis sessizlik.
+LRA="${LRA:-16}"
+LOUDNORM="loudnorm=I=${HEDEF_LUFS}:TP=-1.5:LRA=${LRA}"
 
 command -v ffmpeg >/dev/null 2>&1 || { echo "HATA: ffmpeg yok (sudo apt install ffmpeg)." >&2; exit 1; }
 command -v jq     >/dev/null 2>&1 || { echo "HATA: jq yok (sudo apt install jq)." >&2; exit 1; }
