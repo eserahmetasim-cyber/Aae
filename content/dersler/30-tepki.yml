@@ -119,7 +119,10 @@ kamera: takip
 gunduz: true
 baslangic: 0
 sure: 55
-kaynak_ses: 0.035
+# Motor sesi 0,035'ten 0,012'ye: olculdu, bu dersin muziginde 39-48 sn
+# arasi bilerek sessiz (bkz. muzik_uret.yol_bolum) ve 0,035'lik ugultu o
+# sessizligi dolduruyordu. Final mikste dinamik 3,6 -> 4,1 dB.
+kaynak_ses: 0.012
 # AAE 13 Aralik: "muzigi degistir artik, daha ilgi cekici olsun ve
 # rahatsiz etmesin". Olculdu (scripts/olcum/olcmuzik.py): aae_okul'da
 # 400-1200 Hz %39, 1,2 kHz ustu %0,4, RMS std 2,4 dB - camurlu, sagir ve
