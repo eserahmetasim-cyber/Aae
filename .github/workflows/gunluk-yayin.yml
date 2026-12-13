@@ -158,15 +158,19 @@ jobs:
       # KUYRUK DERINLIGI. Kuyruk tukendiginde is akisi HATA VERMIYOR
       # (bos=evet yolu bilincli: ders bitmesi ariza degil), ama o yuzden
       # de kimse farketmiyor ve yayin SESSIZCE duruyor. Cozum tukenmeden
-      # uyarmak: 6 ders = gunde iki yayinla 3 gun, yeni ders uretmeye
+      # uyarmak: 6 ders = gunde bir yayinla 6 gun, yeni ders uretmeye
       # yetecek kadar on bilgi.
+      # 30 Kasim'da gunde bire gecildi (tek cron) ama bu uyari "gunde
+      # iki" varsayimiyla kaldi ve gun sayisini YARISI kadar soyluyordu:
+      # 6 ders icin "3 gun". Yonu guvenli taraftaydi (olduğundan acil)
+      # ama yanlis rakamdi. Gun sayisi artik dogrudan KALAN.
       - name: Kuyruk derinligi
         if: steps.sec.outputs.bos != 'evet'
         run: |
           KALAN="$(python3 scripts/yayin_sirasi.py --kalan --platform youtube)"
           echo "::notice::Kuyrukta $KALAN ders var."
           if [ "$KALAN" -le 6 ]; then
-            echo "::warning::KUYRUK AZALIYOR - yalnizca $KALAN ders kaldi, gunde iki yayinla yaklasik $(( (KALAN + 1) / 2 )) gun. Yeni ders uretilmeli."
+            echo "::warning::KUYRUK AZALIYOR - yalnizca $KALAN ders kaldi, gunde bir yayinla $KALAN gun. Yeni ders uretilmeli."
           fi
 
       # SAHNE SAGLIK DENETIMI. 19 Kasim'da ders 12'nin faz blogu ders 13
