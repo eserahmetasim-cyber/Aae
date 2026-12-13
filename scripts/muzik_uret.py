@@ -728,6 +728,15 @@ TON_ZINCIRI = {
     "okul": "highpass=f=45,lowpass=f=6500,equalizer=f=3000:t=q:w=1.0:g=-5,"
             "equalizer=f=4800:t=q:w=1.0:g=-4,afade=t=in:st=0:d=2.6,"
             "alimiter=limit=0.92",
+    # YOL: eski "okul" zinciri parlakligi sentezden SONRA bir daha
+    # kesiyordu (lowpass 6500 + 3 kHz -5 dB + 4,8 kHz -4 dB) ve gerekcesi
+    # "konusma bandi bos kalsin"di - bu videolarda konusma yok. Burada
+    # kesilen yer 400-1200 (olculen tikaniklik), acilan yer 1,2 kHz ustu.
+    # 700 Hz'deki kesme KALDIRILDI: olcum o bandin zaten bos oldugunu
+    # (%0,9) gosterdi, kesmek cukuru derinlestiriyordu. Kesilen yer artik
+    # yok; yalniz en tizde hafif bir raf var.
+    "yol": "highpass=f=40,lowpass=f=13000,equalizer=f=8000:t=h:g=2,"
+           "afade=t=in:st=0:d=2.0,alimiter=limit=0.92",
     "keman": "highpass=f=32,lowpass=f=8200,equalizer=f=3200:t=q:w=1.1:g=-4,"
              "alimiter=limit=0.92",
     "_": "highpass=f=30,lowpass=f=9500,equalizer=f=2500:t=q:w=1.2:g=-3,"
@@ -735,29 +744,206 @@ TON_ZINCIRI = {
 }
 
 
+# ---------------------------------------------------------------------------
+#  YOL - 30. dersten sonra gelen yeni yatak
+# ---------------------------------------------------------------------------
+# AAE 13 Aralik: "muzigi degistir artik, daha ilgi cekici olsun ve rahatsiz
+# etmesin". Iki istek zit gorunuyor; olcum ikisinin de AYNI sebepten
+# geldigini gosterdi. aae_okul.mp3 olculdu (64 sn, mono 22 kHz):
+#
+#   400-1200 Hz   %39,2   <- kutu/hohn bandi, tikali
+#   1,2-3,5 kHz   % 0,3   <- kulagin en hassas oldugu yer BOS
+#   3,5 kHz ustu  % 0,0   <- hic parlaklik yok
+#   RMS std        2,38 dB <- 55 saniye boyunca seviye hic degismiyor
+#
+# Yani parca camurlu oldugu yerde tikali, parlak olmasi gereken yerde olu ve
+# bastan sona tek duze. "Rahatsiz eden" sey tizlik degil, 400-1200'deki
+# tikaniklik artı degismeyen seviye; "ilgi cekici olmayan" sey de 1,2 kHz
+# ustunun bos olmasi.
+#
+# Parlaklik oraya zamanla TEK TEK eklenip TEK TEK cikarilmis: uret_okul
+# yorumlari glockenspiel'in 9 kHz'de, marimba kismi seslerinin 2-2,7 kHz'de
+# battigini anlatiyor. Her cikarma kendi basina dogruydu - batan sey tek bir
+# VURUSTU. Ders: parlakligi vurusla degil, SUREKLI VE ALCAK bir hava
+# katmaniyla vermek; tek tek notalar one cikmasin.
+#
+# Ayrica eski zincir parlakligi sentezden sonra bir daha kesiyordu
+# (lowpass 6500 + 3 kHz -5 dB + 4,8 kHz -4 dB). Gerekce yorumda "konusma
+# bandi bos kalsin" diye yaziyor ama BU VIDEOLARDA KONUSMA YOK; kisit
+# bastan beri bosunaymis.
+#
+# YOL'un tasarimi bu olcume gore:
+#   - 400-1200 Hz hedefi < %25 (pad asagida, ezgi yukarida, arada bosluk)
+#   - 1,2 kHz ustu hedefi > %6 (surekli hava + ezginin kendi harmonikleri)
+#   - RMS std hedefi > 4 dB: parca BOLUMLU, ortasinda vurmalilarin cekildigi
+#     bir nefes var. Kulagin dinlendigi yer, tekrari katlanilir yapan sey.
+YOL_ILERLEME = [                          # I - V - vi - IV (Do majör)
+    (65.41, (261.63, 329.63, 392.00)),    # C   : C4 E4 G4
+    (49.00, (246.94, 293.66, 392.00)),    # G   : B3 D4 G4
+    (55.00, (220.00, 261.63, 329.63)),    # Am  : A3 C4 E4
+    (43.65, (174.61, 220.00, 261.63)),    # F   : F3 A3 C4
+]
+# Ezgi Do6-Do7 arasinda. Ilk denemede Do5-Do6'ya koymustum ve olcum
+# tikanikligi %39'dan %48,6'ya CIKARDI: ezgiyi tam temizlemek istedigim
+# bandin (400-1200) icine yazmisim. Bir oktav yukari alininca ezginin KENDI
+# TEMEL SESI parlaklik bandina dusuyor, yani tek tasla iki kus: orta bosaliyor,
+# 1,2 kHz ustu doluyor. Eski derslerde "glockenspiel batiyor" diye cikarilan
+# parlaklik buraya ezgi olarak geri geliyor - ama tek tek vuruslarla degil,
+# surekli bir cizgi olarak.
+C5, D5, E5, F5, G5, A5, C6 = 1046.50, 1174.66, 1318.51, 1396.91, 1567.98, 1760.00, 2093.00
+YOL_EZGI = [                              # (vurus, frekans, uzunluk_vurus)
+    [(0.0, E5, 1.0), (1.0, G5, 0.5), (1.5, E5, 1.0), (2.5, C5, 1.5)],
+    [(0.0, D5, 1.0), (1.0, G5, 1.0), (2.0, F5, 2.0)],
+    [(0.0, E5, 0.5), (0.5, C5, 1.0), (1.5, A5, 1.0), (2.5, G5, 1.5)],
+    [(0.0, F5, 1.0), (1.0, E5, 1.0), (2.0, D5, 2.0)],
+]
+YOL_KARSI = [                             # doruk bolumunde ustten karsi ezgi
+    [(1.0, C6, 1.0), (3.0, G5, 1.0)],
+    [(0.5, A5, 1.5)],
+    [(1.0, E5, 1.0), (2.0, C6, 1.5)],
+    [(0.0, G5, 2.0)],
+]
+
+
+def hava(n, tohum=0, tepe=6000.0):
+    """SUREKLI hava: dar bantli gurultu, yavas dalgalanan zarfla.
+
+    Parlakligi bu tasiyor. Tek tek parlak notalar yerine bunun secilme
+    sebebi olculdu: batan sey hep bir VURUSTU (glockenspiel 9 kHz'de,
+    marimba kismi sesi 2,7 kHz'de). Surekli ve alcak bir katman hicbir
+    anda one cikmiyor ama spektrumda var oluyor."""
+    rng = np.random.default_rng(1700 + tohum)
+    x = rng.standard_normal(n)
+    # iki kutuplu bant gecirgen yerine basit fark+yumusatma: tiz agirlikli
+    x = np.diff(np.concatenate([[0.0], x]))
+    k = max(1, int(SR / tepe))
+    x = np.convolve(x, np.ones(k) / k, mode="same")
+    t = np.arange(n) / SR
+    dalga = 0.55 + 0.45 * np.sin(2 * np.pi * 0.07 * t + tohum)
+    return x / max(1e-9, np.abs(x).max()) * dalga
+
+
+def yol_bolum(oran):
+    """Parcanin neresindeyiz -> (vurmali, ezgi, karsi, hava, genel) kazanclari.
+
+    BOLUMLER DERSIN YAPISINA HIZALI. Parca 58 saniye uretiliyor, video 55;
+    64 saniyede uretince nefes bolumu 42-54'e dusuyordu, yani videonun
+    KURAL fazina. 58'de 38,3-48,7'ye geliyor: "kendini olc" fazinin sakin
+    anlatimi sessizlige denk geliyor, kapanis vurusu da KURAL maddeleri
+    ekrana gelirken geri donuyor.
+      video : gorundu 4 · yarisi 12 · hiz 20 · esik 28 · cetvel 36 · kural 45
+
+    Dorduncu deger ayni zamanda BAS kazancini da kisiyor (nefeste): ilk
+    denemede yalniz vurmalilar cekiliyordu ve RMS std 2,9'da kaldi, cunku
+    bas ve akor seviyeyi tutuyordu.
+
+    Bolumler 55 saniyelik dersin yapisina gore: giris, tema, yukselis,
+    doruk, NEFES (vurmalilar cekilir), kapanis. Eski parcada bu yoktu ve
+    RMS std 2,38 dB'de kaliyordu - olcumun gosterdigi tek duzelik."""
+    # Besinci deger GENEL kazanc: bas ve pad dahil her seyi olcekliyor.
+    # Ucuncu olcumde bolum kazanclari yalniz vurmali/ezgi/havaya uygulaniyordu
+    # ve bas ile pad bastan sona sabit kaldigi icin RMS std 3,4'te takildi.
+    if oran < 0.08:
+        return 0.00, 0.00, 0.0, 0.35, 0.55   # giris: yalniz bas ve akor
+    if oran < 0.34:
+        return 0.70, 0.85, 0.0, 0.70, 0.78   # tema
+    if oran < 0.52:
+        return 0.90, 1.00, 0.0, 0.90, 0.92   # yukselis
+    if oran < 0.66:
+        return 1.00, 1.00, 0.9, 1.00, 1.00   # doruk: karsi ezgi girer
+    if oran < 0.84:
+        return 0.00, 0.70, 0.0, 0.40, 0.46   # NEFES: vurmali yok, her sey kisik
+    return 0.85, 0.95, 0.5, 0.80, 0.88       # kapanis
+
+
+def uret_yol(bpm, sure, tohum):
+    """Do majör, bolumlu, parlak ama batmayan yatak."""
+    vurus, n = 60.0 / bpm, int(sure * SR)
+    bar = 4 * vurus
+    davul, enstruman = np.zeros(n), np.zeros(n)
+    toplam_bar = int(np.ceil(sure / bar))
+
+    for b in range(toplam_bar):
+        t0 = b * bar
+        oran = t0 / sure
+        g_vur, g_ezgi, g_karsi, _, g_gen = yol_bolum(oran)
+        kok, akor = YOL_ILERLEME[b % len(YOL_ILERLEME)]
+
+        if g_vur > 0:
+            g_vur *= g_gen
+            for v in (0.0, 2.5):
+                ekle(davul, kick() * 0.60 * g_vur, t0 + v * vurus)
+            for v in (1.0, 3.0):
+                ekle(davul, firca() * 0.22 * g_vur, t0 + v * vurus)
+            for k in range(8):                       # surekli shaker dokusu
+                ekle(davul, shaker_yumusak(b * 8 + k)
+                     * (0.055 if k % 2 == 0 else 0.030) * g_vur,
+                     t0 + k * vurus / 2)
+
+        # bas: koke oturur, bolum cikisinda bir ust perdeye uzanir.
+        # NEFESTE bas da kisiliyor (g_vur 0 ise), yoksa seviye hic dusmuyor.
+        g_bas = (0.30 if b else 0.14) * g_gen
+        for k, oran_nota in enumerate((1.0, 1.0, 1.5, 1.25)):
+            ekle(enstruman, pizzicato_bas(kok * oran_nota, vurus * 0.95,
+                                          g_bas, tohum + b * 4 + k),
+                 t0 + k * vurus)
+
+        # akor yatagi SICAKLIGI tasiyor. Ikinci olcumde 160-400 %4,4 ve
+        # 400-800 %0,9 cikti: bas ile ezgi arasinda CUKUR vardi, yani klasik
+        # asiri oyma. Parca "bas + cin cin" gibi duyuluyordu, govdesi yoktu.
+        # Pad kendi oktavinda ve iki katı seviyede; arada bosluk kalmiyor.
+        ekle(enstruman, yayli(akor, int(bar * SR)) * 0.34 * g_gen, t0)
+
+        if g_ezgi > 0:
+            for v, f, uz in YOL_EZGI[b % len(YOL_EZGI)]:
+                ekle(enstruman, marimba(f, max(0.55, uz * vurus * 1.5),
+                                        0.30 * g_ezgi * g_gen), t0 + v * vurus)
+        if g_karsi > 0:
+            for v, f, uz in YOL_KARSI[b % len(YOL_KARSI)]:
+                ekle(enstruman, piyano_nota(f, uz * vurus * 1.4,
+                                            0.22 * g_karsi * g_gen),
+                     t0 + v * vurus)
+
+    # hava katmani bar bar degil, BUTUN parca boyunca tek parca: hicbir yerde
+    # baslayip bitmiyor, yani hicbir yerde dikkat cekmiyor.
+    h = hava(n, tohum)
+    kazanc = np.zeros(n)
+    for i in range(0, n, SR // 20):                  # 50 ms adimlarla bolum kazanci
+        kazanc[i:i + SR // 20] = yol_bolum(i / n)[3]
+    # 0,055'te olcum parlakligi %2,3 gosterdi, hedef %6. Hava katmani
+    # parlakligin ikinci yarisini tasiyor, seviye uc kat.
+    enstruman += h * kazanc * 0.16
+
+    enstruman = yanki_uygula(enstruman, oda_yankisi(1.5), islak=0.20)
+    mix = davul * 0.44 + enstruman
+    mix /= max(1e-9, np.abs(mix).max())
+    return mix * 0.74
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="AAE fon muzigi uretici")
     ap.add_argument("--stil",
                     choices=("sade", "phonk", "piyano", "lofi", "atmosfer",
-                             "keman", "okul"),
+                             "keman", "okul", "yol"),
                     default="sade",
-                    help="sade | piyano | lofi | atmosfer | phonk | keman | okul")
+                    help="sade | piyano | lofi | atmosfer | phonk | keman | okul | yol")
     ap.add_argument("--bpm", type=float, default=0.0, help="0 = stile gore secilir")
-    ap.add_argument("--sure", type=float, default=64.0, help="saniye")
+    ap.add_argument("--sure", type=float, default=64.0,
+                    help="saniye (yol stilinde 58: ders 55 sn, bolumler hizali)")
     ap.add_argument("--tohum", type=int, default=3, help="varyasyon icin")
     ap.add_argument("--cikti", default="")
     args = ap.parse_args()
 
     VARSAYILAN_BPM = {"sade": 70.0, "piyano": 64.0, "lofi": 76.0,
                       "atmosfer": 60.0, "phonk": 82.0, "keman": 98.0,
-                      "okul": 104.0}
+                      "okul": 104.0, "yol": 92.0}
     URETICI = {"sade": uret_sade, "piyano": uret_piyano, "lofi": uret_lofi,
                "atmosfer": uret_atmosfer, "phonk": uret, "keman": uret_keman,
-               "okul": uret_okul}
+               "okul": uret_okul, "yol": uret_yol}
     bpm = args.bpm or VARSAYILAN_BPM[args.stil]
     cikti = args.cikti or f"assets/muzik/aae_{args.stil}.mp3"
     # Ton stile gore degisiyor; sabit "A minor" basmak yaniltiyordu.
-    TON = {"okul": "C major"}
+    TON = {"okul": "C major", "yol": "C major"}
     print(f">> Besteleniyor: {args.stil} · {bpm:.0f} BPM · {args.sure:.0f} sn"
           f" · {TON.get(args.stil, 'A minor')}")
     mix = URETICI[args.stil](bpm, args.sure, args.tohum)
@@ -777,8 +963,12 @@ def main() -> None:
              # highpass/lowpass hic uygulanmiyordu.
              # Stiller arasi seviye farki karsilastirmayi bozuyordu: hepsi
              # ayni hedefe (-16 LUFS) oturtulur, son miks zaten -14'e normalize.
+             # loudnorm LRA'yi HEDEF olarak alir, yani dar verirsen parcayi
+             # sikistirir. "yol" bolumlu bir parca; LRA=11 ile olculen RMS
+             # std 2,9'da kaliyordu, yani nefes bolumu eziliyordu.
              "-af", TON_ZINCIRI.get(args.stil, TON_ZINCIRI["_"])
-                    + ",loudnorm=I=-16:TP=-1.5:LRA=11",
+                    + ",loudnorm=I=-16:TP=-1.5:LRA="
+                    + ("16" if args.stil == "yol" else "11"),
              "-c:a", "libmp3lame", "-b:a", "192k", args.cikti],
             check=True)
     finally:

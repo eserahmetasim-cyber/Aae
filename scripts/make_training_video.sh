@@ -34,7 +34,22 @@ OUTRO="${OUTRO:-3}"
 # ucu de -14,1 LUFS veriyor, yani 17 dB'lik kisma hic duyulmuyor.
 # muzik_ses yalnizca MOTOR/MUZIK ORANINI kurar; toplam seviye buradan.
 HEDEF_LUFS="${HEDEF_LUFS:--18}"
-LOUDNORM="loudnorm=I=${HEDEF_LUFS}:TP=-1.5:LRA=11"
+# LRA = izin verilen yuksek-alcak farki. 11 ile baslamistik; AAE 13 Aralik'ta
+# "rahatsiz etmesin" deyince olctuk (scripts/olcum/olcmuzik.py): muzigin kendi
+# nefes bolumu final mikste 3 dB geri geliyordu, cunku LRA=11 onu yukari
+# cekiyordu. Ayni parca LRA=11 ile RMS std 3,7 dB, LRA=16 ile 4,2 dB.
+# Burada kisilan sey konusma degil (bu videolarda konusma yok), bilerek
+# yazilmis sessizlik.
+#
+# DUZELTME: ilk yazdigimda "kaynak: '' oldugu icin motor sesi yok" demistim,
+# YANLIS. YAML'deki kaynak bos ama sahne3b.py videoyu motor sesiyle birlikte
+# uretiyor (sahne_uret.motor_sesi), yani SES_VAR=1 ve amix dali calisiyor.
+# Motor sesi olculdu: %88'i 20-120 Hz, RMS std 1,5 dB - sabit bir sub-bass
+# ugultusu. kaynak_ses 0,035'te muzigin nefes bolumunu dolduruyor ve final
+# mikste dinamigi 4,1'den 3,6'ya dusuruyor. Olcum (ders 30, ayni zincir):
+#   motor 0,035 -> 3,6 · 0,020 -> 3,9 · 0,012 -> 4,1 · 0,000 -> 4,1
+LRA="${LRA:-16}"
+LOUDNORM="loudnorm=I=${HEDEF_LUFS}:TP=-1.5:LRA=${LRA}"
 
 command -v ffmpeg >/dev/null 2>&1 || { echo "HATA: ffmpeg yok (sudo apt install ffmpeg)." >&2; exit 1; }
 command -v jq     >/dev/null 2>&1 || { echo "HATA: jq yok (sudo apt install jq)." >&2; exit 1; }

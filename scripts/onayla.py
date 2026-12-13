@@ -97,6 +97,16 @@ def onayla(ders_yolu: str, video: str = "") -> dict:
         "handle": ders["handle"],
         "video": f"{ad}.mp4",
         "kaynak_render": video,
+        # Ders 30'a kadar 30 dersin 30'u ayni muzigi kullaniyordu, bu yuzden
+        # kaydetmeye gerek yoktu. 13 Aralik'ta ders 30 aae_yol.mp3'e gecti ve
+        # 22-29 bilerek eski muzikte birakildi (AAE'nin karari), yani artik
+        # kutuphanede iki farkli ses var. Hangi videonun hangi muzikle
+        # onaylandigi meta'da yazmazsa bunu yalnizca sesi dinleyerek
+        # anlayabiliyoruz. kaynak_ses de burada: ders 30'da 0,012 (motor
+        # ugultusu muzigin nefesini dolduruyordu), oncekilerde 0,035.
+        "muzik": ders["muzik"],
+        "muzik_ses": ders["muzik_ses"],
+        "kaynak_ses": ders["kaynak_ses"],
         "onay_tarihi": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "durum": "onaylandi",
         "adimlar": ders["adimlar"],

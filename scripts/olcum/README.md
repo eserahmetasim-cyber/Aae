@@ -26,3 +26,20 @@ dizinde kalırsa o yorumlar doğrulanamayan iddiaya dönüşüyor.
 | `tam30.py` | yatış/viraj tutarlılığı, motor + gölge dip pikseli, 0,5 sn'de bir donmuş kare taraması | yatışın virajın TERSİNE olduğunu, motor dibinin 1338'e (bant dışına) düştüğünü, t=17-20 arasının piksel piksel aynı olduğunu |
 
 `olc31.py` tek argüman alır: PNG'leri yazacağı dizin.
+
+## Müzik
+
+| betik | ne ölçüyor | neyi yakaladı |
+|---|---|---|
+| `olcmuzik.py` | bir ses dosyasının üç şeyi: 400-1200 Hz'deki enerji payı (**tıkanıklık**), 1,2-11 kHz payı (**parlaklık**), saniyelik RMS'in standart sapması (**dinamik**) | `aae_okul.mp3`'ün %39 tıkanık, %0,4 parlak ve 2,4 dB'lik tek düze bir parça olduğunu — 30 dersin 30'u bunu kullanıyordu |
+
+```
+python3 scripts/olcum/olcmuzik.py <ses-dosyasi> [...]
+```
+
+Hedefler betiğin içinde yazılı: tıkanıklık < %25, parlaklık > %6,
+RMS std > 4 dB. Hepsi ölçümle konuldu, kulakla değil — `aae_okul`
+üçünde de kalıyor, `aae_yol` üçünü de geçiyor. Final mikse de
+uygulanabilir: `make_training_video.sh`'deki `loudnorm` zinciri
+dinamiği geri eziyorsa orada görünür (LRA=11 ile 3,7 dB, LRA=16
+ile 4,2 dB — bu yüzden LRA 16'ya çıktı).
