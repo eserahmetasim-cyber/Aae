@@ -7879,6 +7879,475 @@ def kare_tepki3b(t):
 
     return im
 
+# -----------------------------------------------------------------------------
+# DERS 31 - EKIPMAN.  "Kaza bir an degil, bir suredir."
+#
+# NEDEN BU DERS: 30 dersin 30'u surus teknigi. Hicbiri ne giydigine
+# degmiyor. cakisma.py dis listeyle de temiz cikti.
+#
+# DIS KAYNAK RAKAMI YOK. Tek varsayim ekranda yazili: ekipman ile asfalt
+# arasindaki KINETIK surtunme katsayisi mu_k = 0,6. Gerisi turev:
+#     yavaslama  a = mu_k * g
+#     kayma yolu d = v^2 / (2a)        (ders 18, 29, 30 ile AYNI formul)
+#     kayma suresi t = v / a           <- SERIDE ILK KEZ: SURE
+#
+# DERS 18'DEN FARKI. Ders 18 "mesafe hizin karesiyle buyur" diyor ve iki
+# hizi bir NOKTADA karsilastiriyor. Bu ders olayin KENDI UZUNLUGUNU
+# olcuyor ve iki olcegi yan yana koyuyor:
+#     50 -> 90 km/h:  hiz x1,80 · MESAFE x3,24 · SURE x1,80
+# Mesafe karesiyle, sure DOGRUDAN hizla. Serideki hicbir ders sureyi
+# olcmemisti.
+#
+# MU'YE BAGIMLILIK DURUSTCE VERILIYOR. Mutlak sayilar varsayima bagli:
+# 50 km/h'ten kayma mu 0,4'te 3,54 sn / 24,6 m, mu 0,8'de 1,77 sn / 12,3 m.
+# Yani rakam degil BANT. Ama dersin omurgasi (x3,24 ve x1,80) mu'den
+# BAGIMSIZ - oranlarda mu sadelesiyor. Ders 29'daki "oranlar karkas
+# payindan etkilenmez" ile ayni mantik. Panel ikisini de gosteriyor:
+# bant faziinda alt ve ust sinir birlikte.
+#
+# NE SOYLENMIYOR:
+#  - Hicbir malzeme iddiasi yok. "Kot su kadar saniye dayanir" demiyoruz;
+#    kaynak olmadan soylenemez. Panelde yalnizca MANTIKSAL sonuc var:
+#    uzerindeki sey bu surenin TAMAMI boyunca yerinde durmak zorunda.
+#  - Takla yok. Sayilar DUZ KAYMA varsayiyor, yani en iyi hal. Ekranda
+#    yazili.
+#  - Kaza GORUNTUSU yok. 3B'de yalnizca yolun uzerinde olculmus bir
+#    SERIT var; seride "cubuk yalan soylemez" kurali boyle korunuyor.
+EKP_G = 9.81
+EKP_MU = 0.6                      # VARSAYIM - ekranda yazili
+EKP_MU_ALT, EKP_MU_UST = 0.4, 0.8  # bant fazinin alt/ust siniri
+EKP_V1, EKP_V2 = 50.0, 90.0        # karsilastirilan iki hiz (km/h)
+EKP_X, EKP_H, EKP_D = 2.0, 7.0, 17.0   # kamera - tepki sahnesiyle ayni kadraj
+EKP_HZ, EKP_FOV = 6.0, 32.0
+EKP_ILERI = 0.9                    # motosikletin z'si
+EKP_SERIT = FREN_SERIT             # sag seritte; orta cizgide ASLA gitmez
+
+
+def ekp_kayma(kmh, mu=EKP_MU):
+    """(v m/s, kayma yolu m, kayma suresi sn). Duz kayma varsayimi."""
+    v = kmh / 3.6
+    a = mu * EKP_G
+    return v, v * v / (2.0 * a), v / a
+
+
+def ekp_oran():
+    """(hiz, mesafe, sure) oranlari - EKP_V1'den EKP_V2'ye. mu'den bagimsiz."""
+    v1, d1, t1 = ekp_kayma(EKP_V1)
+    v2, d2, t2 = ekp_kayma(EKP_V2)
+    return v2 / v1, d2 / d1, t2 / t1
+
+
+def ekp_bant(kmh):
+    """mu EKP_MU_ALT..EKP_MU_UST arasinda iken (sure, mesafe) sinirlari.
+    Dusuk mu UZUN kayma demek, yani alt sinir UST mu'den geliyor."""
+    _, d_uzun, t_uzun = ekp_kayma(kmh, EKP_MU_ALT)
+    _, d_kisa, t_kisa = ekp_kayma(kmh, EKP_MU_UST)
+    return (t_kisa, t_uzun), (d_kisa, d_uzun)
+
+
+EKP_NOKTA = {
+    # ad: (gosterge, hiz km/h, serit var mi, kac serit)
+    "an":     ("kronometre", EKP_V1, False, 0),
+    "sure":   ("cubuk",      EKP_V1, True,  1),
+    "doksan": ("iki",        EKP_V2, True,  1),
+    "oran":   ("tablo",      EKP_V2, True,  1),
+    "bant":   ("bant",       EKP_V1, True,  2),
+    "kural":  ("kural",      EKP_V1, False, 0),
+}
+EKP_SIRA = list(EKP_NOKTA)
+EKP_FAZ = [(4.0, "an")]
+
+
+def ekp_faz_ayarla(metin):
+    """sahne_fazlari: "4:an, 12:sure, 20:doksan, 28:oran, 36:bant, 45:kural" """
+    global EKP_FAZ
+    if not metin:
+        return
+    f = []
+    for parca in metin.split(","):
+        t_str, _, ad = parca.strip().partition(":")
+        ad = ad.strip()
+        if ad not in EKP_NOKTA:
+            raise SystemExit(f"HATA: bilinmeyen ekipman noktasi '{ad}'")
+        f.append((float(t_str), ad))
+    EKP_FAZ = sorted(f)
+
+
+def ekp_evre(t):
+    ad, bas = EKP_FAZ[0][1], EKP_FAZ[0][0]
+    for z, a in EKP_FAZ:
+        if t >= z:
+            ad, bas = a, z
+    return ad, bas
+
+
+def ekp_faz_sonu(bas):
+    for z, _ in EKP_FAZ:
+        if z > bas:
+            return z
+    return 1e9
+
+
+def ekp_yol(t):
+    """Gidilen yol (m). SAF: hicbir global birikmiyor, t'den turuyor.
+    Her fazin kendi hizi var, yani kayma hizi fazdan faza DEGISIYOR -
+    ders 30'da iki fazin birebir ayni kare uretmesi boyle yakalanmisti."""
+    yol = 0.0
+    onceki_t, onceki_v = 0.0, EKP_NOKTA[EKP_FAZ[0][1]][1] / 3.6
+    for z, ad in EKP_FAZ:
+        if t <= z:
+            break
+        yol += onceki_v * (z - onceki_t)
+        onceki_t, onceki_v = z, EKP_NOKTA[ad][1] / 3.6
+    return yol + onceki_v * max(0.0, t - onceki_t)
+
+
+def _ekp_etiket(ad):
+    """Etiketler model fonksiyonlarindan turuyor, sabit string DEGIL:
+    mu'yu degistirirsen ekrandaki rakam da degisir, cunku ayni yerden
+    geliyor. Ders 30'da bu kural konuldu."""
+    def sy(x, n=1):
+        return f"{x:.{n}f}".replace(".", ",")
+    hiz, mesafe, sure = None, None, None
+    if ad == "an":
+        return "KAZA BİR AN DEĞİL"
+    if ad == "sure":
+        _, mesafe, sure = ekp_kayma(EKP_V1)
+        return f"{EKP_V1:.0f} KM/H → {sy(sure)} SANİYE"
+    if ad == "doksan":
+        _, mesafe, sure = ekp_kayma(EKP_V2)
+        return f"{EKP_V2:.0f} KM/H → {sy(sure)} SANİYE"
+    if ad == "oran":
+        _, do, to = ekp_oran()
+        return f"MESAFE ×{sy(do)} · SÜRE ×{sy(to)}"
+    if ad == "bant":
+        (t1, t2), _ = ekp_bant(EKP_V1)
+        return f"{sy(t1)}–{sy(t2)} SANİYE"
+    return "O SÜRE BOYUNCA"
+
+
+def _ekp_aciklama(ad):
+    def sy(x, n=1):
+        return f"{x:.{n}f}".replace(".", ",")
+    if ad == "an":
+        return "bir süredir — ve süre boyunca yerdesin"
+    if ad == "sure":
+        _, mesafe, _ = ekp_kayma(EKP_V1)
+        return f"{sy(mesafe)} metre kayma · düz kayma varsayımı"
+    if ad == "doksan":
+        _, mesafe, _ = ekp_kayma(EKP_V2)
+        ho, do, _ = ekp_oran()
+        return f"{sy(mesafe)} metre · hız ×{sy(ho)}, mesafe ×{sy(do)}"
+    if ad == "oran":
+        return "mesafe hızın karesiyle, süre doğrudan hızla"
+    if ad == "bant":
+        return f"μ {sy(EKP_MU_ALT)} ile {sy(EKP_MU_UST)} arası — rakam değil bant"
+    return "üzerindekinin yerinde durması gereken süre"
+
+
+def _ekp_serit(s, x0, x1, z0, z1, renk):
+    """Asfaltin uzerine olculmus bir serit. Kameranin ARKASINDA kose
+    birakmiyor: z0 kelepcelendi, yoksa projeksiyon tersine donup ekrani
+    boyuyor (ders 29 ve 30'da olculdu)."""
+    z0 = max(z0, -15.8)
+    if z1 <= z0:
+        return
+    s.yuzey([[x0, 0.05, z0], [x1, 0.05, z0], [x1, 0.05, z1], [x0, 0.05, z1]],
+            renk, isiksiz=True, katman=2)
+
+
+def kare_ekipman3b(t):
+    """Yolun uzerinde olculmus kayma seridi; kaza goruntusu YOK."""
+    anahtar, faz_bas = ekp_evre(t)
+    gosterge, hiz_kmh, serit_var, serit_sayi = EKP_NOKTA[anahtar]
+    etiket = _ekp_etiket(anahtar)
+    aciklama = _ekp_aciklama(anahtar)
+
+    def _sy(x, n=1):
+        """Turkce ondalik. Yalniz SAYIYA uygulaniyor ki cumle sonundaki
+        nokta virgule donmesin (ders 29'da donmustu)."""
+        return f"{x:.{n}f}".replace(".", ",")
+
+    yol = ekp_yol(t)
+    _, kay_m, kay_s = ekp_kayma(hiz_kmh)
+    gok, cim, asfalt = _palet()
+    im = Image.new("RGB", (G, Y), gok)
+    d = ImageDraw.Draw(im, "RGBA")
+    s = Sahne()
+
+    kay = yol % 8.0
+    tek_aci = (yol / adv_motor.ON_R) % (2 * math.pi)
+
+    # --- zemin --------------------------------------------------------------
+    # Yol DUZ: bu derste viraj yok, yani kx(z) = 0. Zemin kameranin
+    # ONUNDEN basliyor (z=-16,2); kosesi arkada kalan poligon ters yansir.
+    z = -16.2
+    while z < 600:
+        z2 = z + (4.0 if z < 60 else (18.0 if z < 160 else 70.0))
+        s.yuzey([[-95, 0, z], [95, 0, z], [95, 0, z2], [-95, 0, z2]], cim,
+                katman=0)
+        s.yuzey([[-4.2, 0.01, z], [4.2, 0.01, z], [4.2, 0.01, z2],
+                 [-4.2, 0.01, z2]], asfalt, katman=1)
+        z = z2
+    for yan in (-1, 1):
+        zz = -16.2
+        while zz < 260:
+            z2 = zz + 6.0
+            s.yuzey([[yan * 4.0, 0.02, zz], [yan * 3.84, 0.02, zz],
+                     [yan * 3.84, 0.02, z2], [yan * 4.0, 0.02, z2]],
+                    (206, 206, 200), katman=2)
+            zz = z2
+    for i in range(-3, 44):
+        zc = i * 8.0 - kay
+        if zc < -16.2:
+            continue
+        s.yuzey([[-0.11, 0.02, zc], [0.11, 0.02, zc],
+                 [0.11, 0.02, zc + 3.6], [-0.11, 0.02, zc + 3.6]],
+                (212, 212, 206), katman=2)
+    for i in range(-2, 22):
+        za = i * 26.0 - (yol % 26.0)
+        if za < -14.0:
+            continue
+        _agac(s, -11.5, za, 5.4, (62, 50, 40), (52, 78, 48))
+        _agac(s, 12.2, za + 13.0, 4.8, (62, 50, 40), (58, 84, 52))
+
+    # --- kayma seridi -------------------------------------------------------
+    # Serit DUNYAYA bagli, motora degil: motora bagli olsa kare donardi
+    # (ders 30'da 8,2 saniye birebir ayni kare uretilmisti). Donem = serit
+    # boyu + 26 m bosluk, yani her seferinde bastan sona bir kez geciyor.
+    if serit_var:
+        if serit_sayi == 1:
+            donem = kay_m + 26.0
+            z0 = 150.0 - ((yol + 150.0) % donem)
+            _ekp_serit(s, EKP_SERIT - 1.55, EKP_SERIT + 1.55,
+                       z0, z0 + kay_m, (236, 198, 70))
+            # Her 10 metrede bir cizik: perspektif uzunluk hakkinda yalan
+            # soyler, isaretler soylemez.
+            m = 10.0
+            while m < kay_m:
+                zm = z0 + m
+                if zm > -15.0:
+                    _ekp_serit(s, EKP_SERIT - 1.55, EKP_SERIT + 1.55,
+                               zm, zm + 0.22, (120, 96, 24))
+                m += 10.0
+        else:
+            # BANT fazi: iki serit AYNI seritte, yan yana. Karsi serite
+            # hicbir sey konmuyor - motosiklet orada islemez.
+            (_, _), (d_kisa, d_uzun) = ekp_bant(hiz_kmh)
+            donem = d_uzun + 26.0
+            z0 = 150.0 - ((yol + 150.0) % donem)
+            _ekp_serit(s, EKP_SERIT + 0.15, EKP_SERIT + 1.65,
+                       z0, z0 + d_uzun, (236, 150, 60))
+            _ekp_serit(s, EKP_SERIT - 1.65, EKP_SERIT - 0.15,
+                       z0, z0 + d_kisa, (236, 198, 70))
+
+    # --- motosiklet ---------------------------------------------------------
+    # 'kural' fazinda hafifce serit ortasina yerlesiyor: anlatinin sakin
+    # oldugu yerde kadraj da sakinliyor. Sag seritten CIKMIYOR.
+    bx = EKP_SERIT
+    if anahtar == "kural":
+        p = yumusak(max(0.0, min(1.0, (t - faz_bas)
+                                 / max(0.1, ekp_faz_sonu(faz_bas) - faz_bas))))
+        bx = EKP_SERIT + 0.35 * p
+    model, _, _ = motosiklet(0.0, tek_aci, 0.0)
+    _yolcu(model)
+    golge(s, bx, EKP_ILERI, zemin=asfalt, aci=0.0, genis=0.90)
+    s.ekle(model, t=[bx, 0.0, EKP_ILERI])
+
+    kamera = Kamera([EKP_X, EKP_H, -EKP_D], [EKP_X, 0.0, EKP_HZ], G, Y,
+                    fov=EKP_FOV)
+    s.ciz(d, kamera, gok)
+
+    # HIZ ROZETI. Fazlarin hizi 50/50/90/90/50/50: 3B'de bunu soyleyen tek
+    # sey kaydirma hizi, rozet onu yaziyla da soyluyor (ders 30'da panel
+    # "90 km/h" derken 3B kare 50'lik kareyle ayniydi).
+    rozet = f"{hiz_kmh:.0f} km/h"
+    fo = s2.font(28)
+    rw = d.textlength(rozet, font=fo)
+    d.rounded_rectangle([54, 1206, 54 + rw + 36, 1258], 10,
+                        fill=(0, 0, 0, 206), outline=(120, 130, 140), width=2)
+    s2.yazi(d, (72, 1210), rozet, 28, KREM)
+
+    # --- ust etiket ---------------------------------------------------------
+    ust_renk = TURUNCU if anahtar in ("an", "bant") else KIRMIZI
+    if anahtar == "kural":
+        ust_renk = YESIL
+    fo = s2.font(40)
+    tw = d.textlength(etiket, font=fo)
+    d.rounded_rectangle([(G - tw) / 2 - 28, 318, (G + tw) / 2 + 28, 396], 16,
+                        fill=(0, 0, 0, 200), outline=ust_renk, width=5)
+    s2.yazi(d, (G / 2, 330), etiket, 40, ust_renk, ortala=True)
+    tw2 = d.textlength(aciklama, font=s2.font(28))
+    d.rounded_rectangle([(G - tw2) / 2 - 16, 400, (G + tw2) / 2 + 16, 444], 10,
+                        fill=(0, 0, 0, 170))
+    s2.yazi(d, (G / 2, 404), aciklama, 28, KREM, ortala=True)
+
+    # --- panel --------------------------------------------------------------
+    px, py, pw, ph = 62, 462, G - 124, 384
+    d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 238),
+                        outline=(92, 102, 112), width=4)
+    varsayim = (f"varsayım: kayma sürtünmesi μ {EKP_MU:.1f} "
+                f"(ölçülmedi) · düz kayma".replace(".", ","))
+    s2.yazi(d, (px + 24, py + 12), varsayim, 24, (142, 150, 160))
+    ic = px + 28
+    genis = pw - 56
+
+    if gosterge == "kronometre":
+        # Kronometre kayma SURESINI isliyor: faz boyunca bir kez doluyor.
+        sure = kay_s
+        gecen = min(sure, max(0.0, (t - faz_bas) * 0.42))     # agir cekim
+        v = hiz_kmh / 3.6
+        a = EKP_MU * EKP_G
+        gidilen = max(0.0, v * gecen - a * gecen * gecen / 2.0)
+        s2.yazi(d, (ic, py + 52), "KAYMA SÜRESİ", 24, (150, 155, 162))
+        s2.yazi(d, (ic, py + 84), _sy(gecen, 2) + " sn", 86,
+                KIRMIZI if gecen > sure * 0.45 else TURUNCU)
+        s2.yazi(d, (ic + 470, py + 52), "KAYDIĞIN YOL", 24, (150, 155, 162))
+        s2.yazi(d, (ic + 470, py + 84), _sy(gidilen) + " m", 86, KREM)
+        d.rounded_rectangle([ic, py + 192, ic + genis, py + 226], 8,
+                            fill=(40, 46, 54, 240))
+        d.rounded_rectangle([ic, py + 192,
+                             ic + genis * max(0.005, gecen / sure),
+                             py + 226], 8, fill=KIRMIZI)
+        s2.yazi(d, (ic, py + 238),
+                f"{EKP_V1:.0f} km/h'ten kayma {_sy(sure, 2)} saniye sürüyor."
+                " Bu çubuk", 24, (176, 182, 190))
+        s2.yazi(d, (ic, py + 270),
+                "dolarken üzerindeki her şey yerinde durmak zorunda.", 24,
+                (176, 182, 190))
+        s2.yazi(d, (ic, py + 312), "AĞIR ÇEKİM — gerçeği "
+                + _sy(sure, 2) + " saniye", 24, (236, 198, 70))
+
+    elif gosterge == "cubuk":
+        # DERSIN KANCASI: ayni hizdan motosiklet SENDEN ONCE duruyor.
+        # Lastigin asfalta tutusu (ders 18: 7 m/s2) kumasinkinden yuksek.
+        _, kayma, _ = ekp_kayma(EKP_V1)
+        v = EKP_V1 / 3.6
+        fren = v * v / (2.0 * DURMA_IVME)
+        s2.yazi(d, (ic, py + 50),
+                f"{EKP_V1:.0f} KM/H · ÇUBUKLAR GERÇEK ÖLÇEKLİ", 24,
+                (150, 155, 162))
+        olcek = (genis - 300) / max(fren, kayma)
+        for i, (ad, uz, renk) in enumerate(
+                (("MOTOSİKLET FRENLE", fren, (170, 176, 184)),
+                 ("SEN KAYARAK", kayma, TURUNCU))):
+            yy = py + 84 + i * 62
+            s2.yazi(d, (ic, yy + 2), ad, 24, renk)
+            d.rounded_rectangle([ic + 250, yy, ic + 250 + uz * olcek,
+                                 yy + 42], 8, fill=renk)
+            s2.yazi(d, (ic + 266, yy + 5), _sy(uz) + " m", 28, (16, 20, 26))
+        s2.yazi(d, (ic, py + 216),
+                f"Motosikletin {_sy(fren)} metrede durduğu hızdan sen "
+                f"{_sy(kayma)} metre", 24, (176, 182, 190))
+        s2.yazi(d, (ic, py + 248),
+                "kayıyorsun: kumaşın asfalta tutuşu lastiğinki değil.", 24,
+                (176, 182, 190))
+        s2.yazi(d, (ic, py + 292), "Motosikletin freni "
+                + f"{DURMA_IVME:.0f} m/s² varsayımı (ders 18)".replace(".", ","),
+                24, (142, 150, 160))
+        s2.yazi(d, (ic, py + 324), "Sen yerde kalırken o önünde duruyor.",
+                24, (236, 198, 70))
+
+    elif gosterge == "iki":
+        _, d1, t1 = ekp_kayma(EKP_V1)
+        _, d2, t2 = ekp_kayma(EKP_V2)
+        s2.yazi(d, (ic, py + 50), "AYNI ÖLÇEK · İKİ HIZ", 24, (150, 155, 162))
+        olcek = (genis - 300) / d2
+        for i, (ad, uz, sn, renk) in enumerate(
+                ((f"{EKP_V1:.0f} km/h", d1, t1, (170, 176, 184)),
+                 (f"{EKP_V2:.0f} km/h", d2, t2, KIRMIZI))):
+            yy = py + 84 + i * 62
+            s2.yazi(d, (ic, yy + 2), ad, 28, renk)
+            d.rounded_rectangle([ic + 250, yy, ic + 250 + uz * olcek,
+                                 yy + 42], 8, fill=renk)
+            s2.yazi(d, (ic + 266, yy + 5),
+                    _sy(uz) + " m · " + _sy(sn) + " sn", 28, (16, 20, 26))
+        _, do, to = ekp_oran()
+        s2.yazi(d, (ic, py + 216),
+                f"Hız {_sy(EKP_V2 / EKP_V1, 1)} kat. Mesafe {_sy(do)} kat, "
+                f"süre {_sy(to)} kat.", 24, (176, 182, 190))
+        s2.yazi(d, (ic, py + 248),
+                "İkisi aynı oranda büyümüyor — ve büyüyen asıl şey süre.",
+                24, (176, 182, 190))
+        s2.yazi(d, (ic, py + 292),
+                f"{EKP_V2:.0f} km/h'te {_sy(t2)} saniye yerde kalıyorsun.",
+                24, (236, 198, 70))
+
+    elif gosterge == "tablo":
+        s2.yazi(d, (ic, py + 46), "HIZ · MESAFE · SÜRE", 24, (150, 155, 162))
+        kol = (ic, ic + 250, ic + 500, ic + 730)
+        for xo, bas_m in zip(kol, ("km/h", "mesafe", "süre", "ölçek")):
+            s2.yazi(d, (xo, py + 80), bas_m, 24, (150, 155, 162))
+        _, d1, t1 = ekp_kayma(EKP_V1)
+        for i, h in enumerate((30.0, EKP_V1, 70.0, EKP_V2)):
+            _, dd, tt = ekp_kayma(h)
+            yy = py + 114 + i * 46
+            vurgu = KREM if h in (EKP_V1, EKP_V2) else (170, 176, 184)
+            s2.yazi(d, (kol[0], yy), f"{h:.0f}", 30, vurgu)
+            s2.yazi(d, (kol[1], yy), _sy(dd) + " m", 30, vurgu)
+            s2.yazi(d, (kol[2], yy), _sy(tt) + " sn", 30, vurgu)
+            s2.yazi(d, (kol[3], yy), "×" + _sy(dd / d1, 2), 30,
+                    TURUNCU if h == EKP_V2 else (142, 150, 160))
+        s2.yazi(d, (ic, py + 306),
+                "Mesafe sütunu hızın KARESİYLE, süre sütunu hızla büyüyor.",
+                24, (176, 182, 190))
+        s2.yazi(d, (ic, py + 338),
+                "Bu iki oran μ'den bağımsız: varsayımı değiştirsen de kalır.",
+                24, (236, 198, 70))
+
+    elif gosterge == "bant":
+        (t_kisa, t_uzun), (d_kisa, d_uzun) = ekp_bant(EKP_V1)
+        s2.yazi(d, (ic, py + 46),
+                f"{EKP_V1:.0f} KM/H · μ BİLİNMİYOR, BANT BİLİNİYOR", 24,
+                (150, 155, 162))
+        olcek = (genis - 330) / d_uzun
+        for i, (ad, uz, sn, renk) in enumerate(
+                ((f"μ {_sy(EKP_MU_UST)} · iyi hal", d_kisa, t_kisa,
+                  (236, 198, 70)),
+                 (f"μ {_sy(EKP_MU_ALT)} · kötü hal", d_uzun, t_uzun,
+                  (236, 150, 60)))):
+            yy = py + 80 + i * 62
+            s2.yazi(d, (ic, yy + 4), ad, 24, renk)
+            d.rounded_rectangle([ic + 280, yy, ic + 280 + uz * olcek,
+                                 yy + 42], 8, fill=renk)
+            s2.yazi(d, (ic + 296, yy + 5),
+                    _sy(uz) + " m · " + _sy(sn) + " sn", 28, (16, 20, 26))
+        s2.yazi(d, (ic, py + 212),
+                f"Hangi sayıyı koyarsan koy {_sy(t_kisa)} ile {_sy(t_uzun)} "
+                "saniye arasında", 24, (176, 182, 190))
+        s2.yazi(d, (ic, py + 244),
+                "yerdesin. Dersin dayandığı şey rakam değil, bu bant.", 24,
+                (176, 182, 190))
+        s2.yazi(d, (ic, py + 288),
+                "Takla hesabın DIŞINDA: bunlar düz kaymanın sayıları.", 24,
+                (142, 150, 160))
+        s2.yazi(d, (ic, py + 320),
+                "Yani buradaki her şey EN İYİ HAL.", 24, (236, 198, 70))
+
+    else:                                              # kural
+        _, d1, t1 = ekp_kayma(EKP_V1)
+        _, d2, t2 = ekp_kayma(EKP_V2)
+        (tk, tu), _ = ekp_bant(EKP_V1)
+        s2.yazi(d, (ic, py + 46), "DÖRT SATIR", 24, (150, 155, 162))
+        satirlar = (
+            f"Kayma {_sy(tk)}–{_sy(tu)} saniye sürüyor: o süre boyunca",
+            "yerinde durmayan şey korumuyor. Toka, fermuar, bileklik.",
+            f"Hız {_sy(EKP_V2 / EKP_V1, 1)} kat olunca süre de "
+            f"{_sy(t2 / t1)} kat: {_sy(t1)} sn → {_sy(t2)} sn.",
+            "Bu sayılar DÜZ KAYMA. Takla bu hesabın dışında kalıyor.",
+        )
+        for i, satir in enumerate(satirlar):
+            s2.yazi(d, (ic, py + 84 + i * 46), satir, 26,
+                    KREM if i < 2 else (176, 182, 190))
+        s2.yazi(d, (ic, py + 290),
+                "Mesafeyi yol yutuyor. Süreyi ekipmanın yutuyor.", 28, YESIL)
+        s2.yazi(d, (ic, py + 332),
+                f"{EKP_V1:.0f} km/h bile {_sy(t1)} saniye: kısa bir süre değil.",
+                24, (236, 198, 70))
+
+    return im
+
+
 # ---------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser(description="AAE 3 boyutlu sahne uretici")
@@ -7888,7 +8357,7 @@ def main():
                              "kacinma", "yolcu", "kavsak", "takip", "konum",
                              "sollama", "zemin", "hizli", "durma", "bakis", "egim", "ruzgar", "yuk",
                              "tutus", "basinc", "kamber", "cizgi", "gorus", "grup", "donus",
-                             "stabilize", "tepki"),
+                             "stabilize", "tepki", "ekipman"),
                     required=True)
     ap.add_argument("--sure", type=float, default=60.0)
     ap.add_argument("--fazlar", default="")
@@ -7956,6 +8425,9 @@ def main():
     elif args.sahne == "tepki":
         tepki_faz_ayarla(args.fazlar)
         cizer = kare_tepki3b
+    elif args.sahne == "ekipman":
+        ekp_faz_ayarla(args.fazlar)
+        cizer = kare_ekipman3b
     elif args.sahne == "ruzgar":
         ruzgar_faz_ayarla(args.fazlar)
         cizer = kare_ruzgar3b
