@@ -128,6 +128,17 @@ def yukle(yol: str) -> dict:
             f"{yol}: 'youtube.aciklama' {len(yt_aciklama)} karakter — "
             f"sinir {YT_ACIKLAMA_SINIR} (YouTube 5000, #Shorts payi dusuldu).")
 
+    # 'instagram.etiketler' DIYE BIR ALAN YOK ve sessizce yok sayilmasi
+    # ders 30'u etiketsiz yayina sokuyordu: youtube.etiketler gercek bir
+    # alan oldugu icin insan instagram tarafina da ayni blogu yaziyor,
+    # yukleyici onu hic okumuyor, ve hata 1-29'da 7-9 etiket varken
+    # 30'da 0 olarak ortaya cikiyor. Instagram etiketleri CAPTION'IN
+    # ICINDE olmak zorunda (sinir da oradan sayiliyor).
+    if ig.get("etiketler") is not None:
+        raise DersHatasi(
+            f"{yol}: 'instagram.etiketler' diye bir alan yok — Instagram "
+            "etiketleri caption'in icine yazilir (#motosiklet ...). "
+            "youtube.etiketler ise gercek bir alan, karistirma.")
     caption = str(ig.get("caption") or f"{baslik}\n\n{HANDLE}").strip()
     if len(caption) > IG_CAPTION_SINIR:
         raise DersHatasi(
@@ -153,18 +164,18 @@ def yukle(yol: str) -> dict:
                                "hizli", "durma", "bakis", "egim", "ruzgar",
                                "yuk", "tutus", "basinc", "kamber", "cizgi",
                                "gorus", "grup", "donus", "stabilize",
-                               "tepki"):
+                               "tepki", "ekipman"):
         raise DersHatasi(
             f"{yol}: 'sahne' fren|viraj|kontra|gaz|islak|kornokta|manevra|"
             "gece|kontrol|kacinma|yolcu|kavsak|takip|konum|sollama|zemin|"
-            "hizli|durma|bakis|egim|ruzgar|yuk|tutus|basinc|kamber|cizgi|gorus|grup|donus|stabilize|tepki olmali (ya da bos).")
+            "hizli|durma|bakis|egim|ruzgar|yuk|tutus|basinc|kamber|cizgi|gorus|grup|donus|stabilize|tepki|ekipman olmali (ya da bos).")
     if sahne in ("kontra", "gaz", "islak", "kornokta", "manevra",
                  "gece", "kontrol", "kacinma", "yolcu", "kavsak",
                  "takip", "konum", "sollama", "zemin",
                  "hizli", "durma", "bakis", "egim",
                  "ruzgar", "yuk", "tutus", "basinc", "kamber", "cizgi",
                  "gorus", "grup", "donus", "stabilize",
-                 "tepki") and boyut != 3:
+                 "tepki", "ekipman") and boyut != 3:
         raise DersHatasi(f"{yol}: '{sahne}' sahnesi yalnizca 3 boyutlu uretilir.")
     kaynak = _kaynak_bul(str(ham.get("kaynak") or "").strip())
     baslangic = float(ham.get("baslangic", 0))
