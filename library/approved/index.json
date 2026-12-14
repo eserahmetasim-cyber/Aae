@@ -1,5 +1,5 @@
 {
-  "guncelleme": "2026-12-14T07:23:25+00:00",
+  "guncelleme": "2026-12-14T08:10:00+00:00",
   "dersler": [
     {
       "klasor": "01-acil-fren",
@@ -269,6 +269,15 @@
       "video": "library/approved/30-tepki/30-tepki.mp4",
       "meta": "library/approved/30-tepki/meta.json",
       "onay_tarihi": "2026-12-14T07:23:25+00:00",
+      "durum": "onaylandi"
+    },
+    {
+      "klasor": "31-ekipman",
+      "ders_no": 31,
+      "baslik": "Kaza Bir An Değil",
+      "video": "library/approved/31-ekipman/31-ekipman.mp4",
+      "meta": "library/approved/31-ekipman/meta.json",
+      "onay_tarihi": "2026-12-14T08:10:00+00:00",
       "durum": "onaylandi"
     }
   ]
