@@ -459,6 +459,20 @@
       "bundan_sonra": "Uc dali ADLARIYLA yaz; uretim dalini ayrica 'kasitli ayri' diye an. Gerekce: adsiz 'hepsi esit' ifadesi, ileride GERCEK bir iraksamayi gormeyi engeller."
     },
     "22_ARALIK_LOG_AYRIMI": "Koşu duserse: logda 'ONAYSIZ DERS YAYINLANMAZ' satiri VARSA kapi calismis ama library/approved/<ders>/ girisi eksik demektir; satir YOKSA ariza baska yerde (render, jeton, kota). Ikisi ayri teshis, karistirma.",
-    "grep_dersi_14_12": "'ilk ölçülebilir' grep'i 30-tepki.yml'da 1 dondu ve video oturumunun 'ucunu de duzelttim' iddiasina aykiri sandim. Baglami okudum: o gecis iddianin KENDISI degil, iddiayi GERI ALAN not. Sayiya bakip bulgu yazmak yanlis alarm uretirdi. Kural: grep sayisi bulgu degildir, baglam okunmadan rapor edilmez."
+    "grep_dersi_14_12": "'ilk ölçülebilir' grep'i 30-tepki.yml'da 1 dondu ve video oturumunun 'ucunu de duzelttim' iddiasina aykiri sandim. Baglami okudum: o gecis iddianin KENDISI degil, iddiayi GERI ALAN not. Sayiya bakip bulgu yazmak yanlis alarm uretirdi. Kural: grep sayisi bulgu degildir, baglam okunmadan rapor edilmez.",
+    "DERS_31_GIRDI_14_12": "AAE ders 31'i onayladi, video oturumu usulyle yayin daline itti (a9a30a6). Onceki 'ders 31 sizmamis' tespitim ARTIK GECERSIZ: sizmadi, onaylanip girdi. Ders 31'i yayin dalinda gormek BULGU DEGIL."
+  },
+  "_DERS_31_14_12": {
+    "ne_oldu": "AAE ders 31'i (Ekipman) onayladi; video oturumu yayin daline aktardi (a9a30a6).",
+    "olcum": {
+      "ders_dosyasi": 31,
+      "onay_girisi": 31,
+      "yayinlanan": 22,
+      "kuyruk": 9,
+      "ders_31_onayli": "library/approved/31-ekipman/ -> 31-ekipman.mp4 + meta.json",
+      "kapi_kapsamasi": "comm ile iki yonde de bosluk yok; onay kapisi adimi yerinde (1 adet)"
+    },
+    "takvim": "Ders 30 ~22 Aralik, ders 31 ~23 Aralik. Ikisinde de koşu success donmeli (ikisi de onayli).",
+    "video_oturumunun_kendi_bulgusu": "Ders 31'in tasma taramasi '0 bayrak' diyordu ama yanlis fonksiyon adi yuzunden SIFIR yazi olcmustu; duzeltince faz cizelgesi kurulmadigi icin 100 ornegin 100'u ayni fazdaydi. Iki kat sessiz basarisizlik, ustelik 'gecti' diye rapor ediyordu. lesson.py'nin instagram.etiketler alanini sessizce yutmasiyla ayni sinif: SESSIZ BASARISIZLIK. Bu hafta cikan hatalarin ortak ailesi bu."
   }
 }
