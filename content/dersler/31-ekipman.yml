@@ -7,15 +7,20 @@
 # arasındaki KİNETİK sürtünme katsayısı μ = 0,6. Gerisi türev:
 #     yavaşlama   a = μ·g = 5,886 m/s²
 #     kayma yolu  d = v²/(2a)        ← ders 18, 29, 30 ile AYNI formül
-#     kayma süresi t = v/a           ← SERİDE İLK KEZ: SÜRE
+#     kayma süresi t = v/a           ← YENİ OLAN SATIR
 #
 # DERS 18'DEN FARKI. Ders 18 "mesafe hızın karesiyle büyür" diyor ve iki
 # hızı tek bir NOKTADA karşılaştırıyor. Bu ders olayın KENDİ
 # UZUNLUĞUNU ölçüyor ve iki ölçeği yan yana koyuyor:
 #     50 → 90 km/h:  hız ×1,80 · MESAFE ×3,24 · SÜRE ×1,80
-# Mesafe karesiyle, süre doğrudan hızla. Serideki hiçbir ders süreyi
-# ölçmemişti; ders 30 bile tepki SÜRESİNİ veri olarak alıp mesafeye
-# çeviriyordu.
+# Mesafe karesiyle, süre doğrudan hızla.
+#
+# "SERİDE İLK KEZ SÜRE" DEMİYORUZ — yanlış olurdu. Bağımsız denetim
+# yakaladı: ders 13 zaten süre türetiyor ((v/2) ÷ (v/3,6) = 1,8 saniye,
+# hızdan bağımsız) ve ders 15 de öyle (56 ÷ 5,6 = 10,1 sn). Doğrusu:
+# seride ilk kez YAVAŞLAYAN bir olayın süresi ölçülüyor — 13 ve 15
+# sabit hızda çalışıyordu, ders 30 da tepki süresini VERİ olarak alıp
+# mesafeye çeviriyordu.
 #
 # SAYILAR (scripts/olcum/hes31.py ile sahne kodundan BAĞIMSIZ doğrulandı):
 #     30 km/h →  5,90 m · 1,42 sn
@@ -29,23 +34,55 @@
 # Çünkü kumaşın asfalta tutuşu lastiğinki değil. Yani motosiklet önünde
 # durur, sen hâlâ kayıyorsundur. İki varsayım da panelde yazılı.
 #
+# AMA KANCANIN SINIRI VAR ve o da panelde (bağımsız denetim yakaladı):
+#  - 13,78 ders 18'in DURMA mesafesi DEĞİL, yalnız FREN parçası. Ders
+#    18'in tam modeli 1 saniye tepki de ekliyor: 50 km/h'te 27,67 m.
+#    Ekranda "TEPKİ HARİÇ" yazıyor; yoksa ders 18'in adı, ders 18'in
+#    rakamını çürüten bir iddiaya kefil edilmiş olurdu.
+#  - Karşılaştırma μ'ye bağlı ve eşik μ = 7,0/9,81 = 0,714, yani dersin
+#    KENDİ ilan ettiği bandın (0,4-0,8) İÇİNDE işaret değiştiriyor:
+#    μ 0,8'de motosiklet 13,78 m, sen 12,29 m — o senden sonra durur.
+#    Bu da ekranda. Kesin olan tek şey iki sayının aynı mertebede olması.
+#
 # μ'YE BAĞIMLILIK DÜRÜSTÇE VERİLİYOR. Mutlak sayılar varsayıma bağlı:
 # 50 km/h'ten kayma μ 0,4'te 3,54 sn / 24,6 m, μ 0,8'de 1,77 sn / 12,3 m.
 # Yani elimizdeki şey rakam değil BANT. Ama dersin omurgası (×3,24 ve
-# ×1,80) μ'den BAĞIMSIZ — oranlarda μ sadeleşiyor. Ders 29'daki "oranlar
-# karkas payından etkilenmez" ile aynı mantık. 'bant' fazı alt ve üst
-# sınırı birlikte gösteriyor, yani ders kendi belirsizliğini saklamıyor.
+# ×1,80) μ'den BAĞIMSIZ — oranlarda μ sadeleşiyor. 'bant' fazı alt ve
+# üst sınırı birlikte gösteriyor, yani ders kendi belirsizliğini
+# saklamıyor.
+#
+# DERS 29'A YANLIŞ ATIF YAPMIYORUZ (bağımsız denetim yakaladı). İlk
+# yazdığımda "ders 29'daki 'oranlar karkas payından etkilenmez' ile aynı
+# mantık" demiştim; iki kere yanlıştı. (1) O cümle ders 29'da değil,
+# sahne3b.py'deki basınç sahnesinde (hiçbir ders kullanmıyor). (2) Ders
+# 29 bunun TERSİNİ savunuyor: "Her şey aynı oranla değişir demek kolay
+# ve yanlış olurdu" — orada mutlak sayılar μ'nün FARKLI GÜÇLERİYLE
+# ölçekleniyor (tepki μ⁰, hız √μ, fren 1/μ). Burada sadeleşen şey mutlak
+# sayılar değil, YALNIZCA İKİ HIZIN ORANI.
 #
 # NE SÖYLENMİYOR:
 #  - Hiçbir MALZEME iddiası yok. "Kot şu kadar saniye dayanır" demiyoruz;
 #    kaynak olmadan söylenemez. Panelde yalnızca MANTIKSAL sonuç var:
 #    üzerindeki şey bu sürenin tamamı boyunca yerinde durmak zorunda.
 #  - Takla yok. Sayılar DÜZ KAYMA varsayıyor, yani en iyi hâl. Ekranda
-#    iki yerde yazılı.
+#    dört yerde yazılı; biri her karede duran varsayım satırı.
+#  - Sayılar ÜST SINIR: "50 km/h'ten kayma" demek, yere değdiğin andaki
+#    hızın tam 50 olduğunu varsaymak. Düşüş öncesi frenleme ve çarpmanın
+#    kendisinde harcanan enerji sıfır kabul ediliyor. Varsayım satırına
+#    "çarpmada kayıp yok" diye eklendi (bağımsız denetim).
 #  - Marka, fiyat, "şunu al" yok. Ders ölçüyü veriyor, kararı vermiyor.
 #  - Kaza GÖRÜNTÜSÜ yok. 3B'de yalnızca yolun üzerinde ölçülmüş bir
 #    ŞERİT var; "perspektif uzunluk hakkında yalan söyler, çubuk
 #    söylemez" kuralı böyle korunuyor.
+#
+# SERİNİN FREN VARSAYIMI ÇELİŞKİSİ İLAN EDİLİYOR (ders 30 da ediyordu).
+# Fren ivmesi ders 08/18/19/30'da 7,0 m/s², ders 23 ve 29'da g·tan40° =
+# 8,23. Bu ders 7,0 kullanıyor ve 'kural' fazı bunu ekranda söylüyor:
+# 8,23 ile motosiklet 11,72 m'de durur. Yani adım 2'deki "13,8 m",
+# serinin kendi içinde 11,72 ile 27,67 m arasında oynuyor.
+# Ek not: 7,0 m/s²'nin lastik-asfalt μ karşılığı 0,714, ders 23/29'unki
+# 0,839. Kumaşın 0,6'sı ile aradaki fark %16 ile %28 — nitel bir
+# karşıtlık değil, mertebe farkı yok. Ders bunu abartmıyor.
 #
 # KADRAJ DENETİMİ (scripts/olcum/tam31.py, render'dan ÖNCE):
 #   donuk kare yok — en düşük ardışık fark 3144 piksel (t=17,0)
@@ -80,7 +117,7 @@ kapanis: "Mesafeyi yol yutar, süreyi ekipmanın"
 
 adimlar:
   - { t: 4,  sure: 8,  metin: "1 · Kaza bir an değil: 50'den kayma 2,4 saniye" }
-  - { t: 12, sure: 8,  metin: "2 · Motosiklet 13,8 m'de durur, sen 16,4 m kayarsın" }
+  - { t: 12, sure: 8,  metin: "2 · Fren 13,8 m (tepki hariç), kayma 16,4 m" }
   - { t: 20, sure: 8,  metin: "3 · 90'da süre 4,2 saniye, yol 53 metre" }
   - { t: 28, sure: 8,  metin: "4 · Mesafe hızın karesiyle, süre hızla büyür" }
   - { t: 36, sure: 9,  metin: "5 · Rakam değil bant: 1,8 ile 3,5 saniye arası" }
@@ -104,8 +141,9 @@ youtube:
       kayma süresi t = v/a
 
     Mesafe formülü yeni değil — ders 18, 29 ve 30 aynısını kullanıyor. Yeni
-    olan İKİNCİ satır. Seride ilk kez olayın kendi uzunluğunu saniyeyle
-    ölçüyoruz.
+    olan İKİNCİ satır: seride ilk kez YAVAŞLAYAN bir olayın süresini
+    ölçüyoruz. (Ders 13 ve 15 de saniye türetiyor ama sabit hızda; ders 30
+    tepki süresini veri olarak alıp mesafeye çeviriyordu.)
 
       30 km/h →  5,9 metre · 1,42 saniye
       50 km/h → 16,4 metre · 2,36 saniye
@@ -114,11 +152,22 @@ youtube:
 
     MOTOSİKLET SENDEN ÖNCE DURUYOR
 
-    Aynı hızdan: motosiklet frenle 13,8 metrede durur (ders 18'in 7 m/s²
-    varsayımı), sen kayarak 16,4 metre gidersin. Fark kumaşın asfalta
-    tutuşunun lastiğinki olmamasından geliyor. Yani motosikletin önünde
-    durmuş olur, sen hâlâ yerdesindir. Bu, kazanın "motosiklete ne oldu"
-    sorusu olmadığını söyleyen en kısa cümle.
+    Aynı hızdan: motosiklet frenle 13,8 metrede durur, sen kayarak 16,4
+    metre gidersin. Yani o önünde durmuş olur, sen hâlâ yerdesindir. Kazanın
+    "motosiklete ne oldu" sorusu olmadığını söyleyen en kısa cümle.
+
+    Bu karşılaştırmanın İKİ SINIRI var ve ikisi de videoda yazılı. Birincisi:
+    13,8 metre ders 18'in DURMA mesafesi değil, yalnız FREN parçası — ders
+    18 bir saniye de tepki ekliyor ve 50 km/h için 27,7 metre diyor.
+    İkincisi: karşılaştırma μ'ye bağlı ve eşik μ = 7,0/9,81 = 0,714, yani
+    bu dersin kendi ilan ettiği bandın İÇİNDE. μ 0,8 olsa motosiklet 13,8,
+    sen 12,3 metre giderdin — o senden sonra dururdu. Kesin olan tek şey
+    iki sayının aynı mertebede olması.
+
+    Serinin fren varsayımı da tek değil: ders 08/18/19/30'da 7,0 m/s²,
+    ders 23 ve 29'da g·tan40° = 8,23. 8,23 ile motosiklet 11,7 metrede
+    durur. Yani "13,8" rakamı serinin kendi içinde 11,7 ile 27,7 arasında
+    oynuyor; videoda bu da yazılı.
 
     İKİ ÖLÇEK AYNI DEĞİL
 
@@ -150,11 +199,16 @@ youtube:
     iyi hâl. Gerçek bir düşüşte dönüyorsun, ve dönerken kayma mesafesi de
     süresi de bu hesabın söylediği şey olmuyor.
 
+    Sayılar ayrıca ÜST SINIR: "50 km/h'ten kayma" demek, yere değdiğin
+    andaki hızının tam 50 olduğunu varsaymak. Düşüş öncesi frenleme ve
+    çarpmanın kendisinde harcanan enerji sıfır sayılıyor. Varsayım satırında
+    "çarpmada kayıp yok" diye yazıyor.
+
     Marka yok, fiyat yok, "şunu al" yok. Ders ölçüyü veriyor; kararı sen
     veriyorsun.
 
     0:04 Kaza bir an değil, bir süre
-    0:12 Motosiklet 13,8 m'de durur, sen 16,4 m kayarsın
+    0:12 Fren 13,8 m (tepki hariç), kayma 16,4 m
     0:20 90 km/h: 4,2 saniye, 53 metre
     0:28 Mesafe karesiyle, süre hızla
     0:36 Rakam değil bant: 1,8-3,5 saniye
@@ -194,9 +248,13 @@ instagram:
     90 km/h → 53,1 metre · 4,25 saniye
 
     MOTOSİKLET SENDEN ÖNCE DURUYOR. Aynı hızdan motosiklet frenle 13,8
-    metrede durur (ders 18'in 7 m/s² varsayımı), sen kayarak 16,4 metre
-    gidersin. Çünkü kumaşın asfalta tutuşu lastiğinki değil. O önünde
-    durmuş olur, sen hâlâ yerdesindir.
+    metrede durur, sen kayarak 16,4 metre gidersin. O önünde durmuş olur,
+    sen hâlâ yerdesindir.
+
+    Bu karşılaştırmanın iki sınırı var, ikisi de videoda yazılı: 13,8 metre
+    ders 18'in DURMA mesafesi değil, yalnız fren parçası (tam modeli 50'de
+    27,7 m der). Ve eşik μ = 0,714, yani bandın İÇİNDE: μ 0,8 olsa o senden
+    sonra dururdu. Kesin olan, iki sayının aynı mertebede olması.
 
     İKİ ÖLÇEK AYNI DEĞİL. 50'den 90'a hız 1,8 kat olur. Mesafe 3,24 kat —
     hızın karesiyle. Süre 1,8 kat — doğrudan hızla. Mesafeyi yol yutuyor,
@@ -214,7 +272,8 @@ instagram:
     o sürenin başında terk ediyor.
 
     Takla da hesabın dışında: bütün sayılar düz kayma varsayıyor, yani en
-    iyi hâl.
+    iyi hâl. Sayılar ayrıca üst sınır — yere değdiğin andaki hızın tam 50
+    kabul ediliyor, çarpmada kayıp yok.
 
     Marka yok, fiyat yok. Ders ölçüyü veriyor, kararı sen veriyorsun.
 

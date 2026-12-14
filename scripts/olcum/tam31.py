@@ -49,11 +49,23 @@ print(f"  en dusuk faz farki: {en_az[0]} piksel (%{100*en_az[0]/toplam:.1f}) "
 print("  FAZLAR AYRISMIYOR" if 100 * en_az[0] / toplam < 3.0 else "  fazlar ayrisiyor")
 
 print("\n== YERLESIM BANDI (icerik y 300-1300) ==")
+# Ilk surum "satir 300 ile ayni mi" diye bakiyordu ve yolun kendisini de
+# sayiyordu: her t icin dizinin son satirini basiyor, yani hicbir sey
+# olcmuyordu. Dogrusu motosikleti ve golgeyi KALDIRIP farki almak.
+ekle_orj, golge_orj = s3.Sahne.ekle, s3.golge
 for t in (6.0, 14.0, 22.0, 30.0, 38.0, 48.0):
-    k = kare(t)
-    gok = k[0, 0]
-    # motorun/golgenin en alt pikseli: gokten ve cimden farkli, yol bandinda
-    serit = k[:, 420:660]
-    fark_sat = (np.abs(serit - serit[300:301]).sum(axis=2) > 40).sum(axis=1)
-    alt = int(np.nonzero(fark_sat[900:1400])[0].max()) + 900 if fark_sat[900:1400].any() else -1
-    print(f"  t={t:4.1f}  merkez seridin en alt dolu satiri: {alt}")
+    tam = kare(t)
+    s3.Sahne.ekle = lambda self, *a, **k: None
+    s3.golge = lambda *a, **k: None
+    bos = kare(t)
+    s3.Sahne.ekle, s3.golge = ekle_orj, golge_orj
+    f = np.abs(tam - bos).sum(axis=2) > 24
+    if not f.any():
+        print(f"  t={t:4.1f}  motosiklet CIZILMEMIS")
+        continue
+    sat = np.nonzero(f.any(axis=1))[0]
+    sut = np.nonzero(f.any(axis=0))[0]
+    pay = 1302 - int(sat.max())
+    print(f"  t={t:4.1f}  motosiklet+golge y {sat.min()}-{sat.max()} "
+          f"x {sut.min()}-{sut.max()} · adim yazisina pay {pay} px"
+          + ("" if pay > 0 else "  <- CAKISIYOR"))

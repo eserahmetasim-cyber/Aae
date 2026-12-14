@@ -7889,7 +7889,13 @@ def kare_tepki3b(t):
 # arasindaki KINETIK surtunme katsayisi mu_k = 0,6. Gerisi turev:
 #     yavaslama  a = mu_k * g
 #     kayma yolu d = v^2 / (2a)        (ders 18, 29, 30 ile AYNI formul)
-#     kayma suresi t = v / a           <- SERIDE ILK KEZ: SURE
+#     kayma suresi t = v / a           <- YENI OLAN SATIR
+#
+# "SERIDE ILK KEZ SURE" DEMIYORUZ - YANLIS OLURDU. Bagimsiz denetim
+# yakaladi: ders 13 (v/2 metre / (v/3,6) = 1,8 saniye, hizdan bagimsiz)
+# ve ders 15 (56/5,6 = 10,1 sn) zaten sure turetiyor. Dogrusu: seride
+# ilk kez YAVASLAYAN bir olayin suresi olculuyor; 13 ve 15 sabit hizda
+# calisiyordu.
 #
 # DERS 18'DEN FARKI. Ders 18 "mesafe hizin karesiyle buyur" diyor ve iki
 # hizi bir NOKTADA karsilastiriyor. Bu ders olayin KENDI UZUNLUGUNU
@@ -7901,9 +7907,25 @@ def kare_tepki3b(t):
 # MU'YE BAGIMLILIK DURUSTCE VERILIYOR. Mutlak sayilar varsayima bagli:
 # 50 km/h'ten kayma mu 0,4'te 3,54 sn / 24,6 m, mu 0,8'de 1,77 sn / 12,3 m.
 # Yani rakam degil BANT. Ama dersin omurgasi (x3,24 ve x1,80) mu'den
-# BAGIMSIZ - oranlarda mu sadelesiyor. Ders 29'daki "oranlar karkas
-# payindan etkilenmez" ile ayni mantik. Panel ikisini de gosteriyor:
-# bant faziinda alt ve ust sinir birlikte.
+# BAGIMSIZ - oranlarda mu sadelesiyor. Panel ikisini de gosteriyor:
+# bant fazinda alt ve ust sinir birlikte.
+#
+# DERS 29'A YANLIS ATIF YAPILMIYOR (bagimsiz denetim yakaladi). Ilk
+# yazdigimda "ders 29'daki 'oranlar karkas payindan etkilenmez' ile ayni
+# mantik" demistim; iki kere yanlisti. (1) O cumle ders 29'da degil,
+# yukaridaki basinc sahnesinde (hicbir ders kullanmiyor). (2) Ders 29
+# bunun TERSINI savunuyor: "her sey ayni oranla degisir demek kolay ve
+# yanlis olurdu" - orada mutlak sayilar mu'nun FARKLI GUCLERIYLE
+# olcekleniyor (tepki mu^0, hiz sqrt(mu), fren 1/mu). Burada sadelesen
+# sey mutlak sayilar degil, YALNIZCA IKI HIZIN ORANI.
+#
+# KANCANIN SINIRI EKRANDA (bagimsiz denetim yakaladi). "Motosiklet
+# senden once durur" iddiasi mu'ye bagli ve esik mu = 7,0/9,81 = 0,714,
+# yani dersin KENDI ilan ettigi bandin (0,4-0,8) icinde isaret
+# degistiriyor: mu 0,8'de motosiklet 13,78 m, sen 12,29 m. Ayrica 13,78
+# ders 18'in DURMA mesafesi degil, yalniz FREN parcasi - ders 18'in tam
+# modeli (1 sn tepki) 50 km/h'te 27,67 m der. Ikisi de 'cubuk' fazinda
+# yazili; kanca saklanmiyor ama sinirsiz de sunulmuyor.
 #
 # NE SOYLENMIYOR:
 #  - Hicbir malzeme iddiasi yok. "Kot su kadar saniye dayanir" demiyoruz;
@@ -8008,7 +8030,6 @@ def _ekp_etiket(ad):
     geliyor. Ders 30'da bu kural konuldu."""
     def sy(x, n=1):
         return f"{x:.{n}f}".replace(".", ",")
-    hiz, mesafe, sure = None, None, None
     if ad == "an":
         return "KAZA BİR AN DEĞİL"
     if ad == "sure":
@@ -8019,7 +8040,7 @@ def _ekp_etiket(ad):
         return f"{EKP_V2:.0f} KM/H → {sy(sure)} SANİYE"
     if ad == "oran":
         _, do, to = ekp_oran()
-        return f"MESAFE ×{sy(do)} · SÜRE ×{sy(to)}"
+        return f"MESAFE ×{sy(do, 2)} · SÜRE ×{sy(to, 2)}"
     if ad == "bant":
         (t1, t2), _ = ekp_bant(EKP_V1)
         return f"{sy(t1)}–{sy(t2)} SANİYE"
@@ -8037,7 +8058,7 @@ def _ekp_aciklama(ad):
     if ad == "doksan":
         _, mesafe, _ = ekp_kayma(EKP_V2)
         ho, do, _ = ekp_oran()
-        return f"{sy(mesafe)} metre · hız ×{sy(ho)}, mesafe ×{sy(do)}"
+        return f"{sy(mesafe)} metre · hız ×{sy(ho, 2)}, mesafe ×{sy(do, 2)}"
     if ad == "oran":
         return "mesafe hızın karesiyle, süre doğrudan hızla"
     if ad == "bant":
@@ -8186,8 +8207,12 @@ def kare_ekipman3b(t):
     px, py, pw, ph = 62, 462, G - 124, 384
     d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 238),
                         outline=(92, 102, 112), width=4)
-    varsayim = (f"varsayım: kayma sürtünmesi μ {EKP_MU:.1f} "
-                f"(ölçülmedi) · düz kayma".replace(".", ","))
+    # "carpmada enerji kaybi yok" bagimsiz denetimin bulgusu: "50 km/h'ten
+    # kayma" demek, yere degdigin andaki hizin tam 50 oldugunu varsaymak.
+    # Dusus oncesi frenleme ve carpmanin kendisi sifir kabul ediliyor, yani
+    # butun sayilar UST SINIR. Ekranda yazmiyordu, artik yaziyor.
+    varsayim = (f"varsayım: μ {EKP_MU:.1f} (ölçülmedi) · düz kayma · "
+                f"çarpmada kayıp yok".replace(".", ","))
     s2.yazi(d, (px + 24, py + 12), varsayim, 24, (142, 150, 160))
     ic = px + 28
     genis = pw - 56
@@ -8236,16 +8261,24 @@ def kare_ekipman3b(t):
             d.rounded_rectangle([ic + 250, yy, ic + 250 + uz * olcek,
                                  yy + 42], 8, fill=renk)
             s2.yazi(d, (ic + 266, yy + 5), _sy(uz) + " m", 28, (16, 20, 26))
+        # KANCA SINIRLARIYLA BIRLIKTE. Bagimsiz denetim iki seyi yakaladi:
+        # (1) 13,78 ders 18'in DURMA mesafesi degil, yalniz FREN parcasi -
+        # tam modeli (1 sn tepki) 27,67 m. (2) Karsilastirma mu'ye bagli ve
+        # esik dersin KENDI bandinin icinde: mu > 7,0/9,81 = 0,714 olursa
+        # motosiklet senden SONRA duruyor. Ikisi de ekranda.
+        esik = DURMA_IVME / EKP_G
         s2.yazi(d, (ic, py + 216),
-                f"Motosikletin {_sy(fren)} metrede durduğu hızdan sen "
-                f"{_sy(kayma)} metre", 24, (176, 182, 190))
-        s2.yazi(d, (ic, py + 248),
-                "kayıyorsun: kumaşın asfalta tutuşu lastiğinki değil.", 24,
-                (176, 182, 190))
-        s2.yazi(d, (ic, py + 292), "Motosikletin freni "
-                + f"{DURMA_IVME:.0f} m/s² varsayımı (ders 18)".replace(".", ","),
-                24, (142, 150, 160))
-        s2.yazi(d, (ic, py + 324), "Sen yerde kalırken o önünde duruyor.",
+                f"Fren mesafesi TEPKİ HARİÇ. Ders 18'in tam modeli "
+                f"{_sy(EKP_V1 / 3.6 * 1.0 + fren)} m der.", 24,
+                (142, 150, 160))
+        s2.yazi(d, (ic, py + 252),
+                f"μ {_sy(EKP_MU)} ile sen {_sy(kayma - fren)} metre daha "
+                "uzun gidiyorsun. Ama bu", 24, (176, 182, 190))
+        s2.yazi(d, (ic, py + 284),
+                f"karşılaştırma μ {_sy(esik, 2)}'te ters dönüyor: "
+                f"μ {_sy(EKP_MU_UST)} olsa o senden", 24, (176, 182, 190))
+        s2.yazi(d, (ic, py + 316),
+                "sonra dururdu. İki sayı aynı mertebede — kesin olan bu.",
                 24, (236, 198, 70))
 
     elif gosterge == "iki":
@@ -8264,10 +8297,13 @@ def kare_ekipman3b(t):
                     _sy(uz) + " m · " + _sy(sn) + " sn", 28, (16, 20, 26))
         _, do, to = ekp_oran()
         s2.yazi(d, (ic, py + 216),
-                f"Hız {_sy(EKP_V2 / EKP_V1, 1)} kat. Mesafe {_sy(do)} kat, "
-                f"süre {_sy(to)} kat.", 24, (176, 182, 190))
+                f"Hız {_sy(EKP_V2 / EKP_V1, 2)} kat. Mesafe {_sy(do, 2)} kat, "
+                f"süre {_sy(to, 2)} kat.", 24, (176, 182, 190))
+        # "buyuyen asil sey sure" diyordu; bir satir yukarida mesafenin
+        # x3,24, surenin x1,80 buyudugu yaziyor. Daha cok buyuyen sey
+        # MESAFE - cumle kendi sayisini curutuyordu (bagimsiz denetim).
         s2.yazi(d, (ic, py + 248),
-                "İkisi aynı oranda büyümüyor — ve büyüyen asıl şey süre.",
+                "Mesafe daha hızlı büyüyor. Ama ekipmanın sınavı süre.",
                 24, (176, 182, 190))
         s2.yazi(d, (ic, py + 292),
                 f"{EKP_V2:.0f} km/h'te {_sy(t2)} saniye yerde kalıyorsun.",
@@ -8302,9 +8338,13 @@ def kare_ekipman3b(t):
                 (150, 155, 162))
         olcek = (genis - 330) / d_uzun
         for i, (ad, uz, sn, renk) in enumerate(
-                ((f"μ {_sy(EKP_MU_UST)} · iyi hal", d_kisa, t_kisa,
+                # "iyi hal / kotu hal" degil: modelden tureyen sey sure,
+                # iyilik degil. Yuksek mu kisa kayma ama sert asinma
+                # demek, ve o tercih bu dersin modelinde yok. Ayrica ayni
+                # panelde "EN IYI HAL" baska anlamda geciyor.
+                ((f"μ {_sy(EKP_MU_UST)} · kısa kayma", d_kisa, t_kisa,
                   (236, 198, 70)),
-                 (f"μ {_sy(EKP_MU_ALT)} · kötü hal", d_uzun, t_uzun,
+                 (f"μ {_sy(EKP_MU_ALT)} · uzun kayma", d_uzun, t_uzun,
                   (236, 150, 60)))):
             yy = py + 80 + i * 62
             s2.yazi(d, (ic, yy + 4), ad, 24, renk)
@@ -8328,20 +8368,26 @@ def kare_ekipman3b(t):
         _, d1, t1 = ekp_kayma(EKP_V1)
         _, d2, t2 = ekp_kayma(EKP_V2)
         (tk, tu), _ = ekp_bant(EKP_V1)
-        s2.yazi(d, (ic, py + 46), "DÖRT SATIR", 24, (150, 155, 162))
+        s2.yazi(d, (ic, py + 46), "BEŞ SATIR", 24, (150, 155, 162))
+        fren823 = (EKP_V1 / 3.6) ** 2 / (2 * EKP_G * math.tan(math.radians(40)))
         satirlar = (
             f"Kayma {_sy(tk)}–{_sy(tu)} saniye sürüyor: o süre boyunca",
             "yerinde durmayan şey korumuyor. Toka, fermuar, bileklik.",
-            f"Hız {_sy(EKP_V2 / EKP_V1, 1)} kat olunca süre de "
-            f"{_sy(t2 / t1)} kat: {_sy(t1)} sn → {_sy(t2)} sn.",
+            f"Hız {_sy(EKP_V2 / EKP_V1, 2)} kat olunca süre de "
+            f"{_sy(t2 / t1, 2)} kat: {_sy(t1)} sn → {_sy(t2)} sn.",
             "Bu sayılar DÜZ KAYMA. Takla bu hesabın dışında kalıyor.",
+            # Ders 30 "7 m/s2 seride 8,23 ile celisiyor" diye ilan
+            # ediyordu; ders 31 de etmeli (bagimsiz denetim).
+            f"Fren {DURMA_IVME:.0f} m/s² varsayımı; ders 23-29'un "
+            f"{EKP_G * math.tan(math.radians(40)):.2f}'üyle {_sy(fren823)} m."
+            .replace(".", ","),
         )
         for i, satir in enumerate(satirlar):
-            s2.yazi(d, (ic, py + 84 + i * 46), satir, 26,
+            s2.yazi(d, (ic, py + 84 + i * 42), satir, 26,
                     KREM if i < 2 else (176, 182, 190))
-        s2.yazi(d, (ic, py + 290),
+        s2.yazi(d, (ic, py + 296),
                 "Mesafeyi yol yutuyor. Süreyi ekipmanın yutuyor.", 28, YESIL)
-        s2.yazi(d, (ic, py + 332),
+        s2.yazi(d, (ic, py + 336),
                 f"{EKP_V1:.0f} km/h bile {_sy(t1)} saniye: kısa bir süre değil.",
                 24, (236, 198, 70))
 
