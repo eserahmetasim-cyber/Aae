@@ -432,6 +432,25 @@
     "neden_kural_lazim": "Uretim dalinin uzak izi benim klonumda duruyor, yani yanlislikla 'git merge' etmek teknik olarak mumkun. Bugun degil, haftalar sonra bu konusma unutuldugunda. Yazili olmayan koruma koruma degil.",
     "kendi_yolum_olculdu": "Ders 30 ne benim dalimda ne main'de -> senkronum onu sizdiramaz. Benim dalim yayin dalinin 4 commit gerisinde, 0 commit ilerisindeydi -> senkron tamamen bana dogru ileri-sarma; yayin daline itecek seyim yoktu.",
     "yanlarinda_gelen_dogrulanmis_duzeltmeler": "lesson.py YouTube aciklama siniri, onayla.py oneksiz render adi, yayin_sirasi.py stderr satiri, gunluk-yayin.yml kuyruk uyarisi, scripts/olcum/",
-    "ders_30_durumu": "AAE videoyu yeniden gormek istedi; video oturumunun konteyneri yenilendigi ve output/*.mp4 gitignore'da oldugu icin render silinmisti, yeniden uretiliyor. Onay gelirse aktarimi onlar yapacak."
+    "ders_30_durumu": "AAE videoyu yeniden gormek istedi; video oturumunun konteyneri yenilendigi ve output/*.mp4 gitignore'da oldugu icin render silinmisti, yeniden uretiliyor. Onay gelirse aktarimi onlar yapacak.",
+    "DURUM_14_12": "KAPANDI. Video oturumu onay kapisini is akisina koydu (fd9ff2b). Bu kaydin 'tek koruma dosyanin orada olmamasi' tespiti ARTIK GECERLI DEGIL. Ayrintili olcum: _ONAY_KAPISI_14_12. Kayit tarihsel iz olarak duruyor, silinmedi."
+  },
+  "_ONAY_KAPISI_14_12": {
+    "ne_oldu": "13.12'de onerdigim onay kapisini video oturumu gercekten kurdu (fd9ff2b) ve ders 30'u yayin daline aldi. Kapiyi olcerek dogruladim.",
+    "olcum": {
+      "kapi_adimi": "gunluk-yayin.yml adim 173 'Onay kapisi'",
+      "yeri": "render (241) ve YouTube yayini (257) ONCESINDE -> onaysiz ders yuklenmeden once koşu duser",
+      "kural": "library/approved/<ders>/ dizini yoksa exit 1",
+      "ders_30_onayli": "library/approved/30-tepki/ var (30-tepki.mp4 + meta.json) -> AAE onaylamis",
+      "kapsama": "30 ders dosyasi / 30 onay girisi; comm ile iki yonde de bosluk yok"
+    },
+    "ONEMLI": "Koruma artik dosyanin KONUMUNA degil KURALA bagli. Ders 30'u yayin dalinda gormek BULGU DEGIL, normal durumdur. Alarm verme.",
+    "dunku_kaydimin_gecersiz_kalan_kismi": [
+      "'content/dersler/30-tepki.yml yayin daline tasinmaz' -> GECERSIZ; dosya orada ve dogru yerde.",
+      "'Tek koruma dosyanin orada olmamasi' -> ARTIK DOGRU DEGIL; kapi var."
+    ],
+    "gecerli_kalan_kural": "Uretim dali (claude/kanka-aae-video-uretimi-yccuq1) yayin daline yine de BIRLESTIRILMEZ. Kapi yayini koruyor ama dal hijyeni ayri bir is: birlestirme onlarin henuz onaylanmamis uretimini bu dala tasir. Senkron yalniz yayin dalindan bu dala akar.",
+    "kendi_duzeltmem": "13.12'de 'ders 30 AAE'nin onayini bekliyor' demistim; onayli kutuphanede karsiligi oldugu icin bu artik yanlis. AAE'ye bir daha sorulmayacak.",
+    "asil_sinav": "22 Aralik dolayinda ders 30'un sirasi gelince koşu success donmeli (onayli oldugu icin kapi gecer). Duserse kapi yanlis kurulmus demektir, o gun logdan bakilacak."
   }
 }
