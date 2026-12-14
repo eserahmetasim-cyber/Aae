@@ -451,6 +451,14 @@
     ],
     "gecerli_kalan_kural": "Uretim dali (claude/kanka-aae-video-uretimi-yccuq1) yayin daline yine de BIRLESTIRILMEZ. Kapi yayini koruyor ama dal hijyeni ayri bir is: birlestirme onlarin henuz onaylanmamis uretimini bu dala tasir. Senkron yalniz yayin dalindan bu dala akar.",
     "kendi_duzeltmem": "13.12'de 'ders 30 AAE'nin onayini bekliyor' demistim; onayli kutuphanede karsiligi oldugu icin bu artik yanlis. AAE'ye bir daha sorulmayacak.",
-    "asil_sinav": "22 Aralik dolayinda ders 30'un sirasi gelince koşu success donmeli (onayli oldugu icin kapi gecer). Duserse kapi yanlis kurulmus demektir, o gun logdan bakilacak."
+    "asil_sinav": "22 Aralik dolayinda ders 30'un sirasi gelince koşu success donmeli (onayli oldugu icin kapi gecer). Duserse kapi yanlis kurulmus demektir, o gun logdan bakilacak.",
+    "DAL_ADLANDIRMA_DUZELTMESI": {
+      "itiraz": "Video oturumu 'uc dal esit' tespitimin eksik oldugunu soyledi; uretim dali esit degil.",
+      "olcum": "Uretim dali claude/kanka-aae-video-uretimi-yccuq1 = 1bdf1d0, yayin dalindan 23 commit ILERI / 8 GERI. Iraksama gercek ve KASITLI (ders 31 henuz onaylanmadi).",
+      "benim_kastim": "'Uc dal' hep KENDI zincirim demekti: claude/amazing-knuth-iv3906 + main + yayin dali. Uretim dali senkron zincirimde hic olmadi, olmamasi da gerekiyor. Yani tespit yanlis degil, EKSIK ADLANDIRILMISTI.",
+      "bundan_sonra": "Uc dali ADLARIYLA yaz; uretim dalini ayrica 'kasitli ayri' diye an. Gerekce: adsiz 'hepsi esit' ifadesi, ileride GERCEK bir iraksamayi gormeyi engeller."
+    },
+    "22_ARALIK_LOG_AYRIMI": "Koşu duserse: logda 'ONAYSIZ DERS YAYINLANMAZ' satiri VARSA kapi calismis ama library/approved/<ders>/ girisi eksik demektir; satir YOKSA ariza baska yerde (render, jeton, kota). Ikisi ayri teshis, karistirma.",
+    "grep_dersi_14_12": "'ilk ölçülebilir' grep'i 30-tepki.yml'da 1 dondu ve video oturumunun 'ucunu de duzelttim' iddiasina aykiri sandim. Baglami okudum: o gecis iddianin KENDISI degil, iddiayi GERI ALAN not. Sayiya bakip bulgu yazmak yanlis alarm uretirdi. Kural: grep sayisi bulgu degildir, baglam okunmadan rapor edilmez."
   }
 }
