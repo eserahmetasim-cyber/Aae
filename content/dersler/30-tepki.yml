@@ -36,7 +36,10 @@
 #      δ = 0,5 sn için tavan 3,5 m/s = 12,6 km/h. Gerçek hızlarda
 #      50'de +8,0 · 70'te +8,9 · 90'da +9,5 · 110'da +9,9 km/h.
 #
-# İZLEYİCİNİN KENDİ ÖLÇEBİLECEĞİ TEK SAYI (seride ilk kez):
+# İZLEYİCİNİN KENDİ ÜZERİNDE ÖLÇEBİLECEĞİ SAYI:
+# ('seride ilk ölçülebilir sayı' DEĞİL — ders 13 zaten izleyiciye
+#  saniye saydırıyor: 'bin bir, bin iki'. Buradaki fark, ölçülen şeyin
+#  yolda değil SENDE olması.)
 # cetvel testi, t = √(2d/g) — saf kinematik, kaynak gerekmiyor.
 #   15 cm → 0,17 sn · 20 → 0,20 · 25 → 0,23 · 30 → 0,25 · 35 → 0,27 ·
 #   40 cm → 0,29 sn
@@ -211,7 +214,7 @@ youtube:
     fren donanımı değil. Eşiğin söylediği tek şey, 60,5'in üstünde
     donanımın da ciddi metre getirdiği.
 
-    4) KENDİNİ ÖLÇ — SERİDE İLK ÖLÇEBİLECEĞİN SAYI
+    4) KENDİNİ ÖLÇ — CETVEL TESTİ
     Biri cetveli dikine tutsun, haber vermeden bıraksın. Yakaladığın
     santim: t = √(2d/g)
 
@@ -319,7 +322,7 @@ instagram:
     (4,17 / 3,44 m), 90'da fren (7,50 / 11,16 m). METRE karşılaştırması
     bu, maliyet değil.
 
-    5) KENDİNİ ÖLÇ 📏 (seride ilk ölçülebilir sayı)
+    5) KENDİNİ ÖLÇ 📏
     Biri cetveli haber vermeden bıraksın: t = √(2d/g)
     20 cm 0,20 · 30 cm 0,25 · 40 cm 0,29 sn
     AMA BU TABAN: el hazır, uyaran belli, karar yok. Yolda 1,0
@@ -344,7 +347,7 @@ instagram:
     mesafeler kısalır. Fren kurulma süresini saymıyorum. Yorgunluk ve
     telefona rakam vermiyorum: kaynak yok.
 
-    Genel bilgilendirmedir.
+    Genel bilgilendirmedir, birebir eğitim yerine geçmez.
 
     @aae_motorcycle
     #motosiklet #motosikleteğitimi #tepkisüresi #durmamesafesi #frenmesafesi #güvenlisürüş #yolokulu #sürüşeğitimi

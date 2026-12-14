@@ -7085,8 +7085,9 @@ def kare_stabilize3b(t):
 # Serinin EN COK KULLANILAN, hic INCELENMEMIS varsayimi. "tepki" ders 08,
 # 18, 19, 20, 21, 26, 27 ve 29'da geciyor; sekizinde de 1 saniye
 # varsayiliyor, hicbirinde o saniyenin ne oldugu sorulmuyor. Bu ders onu
-# soruyor ve - seride ilk kez - izleyicinin KENDI olcebilecegi bir sayiya
-# bagliyor.
+# soruyor ve izleyicinin KENDI UZERINDE olcebilecegi bir sayiya bagliyor.
+# ('seride ilk olculebilir sayi' demistim, YANLIS: ders 13 zaten izleyiciye
+#  saniye saydiriyor. Fark, olculen seyin yolda degil sende olmasi.)
 #
 # IKI VARSAYIM, IKISI DE EKRANDA:
 #   tepki suresi T = 1,0 sn       (olculmedi, seri boyunca sabit)
