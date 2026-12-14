@@ -43,3 +43,18 @@ RMS std > 4 dB. Hepsi ölçümle konuldu, kulakla değil — `aae_okul`
 uygulanabilir: `make_training_video.sh`'deki `loudnorm` zinciri
 dinamiği geri eziyorsa orada görünür (LRA=11 ile 3,7 dB, LRA=16
 ile 4,2 dB — bu yüzden LRA 16'ya çıktı).
+
+## Ders 31 (ekipman)
+
+| betik | ne ölçüyor | neyi yakaladı |
+|---|---|---|
+| `hes31.py` | kayma yolu ve kayma **süresi**ni `sahne3b`'den bağımsız yeniden hesaplar; μ duyarlılığını da basar | oranların (×3,24 ve ×1,80) μ'den bağımsız olduğunu — dersin omurgası bu yüzden varsayıma bağlı değil |
+| `tam31.py` | donuk kare taraması (0,5 sn adım, 3B bandı), fazlar arası piksel farkı, yerleşim bandı | — (ilk koşuda temiz: en düşük ardışık fark 3144 px, en düşük faz farkı %5,4) |
+
+```
+python3 scripts/olcum/hes31.py
+python3 scripts/olcum/tam31.py
+```
+
+`hes31.py` dışarıdan hiçbir şey okumuyor: formülü sıfırdan kuruyor ki
+`sahne3b`'deki bir hata buradan da geçmesin.

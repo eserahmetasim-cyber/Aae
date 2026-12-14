@@ -1,0 +1,74 @@
+{
+  "klasor": "31-ekipman",
+  "ders_no": 31,
+  "slug": "ekipman",
+  "seri": "MOTOSİKLET YOL OKULU",
+  "baslik": "Kaza Bir An Değil",
+  "alt_baslik": "50 km/h'ten kayma 2,4 saniye sürer",
+  "handle": "@aae_motorcycle",
+  "video": "31-ekipman.mp4",
+  "kaynak_render": "output/2026-12-14_ders31_ekipman_v1.mp4",
+  "muzik": "assets/muzik/aae_yol.mp3",
+  "muzik_ses": 0.36,
+  "kaynak_ses": 0.012,
+  "onay_tarihi": "2026-12-14T08:10:00+00:00",
+  "durum": "onaylandi",
+  "adimlar": [
+    {
+      "t": 4.0,
+      "bitis": 12.0,
+      "metin": "1 · Kaza bir an değil: 50'den kayma 2,4 saniye"
+    },
+    {
+      "t": 12.0,
+      "bitis": 20.0,
+      "metin": "2 · Fren 13,8 m (tepki hariç), kayma 16,4 m"
+    },
+    {
+      "t": 20.0,
+      "bitis": 28.0,
+      "metin": "3 · 90'da süre 4,2 saniye, yol 53 metre"
+    },
+    {
+      "t": 28.0,
+      "bitis": 36.0,
+      "metin": "4 · Mesafe hızın karesiyle, süre hızla büyür"
+    },
+    {
+      "t": 36.0,
+      "bitis": 45.0,
+      "metin": "5 · Rakam değil bant: 1,8 ile 3,5 saniye arası"
+    },
+    {
+      "t": 45.0,
+      "bitis": 55.0,
+      "metin": "6 · Süre boyunca yerinde durmayan şey korumaz"
+    }
+  ],
+  "youtube": {
+    "baslik": "Kaza Bir An Değil — Kayma 2,4 Saniye Sürer | Yol Okulu #31",
+    "aciklama": "Kazayı bir AN olarak düşünüyoruz: bir darbe, sonra bitti. Değil. Yere\ndeğdikten sonra kayıyorsun, ve kayma ölçülebilir bir SÜRE. Bu dersin\ntamamı o sürenin ne kadar olduğu ve neyin o süre boyunca yerinde durmak\nzorunda olduğu üzerine.\n\nHESABIN TAMAMI TEK VARSAYIMDAN TÜRÜYOR\n\nTek varsayım ekranda yazılı: ekipmanla asfalt arasındaki kinetik sürtünme\nkatsayısı μ = 0,6. Gerisi fizik:\n\n  yavaşlama    a = μ·g = 5,886 m/s²\n  kayma yolu   d = v²/(2a)\n  kayma süresi t = v/a\n\nMesafe formülü yeni değil — ders 18, 29 ve 30 aynısını kullanıyor. Yeni\nolan İKİNCİ satır: seride ilk kez YAVAŞLAYAN bir olayın süresini\nölçüyoruz. (Ders 13 ve 15 de saniye türetiyor ama sabit hızda; ders 30\ntepki süresini veri olarak alıp mesafeye çeviriyordu.)\n\n  30 km/h →  5,9 metre · 1,42 saniye\n  50 km/h → 16,4 metre · 2,36 saniye\n  70 km/h → 32,1 metre · 3,30 saniye\n  90 km/h → 53,1 metre · 4,25 saniye\n\nMOTOSİKLET SENDEN ÖNCE DURUYOR\n\nAynı hızdan: motosiklet frenle 13,8 metrede durur, sen kayarak 16,4\nmetre gidersin. Yani o önünde durmuş olur, sen hâlâ yerdesindir. Kazanın\n\"motosiklete ne oldu\" sorusu olmadığını söyleyen en kısa cümle.\n\nBu karşılaştırmanın İKİ SINIRI var ve ikisi de videoda yazılı. Birincisi:\n13,8 metre ders 18'in DURMA mesafesi değil, yalnız FREN parçası — ders\n18 bir saniye de tepki ekliyor ve 50 km/h için 27,7 metre diyor.\nİkincisi: karşılaştırma μ'ye bağlı ve eşik μ = 7,0/9,81 = 0,714, yani\nbu dersin kendi ilan ettiği bandın İÇİNDE. μ 0,8 olsa motosiklet 13,8,\nsen 12,3 metre giderdin — o senden sonra dururdu. Kesin olan tek şey\niki sayının aynı mertebede olması.\n\nSerinin fren varsayımı da tek değil: ders 08/18/19/30'da 7,0 m/s²,\nders 23 ve 29'da g·tan40° = 8,23. 8,23 ile motosiklet 11,7 metrede\ndurur. Yani \"13,8\" rakamı serinin kendi içinde 11,7 ile 27,7 arasında\noynuyor; videoda bu da yazılı.\n\nİKİ ÖLÇEK AYNI DEĞİL\n\n50'den 90'a çıkınca hız 1,8 kat olur. Mesafe 3,24 kat büyür — hızın\nkaresiyle. Süre ise 1,8 kat — doğrudan hızla. İkisi aynı oranda\nbüyümüyor ve bu fark önemli: mesafeyi yol yutuyor, süreyi üzerindeki\nşey yutuyor.\n\nRAKAM DEĞİL, BANT\n\nμ = 0,6 bir varsayım ve bütün mutlak sayılar ona bağlı. Dürüst olalım:\nμ 0,4 ise 50 km/h'ten kayma 3,54 saniye ve 24,6 metre; μ 0,8 ise\n1,77 saniye ve 12,3 metre. Yani elimizdeki şey bir nokta değil, bir\nbant: 1,8 ile 3,5 saniye arası.\n\nAma dersin omurgası μ'den BAĞIMSIZ. ×3,24 ve ×1,80 oranlarında μ\nsadeleşiyor — hangi sayıyı koyarsan koy o iki oran aynı kalıyor.\nVideoda bunu gizlemiyoruz, bandı ekranda gösteriyoruz.\n\nNE SÖYLEMİYORUZ\n\nHiçbir malzeme iddiası yok. \"Kot şu kadar saniye dayanır\" demiyoruz,\nçünkü kaynak olmadan söylenemez. Ekranda yalnızca mantıksal sonuç var:\nüzerindeki şey bu sürenin TAMAMI boyunca yerinde durmak zorunda.\nTokası açılan kask, fermuarı çekilmemiş mont, bileklikten kayan eldiven\no sürenin başında terk ediyor.\n\nTakla da hesabın dışında. Bütün sayılar düz kayma varsayıyor, yani en\niyi hâl. Gerçek bir düşüşte dönüyorsun, ve dönerken kayma mesafesi de\nsüresi de bu hesabın söylediği şey olmuyor.\n\nSayılar ayrıca ÜST SINIR: \"50 km/h'ten kayma\" demek, yere değdiğin\nandaki hızının tam 50 olduğunu varsaymak. Düşüş öncesi frenleme ve\nçarpmanın kendisinde harcanan enerji sıfır sayılıyor. Varsayım satırında\n\"çarpmada kayıp yok\" diye yazıyor.\n\nMarka yok, fiyat yok, \"şunu al\" yok. Ders ölçüyü veriyor; kararı sen\nveriyorsun.\n\n0:04 Kaza bir an değil, bir süre\n0:12 Fren 13,8 m (tepki hariç), kayma 16,4 m\n0:20 90 km/h: 4,2 saniye, 53 metre\n0:28 Mesafe karesiyle, süre hızla\n0:36 Rakam değil bant: 1,8-3,5 saniye\n0:45 O süre boyunca yerinde durmalı\n\nBu videodaki her sayı tek bir varsayımdan türüyor ve varsayım ekranda\nyazılı. Dış kaynak rakamı kullanılmıyor.\n\nMOTOSİKLET YOL OKULU — her gün bir ders.",
+    "etiketler": [
+      "motosiklet",
+      "koruyucu ekipman",
+      "kask",
+      "motosiklet güvenliği",
+      "sürüş teknikleri",
+      "yol okulu",
+      "motosiklet dersleri",
+      "kayma mesafesi",
+      "fizik",
+      "aae"
+    ],
+    "kategori": "2",
+    "gizlilik": "private"
+  },
+  "instagram": {
+    "caption": "KAZA BİR AN DEĞİL — 50 km/h'ten kayma 2,4 saniye sürer.\n\nKazayı bir an olarak düşünüyoruz: bir darbe, sonra bitti. Değil. Yere\ndeğdikten sonra kayıyorsun ve kayma ölçülebilir bir SÜRE.\n\nTek varsayım ekranda yazılı: ekipmanla asfalt arasındaki kinetik\nsürtünme katsayısı μ = 0,6. Gerisi fizik:\n\n• yavaşlama a = μ·g = 5,886 m/s²\n• kayma yolu d = v²/(2a)\n• kayma süresi t = v/a\n\n50 km/h → 16,4 metre · 2,36 saniye\n90 km/h → 53,1 metre · 4,25 saniye\n\nMOTOSİKLET SENDEN ÖNCE DURUYOR. Aynı hızdan motosiklet frenle 13,8\nmetrede durur, sen kayarak 16,4 metre gidersin. O önünde durmuş olur,\nsen hâlâ yerdesindir.\n\nBu karşılaştırmanın iki sınırı var, ikisi de videoda yazılı: 13,8 metre\nders 18'in DURMA mesafesi değil, yalnız fren parçası (tam modeli 50'de\n27,7 m der). Ve eşik μ = 0,714, yani bandın İÇİNDE: μ 0,8 olsa o senden\nsonra dururdu. Kesin olan, iki sayının aynı mertebede olması.\n\nİKİ ÖLÇEK AYNI DEĞİL. 50'den 90'a hız 1,8 kat olur. Mesafe 3,24 kat —\nhızın karesiyle. Süre 1,8 kat — doğrudan hızla. Mesafeyi yol yutuyor,\nsüreyi üzerindeki şey yutuyor.\n\nRAKAM DEĞİL BANT. μ 0,4 ise 3,54 saniye, μ 0,8 ise 1,77 saniye. Yani\nbir nokta değil, 1,8 ile 3,5 saniye arası bir bant. Ama ×3,24 ve ×1,80\noranlarında μ sadeleşiyor: hangi sayıyı koyarsan koy o iki oran aynı\nkalıyor. Bandı ekranda gösteriyoruz.\n\nNE SÖYLEMİYORUZ: hiçbir malzeme iddiası yok. \"Kot şu kadar dayanır\"\ndemiyoruz, kaynak olmadan söylenemez. Ekranda yalnızca mantıksal sonuç\nvar: üzerindeki şey bu sürenin tamamı boyunca yerinde durmak zorunda.\nTokası açılan kask, fermuarı çekilmemiş mont, bileklikten kayan eldiven\no sürenin başında terk ediyor.\n\nTakla da hesabın dışında: bütün sayılar düz kayma varsayıyor, yani en\niyi hâl. Sayılar ayrıca üst sınır — yere değdiğin andaki hızın tam 50\nkabul ediliyor, çarpmada kayıp yok.\n\nMarka yok, fiyat yok. Ders ölçüyü veriyor, kararı sen veriyorsun.\n\nMesafeyi yol yutar, süreyi ekipmanın.\n\n@aae_motorcycle\n#motosiklet #koruyucuekipman #kask #kaymamesafesi #motosikleteğitimi #yolokulu #güvenlisürüş #sürüşeğitimi",
+    "feed_de_paylas": true,
+    "kapak_url": ""
+  },
+  "genislik": 1080,
+  "yukseklik": 1920,
+  "sure_sn": 55.0
+}
