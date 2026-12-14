@@ -8426,7 +8426,12 @@ def kare_ekipman3b(t):
         _, d1, t1 = ekp_kayma(EKP_V1)
         _, d2, t2 = ekp_kayma(EKP_V2)
         (tk, tu), _ = ekp_bant(EKP_V1)
-        s2.yazi(d, (ic, py + 46), "BEŞ SATIR", 24, (150, 155, 162))
+        # "BES SATIR" diyordu: dongu bes satir ciziyor ama kapanis
+        # satirlari 44 px asagida, satir araligi 42 px - yani izleyici
+        # kesintisiz YEDI satir goruyor, etiket yanlis sayiyordu. Serinin
+        # diger etiketleri de sayi degil, icerik tarif ediyor.
+        s2.yazi(d, (ic, py + 46), "KURAL · VE NE SÖYLEMEDİĞİ", 24,
+                (150, 155, 162))
         fren823 = (EKP_V1 / 3.6) ** 2 / (2 * EKP_G * math.tan(math.radians(40)))
         satirlar = (
             f"Kayma {_sy(tk)}–{_sy(tu)} saniye sürüyor: o süre boyunca",
