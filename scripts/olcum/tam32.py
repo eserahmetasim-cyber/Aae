@@ -65,6 +65,46 @@ print(f"  en dusuk faz farki: {en_az[0]} piksel (%{100*en_az[0]/toplam:.1f}) "
       f"— {en_az[1]} / {en_az[2]}")
 print("  FAZLAR AYRISMIYOR" if 100 * en_az[0] / toplam < 3.0 else "  fazlar ayrisiyor")
 
+# ---------------------------------------------------------------------------
+# ADIM YAZISI KUTUSUNUN USTU SABIT DEGIL.
+# Ilk surum burada 1302 yaziyordu. make_training_video.sh kutuyu
+#   A_Y = 1920 - ALT_H(140) - 320 - satir * punto * 1,3   ·   ust = A_Y - 22
+# noktasina koyuyor, yani SATIR SAYISINA gore kayiyor: iki satirda 1313-1326,
+# UC SATIRDA 1235. Ders 32'nin 4. ve 5. adimi uc satir. 1302'ye gore olcen
+# kontrol "pay 13 px" diyordu, gercekte kutu 1235'ten basliyor ve rozeti
+# (1212-1258) 17 saniye boyunca ortuyordu. Artik esik plandan okunuyor.
+import tempfile
+import lesson as _lesson
+
+_d = _lesson.yukle("content/dersler/32-siluet.yml")
+_plan = _lesson.metinleri_yaz(_d, tempfile.mkdtemp())
+KUTU_UST = {}
+for _a in _plan["adimlar"]:
+    _ust = int(1920 - 140 - 320 - _a["satir"] * _a["punto"] * 1.3) - 22
+    KUTU_UST[float(_a["t"])] = _ust
+EN_UST = min(KUTU_UST.values())
+print("\n== ADIM YAZISI KUTUSU ==")
+for _t in sorted(KUTU_UST):
+    print(f"  t={_t:4.1f}  kutu ust kenar y={KUTU_UST[_t]}")
+print(f"  EN YUKARI CIKAN KUTU: y={EN_UST}")
+
+print("\n== KAMERA ROZETI (ciziliyor mu, kutunun altinda mi) ==")
+# Rozetin cercevesi (120,130,140); plakasi koyu. Kodda nerede yazdigina
+# degil, karede nerede CIKTIGINA bakiyoruz.
+_k = kare(30.0)
+_cer = (np.abs(_k - np.array([120, 130, 140])).sum(axis=2) < 8)
+_cer[:, 700:] = False
+_cer[:900] = False
+if not _cer.any():
+    print("  ROZET BULUNAMADI")
+else:
+    _sy = np.nonzero(_cer.any(axis=1))[0]
+    _sx = np.nonzero(_cer.any(axis=0))[0]
+    _pay = EN_UST - int(_sy.max())
+    print(f"  rozet y {_sy.min()}-{_sy.max()} x {_sx.min()}-{_sx.max()} "
+          f"· en yukari cikan kutuya pay {_pay} px"
+          + ("" if _pay > 0 else "  <- ADIM KUTUSU ROZETI ORTUYOR"))
+
 print("\n== YERLESIM BANDI (icerik y 300-1300) ==")
 # Ilk surum "satir 300 ile ayni mi" diye bakiyordu ve yolun kendisini de
 # sayiyordu: her t icin dizinin son satirini basiyor, yani hicbir sey
@@ -82,7 +122,10 @@ for t in (6.0, 14.0, 22.0, 30.0, 38.0, 48.0):
         continue
     sat = np.nonzero(f.any(axis=1))[0]
     sut = np.nonzero(f.any(axis=0))[0]
-    pay = 1302 - int(sat.max())
+    pay = EN_UST - int(sat.max())
+    # Golgenin alt ucu kutunun arkasinda kalabilir - bilgi kaybi yok,
+    # kutu zaten dolu. Yazi ve panel icin ayni sey gecerli DEGIL; onlar
+    # icin rozet kontrolu ve tasma32.py bakiyor.
     print(f"  t={t:4.1f}  motosiklet+golge y {sat.min()}-{sat.max()} "
-          f"x {sut.min()}-{sut.max()} · adim yazisina pay {pay} px"
-          + ("" if pay > 0 else "  <- CAKISIYOR"))
+          f"x {sut.min()}-{sut.max()} · en yukari cikan kutuya pay {pay} px"
+          + ("" if pay > 0 else "  (golge kutunun arkasinda - kabul)"))

@@ -8773,12 +8773,17 @@ def kare_siluet3b(t):
     # KAMERA ROZETI - BU DERSTE ZORUNLU. Serinin kamerasi 7 metre
     # yukarida; surucunun gozu ~1,2 m, yol seviyesinde. Bu kareden
     # acisal mesafe iddiasi OKUNMAZ, okunmasin diye yaziyor.
+    # Y=1150: adim yazisi kutusunun ustu SABIT DEGIL. make_training_video.sh
+    # kutuyu 1920-140-320-satir*punto*1,3 noktasina koyuyor; iki satirda
+    # ust kenar 1313-1326, UC SATIRDA 1235. Bu derste 4. ve 5. adim uc
+    # satir, yani rozet 1212'de dursaydi 17 saniye boyunca kutunun altinda
+    # kalirdi (ilk surumde kaldi da). 1196 + 39 px pay = 1235.
     rozet = "takip kamerası — sürücünün gözü değil"
     fo = s2.font(24)
     rw = d.textlength(rozet, font=fo)
-    d.rounded_rectangle([54, 1212, 54 + rw + 32, 1258], 10,
+    d.rounded_rectangle([54, 1150, 54 + rw + 32, 1196], 10,
                         fill=(0, 0, 0, 206), outline=(120, 130, 140), width=2)
-    s2.yazi(d, (70, 1216), rozet, 24, (176, 182, 190))
+    s2.yazi(d, (70, 1154), rozet, 24, (176, 182, 190))
 
     # --- ust etiket ---------------------------------------------------------
     ust_renk = TURUNCU if anahtar in ("goruyor", "buyume") else KIRMIZI
