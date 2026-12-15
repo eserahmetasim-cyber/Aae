@@ -1,5 +1,5 @@
 {
-  "guncelleme": "2026-12-14T08:10:00+00:00",
+  "guncelleme": "2026-12-15T09:46:03+00:00",
   "dersler": [
     {
       "klasor": "01-acil-fren",
@@ -278,6 +278,15 @@
       "video": "library/approved/31-ekipman/31-ekipman.mp4",
       "meta": "library/approved/31-ekipman/meta.json",
       "onay_tarihi": "2026-12-14T08:10:00+00:00",
+      "durum": "onaylandi"
+    },
+    {
+      "klasor": "32-siluet",
+      "ders_no": 32,
+      "baslik": "Seni Gördü, Uzak Sandı",
+      "video": "library/approved/32-siluet/32-siluet.mp4",
+      "meta": "library/approved/32-siluet/meta.json",
+      "onay_tarihi": "2026-12-15T09:46:03+00:00",
       "durum": "onaylandi"
     }
   ]
