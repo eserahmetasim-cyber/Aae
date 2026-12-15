@@ -8457,6 +8457,523 @@ def kare_ekipman3b(t):
     return im
 
 
+# -----------------------------------------------------------------------------
+# DERS 32 - SILUET: "Seni gordu, uzak sandi"
+# -----------------------------------------------------------------------------
+# 31 dersin 31'i SENIN ne yaptigini anlatiyordu. Bu ders ilk kez
+# KARSIDAKININ seni nasil gordugunu olcuyor.
+#
+# TEK ARAC: kucuk aci yaklasimi.    aci = genislik / mesafe
+# Iki varsayim, ikisi de ekranda: gorunen genislik moto 0,8 m, araba 1,8 m.
+#
+# KAMERA UYARISI - BU DERSTE KRITIK. Serinin kamerasi 7 metre yukarida,
+# takip goruntusu. SURUCUNUN GOZU DEGIL (~1,2 m, yol seviyesinde). O yuzden
+# bu kareden acisal mesafe iddiasi OKUNAMAZ ve okunmasin diye rozet var.
+#
+# AMA AYNI MESAFEDEKI IKI GENISLIK PERSPEKTIFTE DURUSTTUR: ikisi de ayni
+# derinlikte oldugu icin ekran oranlari tam 1,8/0,8 = 2,25 cikiyor, hem de
+# kameradan bagimsiz (olculdu: z = 3, 4, 5, 6, 7,5 m'de oran 2,2500).
+# O yuzden YOLA yalnizca iki GENISLIK cubugu boyaniyor, mesafe cubugu degil.
+#
+# MESAFE KARSILASTIRMALARI PANELE AIT. Panel y 462-846'yi kapatiyor, yani
+# yolda gorunur bant z ~2-9 m; 40 ve 90 metre oraya hic sigmiyor. Serinin
+# kendi kurali da zaten bunu soyluyor (ders 18, 29, 30, 31): perspektif
+# uzunluk hakkinda yalan soyler, cubuk soylemez.
+SIL_W_MOTO, SIL_W_ARABA = 0.8, 1.8          # m - VARSAYIM, ekranda yazili
+SIL_W_MOTO_ALT, SIL_W_MOTO_UST = 0.7, 0.9
+SIL_W_AR_ALT, SIL_W_AR_UST = 1.7, 1.9
+SIL_BOSLUK_SN = 6.0                          # ders 28'in varsayimi
+SIL_V = 90.0                                 # bosluk fazinin ornek hizi
+SIL_X, SIL_H, SIL_D = 2.0, 7.0, 17.0         # ekipman sahnesiyle ayni kadraj
+SIL_HZ, SIL_FOV = 6.0, 32.0
+SIL_ILERI = 0.9
+SIL_SERIT = FREN_SERIT                       # sag seritte; orta cizgide ASLA
+
+
+def sil_k():
+    """Acisal buyukluk carpani: esit aci icin d_araba = k x d_moto."""
+    return SIL_W_ARABA / SIL_W_MOTO
+
+
+def sil_k_bant():
+    """Genislikler bantta gezerken carpanin alt/ust siniri."""
+    return (SIL_W_AR_ALT / SIL_W_MOTO_UST, SIL_W_AR_UST / SIL_W_MOTO_ALT)
+
+
+def sil_kalan_sn():
+    """Surucunun BIRAKTIGINI SANDIGI 6 saniyeden geriye kalan.
+
+    HIZ SADELESIYOR: gercek esik = 6 x v / k, kalan sure = (6 x v / k) / v.
+    Yani her hizda ayni sayi. Bu dersin mu'den bagimsiz orani budur."""
+    return SIL_BOSLUK_SN / sil_k()
+
+
+def sil_kalan_bant():
+    alt, ust = sil_k_bant()
+    return (SIL_BOSLUK_SN / ust, SIL_BOSLUK_SN / alt)
+
+
+def sil_bosluk(kmh):
+    """(niyet_m, gercek_m, kalan_sn) - surucunun niyeti ve gercegi."""
+    v = kmh / 3.6
+    niyet = SIL_BOSLUK_SN * v
+    gercek = niyet / sil_k()
+    return niyet, gercek, gercek / v
+
+
+def sil_buyume_orani():
+    """Yaklasmanin fark edildigi mesafenin orani - ESIKTEN BAGIMSIZ.
+
+    d(aci)/dt = genislik x hiz / mesafe^2. Fark edilmek icin bu buyume
+    hizinin bir k esigini gecmesi gerekiyor; esigi BILMIYORUM. Gerek de
+    yok, cunku cozunce sadelesiyor:
+        d_farkedis = sqrt(genislik x hiz / k)
+        oran = sqrt(0,8 / 1,8) = 2/3
+    Bu, 2,25'ten AYRI bir mekanizma (duragan buyukluk degil, buyume hizi).
+    Carpilmazlar; ekranda da ayri fazdalar."""
+    return math.sqrt(SIL_W_MOTO / SIL_W_ARABA)
+
+
+def sil_buyume_bant():
+    return (math.sqrt(SIL_W_MOTO_ALT / SIL_W_AR_UST),
+            math.sqrt(SIL_W_MOTO_UST / SIL_W_AR_ALT))
+
+
+# (gosterge, yoldaki genislik cubuklari var mi)
+SIL_NOKTA = {
+    "goruyor": ("aci",      False),
+    "oran":    ("genislik", True),
+    "mesafe":  ("tablo",    True),
+    "bosluk":  ("bosluk",   False),
+    "buyume":  ("buyume",   False),
+    "kural":   ("kural",    False),
+}
+SIL_FAZ = [(4.0, "goruyor")]
+
+
+def sil_faz_ayarla(metin):
+    """'4:goruyor, 12:oran, ...' -> SIL_FAZ"""
+    global SIL_FAZ
+    if not metin:
+        return
+    f = []
+    for parca in metin.split(","):
+        parca = parca.strip()
+        if not parca:
+            continue
+        z, _, ad = parca.partition(":")
+        ad = ad.strip()
+        if ad not in SIL_NOKTA:
+            raise SystemExit(f"HATA: bilinmeyen siluet noktasi '{ad}'")
+        f.append((float(z), ad))
+    if f:
+        SIL_FAZ = sorted(f)
+
+
+def sil_evre(t):
+    ad, bas = SIL_FAZ[0][1], SIL_FAZ[0][0]
+    for z, a in SIL_FAZ:
+        if t >= z:
+            ad, bas = a, z
+    return ad, bas
+
+
+def sil_faz_sonu(bas):
+    for z, _ in SIL_FAZ:
+        if z > bas:
+            return z
+    return bas + 10.0
+
+
+def sil_yol(t):
+    """t aninda alinmis yol (m) - SAF, birikimli global yok.
+
+    Ders 29'da yol birikimli bir global'di ve olcumu kirletmisti: kare
+    fonksiyonu saf olmayinca iki kareyi kiyaslayan denetimler yaniliyordu.
+    Burada hiz sabit (sahne boyunca SIL_V_YOL), yani kapali formul."""
+    return (SIL_V_YOL / 3.6) * t
+
+
+SIL_V_YOL = 60.0        # yolun akis hizi (km/h) - sahne boyunca sabit
+
+
+def _sil_etiket(ad):
+    def sy(x, n=1):
+        return f"{x:.{n}f}".replace(".", ",")
+    if ad == "goruyor":
+        return "SENİ GÖRDÜ"
+    if ad == "oran":
+        return f"GENİŞLİK ORANI ×{sy(sil_k(), 2)}"
+    if ad == "mesafe":
+        return "40 m → 90 m GİBİ"
+    if ad == "bosluk":
+        return f"6 SANİYE → {sy(sil_kalan_sn(), 1)} SANİYE"
+    if ad == "buyume":
+        return "ÜÇTE İKİSİNDE"
+    return "GÖRDÜ, UZAK SANDI"
+
+
+def _sil_aciklama(ad):
+    def sy(x, n=1):
+        return f"{x:.{n}f}".replace(".", ",")
+    if ad == "goruyor":
+        return "sorun görmemesi değil — ne kadar uzak sanması"
+    if ad == "oran":
+        return f"{sy(SIL_W_MOTO)} m ve {sy(SIL_W_ARABA)} m · aynı mesafede"
+    if ad == "mesafe":
+        return "açı = genişlik / mesafe"
+    if ad == "bosluk":
+        return "her hızda aynı — hız sadeleşiyor"
+    if ad == "buyume":
+        return "yaklaştığın da geç anlaşılır"
+    return "dar olmanı değiştiremezsin"
+
+
+def _sil_cubuk(s, x0, x1, z0, z1, renk):
+    """Asfaltin uzerine olculmus genislik cubugu. z0 kelepcelendi:
+    kameranin ARKASINDA kose birakan poligon ters yansiyip ekrani boyar
+    (ders 29, 30 ve 31'de olculdu)."""
+    z0 = max(z0, -15.8)
+    if z1 <= z0:
+        return
+    s.yuzey([[x0, 0.05, z0], [x1, 0.05, z0], [x1, 0.05, z1], [x0, 0.05, z1]],
+            renk, isiksiz=True, katman=2)
+
+
+def kare_siluet3b(t):
+    """Yola boyanmis iki GENISLIK cubugu; mesafe iddiasi panelde."""
+    anahtar, faz_bas = sil_evre(t)
+    gosterge, cubuk_var = SIL_NOKTA[anahtar]
+    etiket = _sil_etiket(anahtar)
+    aciklama = _sil_aciklama(anahtar)
+
+    def _sy(x, n=1):
+        """Turkce ondalik. Yalniz SAYIYA uygulaniyor ki cumle sonundaki
+        nokta virgule donmesin (ders 29'da donmustu)."""
+        return f"{x:.{n}f}".replace(".", ",")
+
+    yol = sil_yol(t)
+    gok, cim, asfalt = _palet()
+    im = Image.new("RGB", (G, Y), gok)
+    d = ImageDraw.Draw(im, "RGBA")
+    s = Sahne()
+
+    kay = yol % 8.0
+    tek_aci = (yol / adv_motor.ON_R) % (2 * math.pi)
+
+    # --- zemin --------------------------------------------------------------
+    # Yol DUZ: bu derste viraj yok. Zemin kameranin ONUNDEN basliyor
+    # (z=-16,2); kosesi arkada kalan poligon ters yansir.
+    z = -16.2
+    while z < 600:
+        z2 = z + (4.0 if z < 60 else (18.0 if z < 160 else 70.0))
+        s.yuzey([[-95, 0, z], [95, 0, z], [95, 0, z2], [-95, 0, z2]], cim,
+                katman=0)
+        s.yuzey([[-4.2, 0.01, z], [4.2, 0.01, z], [4.2, 0.01, z2],
+                 [-4.2, 0.01, z2]], asfalt, katman=1)
+        z = z2
+    for yan in (-1, 1):
+        zz = -16.2
+        while zz < 260:
+            z2 = zz + 6.0
+            s.yuzey([[yan * 4.0, 0.02, zz], [yan * 3.84, 0.02, zz],
+                     [yan * 3.84, 0.02, z2], [yan * 4.0, 0.02, z2]],
+                    (206, 206, 200), katman=2)
+            zz = z2
+    for i in range(-3, 44):
+        zc = i * 8.0 - kay
+        if zc < -16.2:
+            continue
+        s.yuzey([[-0.11, 0.02, zc], [0.11, 0.02, zc],
+                 [0.11, 0.02, zc + 3.6], [-0.11, 0.02, zc + 3.6]],
+                (212, 212, 206), katman=2)
+    for i in range(-2, 22):
+        za = i * 26.0 - (yol % 26.0)
+        if za < -14.0:
+            continue
+        _agac(s, -11.5, za, 5.4, (62, 50, 40), (52, 78, 48))
+        _agac(s, 12.2, za + 13.0, 4.8, (62, 50, 40), (58, 84, 52))
+
+    # --- genislik cubuklari -------------------------------------------------
+    # ISIN BUTUN DURUSTLUGU BURADA: iki cubuk AYNI z'de duruyor. Ayni
+    # derinlikte olduklari icin ekran genisliklerinin orani tam
+    # 1,8/0,8 = 2,25 cikiyor ve bu KAMERADAN BAGIMSIZ (z = 3, 4, 5, 6,
+    # 7,5 m'de olculdu: hepsinde 2,2500). Farkli z'ye koysaydim oran
+    # perspektife teslim olurdu ve kare dersin iddiasini bozardi.
+    #
+    # Yola MESAFE cubugu koymuyorum: panel y 462-846'yi kapattigi icin
+    # gorunur bant z ~2-9 m, 40 ve 90 metre oraya sigmiyor. Serinin
+    # kurali da bu: mesafe karsilastirmalari panele ait.
+    #
+    # CUBUKLARIN z'SI OLCUMLE SECILDI, goz karariyla degil. Ilk denemede
+    # z = 3,0-3,52 idi; orada motosikletin KENDISI iki cubugun uclarini
+    # FARKLI oranlarda kapatiyordu (araba sagdan 37 px, moto soldan 5 px)
+    # ve ekran orani 2,25 yerine 2,05 olcturuyordu - yani kare dersin
+    # iddiasini curutuyordu. Piksel olcumu yakaladi (olcum/cubuk32.py).
+    # z = 3,0-8,8: seritler UZUN. Kisa tutunca (7,8-8,8) ekranda yalnizca
+    # 38 piksellik bir dilim kaliyordu, panelin 6 piksel altinda, ve
+    # kontak sayfasinda yol boyasi gibi degil PANELIN PARCASI gibi
+    # okunuyordu. Uzatinca motosikletin yanindan asagi akiyorlar, yani ne
+    # olduklari belli oluyor. OLCUM yine ust ucta yapiliyor (y 848-896):
+    # orasi panelin altiyla motosikletin ustu arasindaki temiz bant, tek
+    # kapatan yok. Asagisini motosiklet kismen kapatiyor - zararsiz,
+    # cunku oran orada olculmuyor.
+    cz0, cz1 = 3.0, 8.8
+    mx0, mx1 = SIL_SERIT + 0.25, SIL_SERIT + 0.25 + SIL_W_MOTO
+    ax0, ax1 = SIL_SERIT - 1.85, SIL_SERIT - 1.85 + SIL_W_ARABA
+    if cubuk_var:
+        _sil_cubuk(s, ax0, ax1, cz0, cz1, (150, 158, 168))     # araba
+        _sil_cubuk(s, mx0, mx1, cz0, cz1, (236, 198, 70))      # motosiklet
+
+    # --- motosiklet ---------------------------------------------------------
+    # 'kural' fazinda hafifce kayiyor: anlatinin sakin oldugu yerde kadraj
+    # da sakinliyor. Sag seritten CIKMIYOR.
+    bx = SIL_SERIT
+    if anahtar == "kural":
+        p = yumusak(max(0.0, min(1.0, (t - faz_bas)
+                                 / max(0.1, sil_faz_sonu(faz_bas) - faz_bas))))
+        bx = SIL_SERIT + 0.35 * p
+    model, _, _ = motosiklet(0.0, tek_aci, 0.0)
+    _yolcu(model)
+    golge(s, bx, SIL_ILERI, zemin=asfalt, aci=0.0, genis=0.90)
+    s.ekle(model, t=[bx, 0.0, SIL_ILERI])
+
+    kamera = Kamera([SIL_X, SIL_H, -SIL_D], [SIL_X, 0.0, SIL_HZ], G, Y,
+                    fov=SIL_FOV)
+    s.ciz(d, kamera, gok)
+
+    # CUBUK ETIKETLERI. Cubuklar ne oldugunu yaziyla soyluyor; ekipman
+    # dersinde ogrenildi ki boyali bir sekil tek basina hicbir sey
+    # anlatmiyor. Etiketler cubugun kendi x'ine cipalanmis.
+    # CUBUK ETIKETLERI. Cubuklarin kendi bandi yalnizca 48 piksel yuksek
+    # (panel 846, motosiklet 900), yani etiket ALTINA ya da USTUNE
+    # sigmiyor; YANLARINA konuyor. Araba cubugu ekranda x 301-534, moto
+    # cubugu x 572-676; etiketler bu araliklarin disinda duruyor.
+    if cubuk_var:
+        ko = kamera.kameraya(np.array([[ax0, 0.05, (cz0 + cz1) / 2],
+                                       [mx1, 0.05, (cz0 + cz1) / 2]]))
+        if (ko[:, 2] > 0.3).all():
+            ek = kamera.ekrana(ko)
+            ey = float(ek[0, 1])
+            for metin, sag_dayali, kenar, renk in (
+                    (f"ARABA {_sy(SIL_W_ARABA)} m", True, float(ek[0, 0]),
+                     (206, 212, 220)),
+                    (f"SEN {_sy(SIL_W_MOTO)} m", False, float(ek[1, 0]),
+                     (236, 198, 70))):
+                fo = s2.font(24)
+                tw = d.textlength(metin, font=fo)
+                if sag_dayali:
+                    x0 = max(14.0, kenar - 10 - tw - 20)
+                else:
+                    x0 = min(float(G) - tw - 34, kenar + 10)
+                d.rounded_rectangle([x0, ey - 17, x0 + tw + 20, ey + 17], 8,
+                                    fill=(0, 0, 0, 212))
+                s2.yazi(d, (x0 + 10, ey - 14), metin, 24, renk)
+
+    # KAMERA ROZETI - BU DERSTE ZORUNLU. Serinin kamerasi 7 metre
+    # yukarida; surucunun gozu ~1,2 m, yol seviyesinde. Bu kareden
+    # acisal mesafe iddiasi OKUNMAZ, okunmasin diye yaziyor.
+    # Y=1150: adim yazisi kutusunun ustu SABIT DEGIL. make_training_video.sh
+    # kutuyu 1920-140-320-satir*punto*1,3 noktasina koyuyor; iki satirda
+    # ust kenar 1313-1326, UC SATIRDA 1235. Bu derste 4. ve 5. adim uc
+    # satir, yani rozet 1212'de dursaydi 17 saniye boyunca kutunun altinda
+    # kalirdi (ilk surumde kaldi da). 1196 + 39 px pay = 1235.
+    rozet = "takip kamerası — sürücünün gözü değil"
+    fo = s2.font(24)
+    rw = d.textlength(rozet, font=fo)
+    d.rounded_rectangle([54, 1150, 54 + rw + 32, 1196], 10,
+                        fill=(0, 0, 0, 206), outline=(120, 130, 140), width=2)
+    s2.yazi(d, (70, 1154), rozet, 24, (176, 182, 190))
+
+    # --- ust etiket ---------------------------------------------------------
+    ust_renk = TURUNCU if anahtar in ("goruyor", "buyume") else KIRMIZI
+    if anahtar == "kural":
+        ust_renk = YESIL
+    fo = s2.font(40)
+    tw = d.textlength(etiket, font=fo)
+    d.rounded_rectangle([(G - tw) / 2 - 28, 318, (G + tw) / 2 + 28, 396], 16,
+                        fill=(0, 0, 0, 200), outline=ust_renk, width=5)
+    s2.yazi(d, (G / 2, 330), etiket, 40, ust_renk, ortala=True)
+    tw2 = d.textlength(aciklama, font=s2.font(28))
+    d.rounded_rectangle([(G - tw2) / 2 - 16, 400, (G + tw2) / 2 + 16, 444], 10,
+                        fill=(0, 0, 0, 170))
+    s2.yazi(d, (G / 2, 404), aciklama, 28, KREM, ortala=True)
+
+    # --- panel --------------------------------------------------------------
+    px, py, pw, ph = 62, 462, G - 124, 384
+    d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 238),
+                        outline=(92, 102, 112), width=4)
+    varsayim = (f"varsayım: görünen genişlik {_sy(SIL_W_MOTO)} m / "
+                f"{_sy(SIL_W_ARABA)} m (ölçülmedi)")
+    s2.yazi(d, (px + 24, py + 12), varsayim, 24, (142, 150, 160))
+    ic = px + 28
+    genis = pw - 56
+    k = sil_k()
+    k_alt, k_ust = sil_k_bant()
+
+    if gosterge == "aci":
+        s2.yazi(d, (ic, py + 46), "AÇI = GENİŞLİK / MESAFE", 24,
+                (150, 155, 162))
+        s2.yazi(d, (ic, py + 84), "GÖRDÜ", 72, KREM)
+        s2.yazi(d, (ic + 330, py + 84), "UZAK SANDI", 72, TURUNCU)
+        # "Bu ders ILK KEZ karsidakinin seni nasil gordugunu olcuyor"
+        # yaziyordu: YANLIS. Ders 06 bastan sona karsidakinin gozunu
+        # anlatiyor ("Aynada gozlerini goremiyorsan, gorunmuyorsun",
+        # "Gormedi say"). Ders 31'de iki kez yakalanan hatanin aynisi:
+        # "seride ilk kez" demeden once seriye bakmak gerekiyor.
+        s2.yazi(d, (ic, py + 186),
+                "Ders 06 görülmemeyi anlatıyor; ders 12 'dar siluet' diye",
+                26, KREM)
+        s2.yazi(d, (ic, py + 220),
+                "bir cümle geçiyor. Bu ders o cümlenin hesabı.", 26, KREM)
+        s2.yazi(d, (ic, py + 262),
+                "Yeni olan: GÖRÜLDÜĞÜNDE ne kadar uzak sanıldığın.", 26,
+                (236, 198, 70))
+        s2.yazi(d, (ic, py + 300),
+                "Görünen büyüklük tek şeye bağlı: genişlik / mesafe.", 26,
+                (176, 182, 190))
+        s2.yazi(d, (ic, py + 340),
+                "Hiçbir algı deneyinden rakam almıyorum — bu ders geometri.",
+                24, (236, 198, 70))
+
+    elif gosterge == "genislik":
+        # PANELDE CUBUK YOK - BILEREK. Ilk surumde buraya da iki cubuk
+        # koymustum; kontak sayfasinda panelin cubuklari ile yoldakiler
+        # alt alta dusuyor, ayni karsilastirma ayni karede IKI KEZ
+        # yapiliyordu. Karsilastirmayi YOL yapiyor (perspektifte durust,
+        # olculdu: oran 2,2381, model 2,2500, sapma %0,53), panel sayiyi
+        # ve sinirlari soyluyor.
+        s2.yazi(d, (ic, py + 46), "YOLA BOYANDI · AYNI MESAFEDE", 24,
+                (150, 155, 162))
+        s2.yazi(d, (ic, py + 78), f"×{_sy(k, 2)}", 76, TURUNCU)
+        # ic+240 ile yaziyordum: "×2,25" 76 puntoda 251 px, yani iki yazi
+        # 11 piksel UST USTE biniyordu. Tasma taramasi yakalamadi cunku o
+        # yalnizca sag kenara (990) bakiyor, yazilarin BIRBIRINE girmesine
+        # bakmiyordu; kontak sayfasi yakaladi. Tarama da duzeltildi.
+        s2.yazi(d, (ic + 300, py + 102),
+                f"{_sy(SIL_W_ARABA)} m / {_sy(SIL_W_MOTO)} m", 36, KREM)
+        s2.yazi(d, (ic, py + 182),
+                "Aşağıdaki iki şerit AYNI mesafede duruyor; ikisi de aynı",
+                26, KREM)
+        s2.yazi(d, (ic, py + 216),
+                f"derinlikte olduğu için ekrandaki oranları tam ×{_sy(k, 2)}.",
+                26, KREM)
+        s2.yazi(d, (ic, py + 258),
+                f"Genişlikler {_sy(SIL_W_MOTO_ALT)}-{_sy(SIL_W_MOTO_UST)} ve "
+                f"{_sy(SIL_W_AR_ALT)}-{_sy(SIL_W_AR_UST)} bandında gezince",
+                26, (176, 182, 190))
+        s2.yazi(d, (ic, py + 292),
+                f"×{_sy(k_alt, 2)} ile ×{_sy(k_ust, 2)} arası. Rakam değil bant.",
+                26, (236, 198, 70))
+        s2.yazi(d, (ic, py + 334),
+                "Kamera 7 metre yukarıda; sürücünün gözü yol seviyesinde.",
+                24, (176, 182, 190))
+
+    elif gosterge == "tablo":
+        s2.yazi(d, (ic, py + 46), "SEN KAÇ METREDESİN · NE KADAR GÖRÜNÜYOR",
+                24, (150, 155, 162))
+        s2.yazi(d, (ic, py + 82), "gerçek", 24, (150, 155, 162))
+        s2.yazi(d, (ic + 250, py + 82), "araba gibi", 24, (150, 155, 162))
+        s2.yazi(d, (ic + 560, py + 82), "fark", 24, (150, 155, 162))
+        for i, dm in enumerate((20, 40, 60, 100)):
+            yy = py + 116 + i * 38
+            vurgu = (dm == 40)
+            renk = KREM if vurgu else (176, 182, 190)
+            s2.yazi(d, (ic, yy), f"{dm} m", 26, renk)
+            s2.yazi(d, (ic + 250, yy), f"{_sy(dm * k)} m", 26,
+                    TURUNCU if vurgu else renk)
+            s2.yazi(d, (ic + 560, yy), f"+{_sy(dm * k - dm)} m", 26, renk)
+        s2.yazi(d, (ic, py + 282),
+                "Perspektif uzunluk hakkında yalan söyler; bu yüzden",
+                26, (176, 182, 190))
+        s2.yazi(d, (ic, py + 316),
+                "mesafe karşılaştırması yolda değil, bu tabloda.", 26,
+                (236, 198, 70))
+
+    elif gosterge == "bosluk":
+        s2.yazi(d, (ic, py + 46), "DERS 28'İN 6 SANİYESİ · 90 KM/H", 24,
+                (150, 155, 162))
+        niyet, gercek, kalan = sil_bosluk(SIL_V)
+        tam = genis - 230.0
+        for i, (ad, m, renk) in enumerate(
+                (("NİYET", niyet, (150, 158, 168)),
+                 ("GERÇEK", gercek, KIRMIZI))):
+            yy = py + 80 + i * 52
+            s2.yazi(d, (ic, yy + 2), ad, 26, (176, 182, 190))
+            uz = max(8.0, tam * (m / niyet))
+            d.rounded_rectangle([ic + 150, yy, ic + 150 + uz, yy + 36], 6,
+                                fill=renk)
+            s2.yazi(d, (ic + 162, yy + 2),
+                    f"{_sy(m)} m · {_sy(m / (SIL_V / 3.6), 1)} sn", 26,
+                    (16, 20, 26))
+        s2.yazi(d, (ic, py + 196),
+                f"Sürücü ALGILADIĞI mesafeye bakarak çıkıyor: algılanan =",
+                26, KREM)
+        s2.yazi(d, (ic, py + 230),
+                f"×{_sy(k, 2)} gerçek. 6 saniye bırakmaya niyetlenen sana",
+                26, KREM)
+        s2.yazi(d, (ic, py + 264),
+                f"{_sy(kalan, 2)} saniye bırakıyor.", 26, KIRMIZI)
+        s2.yazi(d, (ic, py + 302),
+                f"HIZ SADELEŞİYOR: 6 / {_sy(k, 2)} = {_sy(kalan, 2)} sn — "
+                f"50'de de 110'da da.", 26, (236, 198, 70))
+        b_alt, b_ust = sil_kalan_bant()
+        s2.yazi(d, (ic, py + 338),
+                f"Bant {_sy(b_alt)}-{_sy(b_ust)} sn. 6 saniye ders 28'in "
+                f"varsayımı.", 24, (176, 182, 190))
+
+    elif gosterge == "buyume":
+        s2.yazi(d, (ic, py + 46), "BÜYÜME HIZI · AYRI MEKANİZMA", 24,
+                (150, 155, 162))
+        r = sil_buyume_orani()
+        tam = genis - 230.0
+        for i, (ad, p, renk) in enumerate(
+                (("ARABA", 1.0, (150, 158, 168)),
+                 ("SEN", r, TURUNCU))):
+            yy = py + 80 + i * 52
+            s2.yazi(d, (ic, yy + 2), ad, 26, (176, 182, 190))
+            d.rounded_rectangle([ic + 150, yy, ic + 150 + tam * p, yy + 36], 6,
+                                fill=renk)
+            s2.yazi(d, (ic + 162, yy + 2), f"%{100 * p:.0f}", 26, (16, 20, 26))
+        s2.yazi(d, (ic, py + 196),
+                "Yaklaştığını görmek için görünenin BÜYÜMESİ gerekir:",
+                26, KREM)
+        s2.yazi(d, (ic, py + 230),
+                "d(açı)/dt = genişlik × hız / mesafe²", 26, (236, 198, 70))
+        s2.yazi(d, (ic, py + 268),
+                "Eşiği bilmiyorum — gerek de yok, sadeleşiyor:", 26,
+                (176, 182, 190))
+        s2.yazi(d, (ic, py + 302),
+                f"√({_sy(SIL_W_MOTO)}/{_sy(SIL_W_ARABA)}) = 2/3. Arabanın fark "
+                f"edildiği mesafenin üçte", 26, KREM)
+        g_alt, g_ust = sil_buyume_bant()
+        s2.yazi(d, (ic, py + 336),
+                f"ikisinde fark ediliyorsun. Bant %{100 * g_alt:.0f}-"
+                f"%{100 * g_ust:.0f}. ×{_sy(k, 2)} ile ÇARPILMAZ.", 24,
+                (236, 198, 70))
+
+    else:   # kural
+        s2.yazi(d, (ic, py + 46), "KURAL · VE NE SÖYLEMEDİĞİ", 24,
+                (150, 155, 162))
+        satirlar = (
+            "Dar olmanı değiştiremezsin; nerede durduğunu değiştirirsin.",
+            "Göz teması söz değil (ders 12) — mesafe tahmini de değil.",
+            f'"Beni gördü" ile "beni doğru yerde gördü" aynı şey değil.',
+            f"×{_sy(k, 2)} bir ÜST SINIR: sürücünün mesafeyi YALNIZ görünen",
+            "büyüklükten kestirdiğini varsaydım. Konum da ipucu veriyor.",
+        )
+        for i, satir in enumerate(satirlar):
+            s2.yazi(d, (ic, py + 84 + i * 42), satir, 26,
+                    KREM if i < 3 else (176, 182, 190))
+        s2.yazi(d, (ic, py + 296),
+                "Görmedi değil — gördü, uzak sandı.", 28, YESIL)
+        s2.yazi(d, (ic, py + 336),
+                "Hiçbir algı deneyinden rakam almadım: baştan sona geometri.",
+                24, (236, 198, 70))
+
+    return im
+
+
 # ---------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser(description="AAE 3 boyutlu sahne uretici")
@@ -8466,7 +8983,7 @@ def main():
                              "kacinma", "yolcu", "kavsak", "takip", "konum",
                              "sollama", "zemin", "hizli", "durma", "bakis", "egim", "ruzgar", "yuk",
                              "tutus", "basinc", "kamber", "cizgi", "gorus", "grup", "donus",
-                             "stabilize", "tepki", "ekipman"),
+                             "stabilize", "tepki", "ekipman", "siluet"),
                     required=True)
     ap.add_argument("--sure", type=float, default=60.0)
     ap.add_argument("--fazlar", default="")
@@ -8537,6 +9054,9 @@ def main():
     elif args.sahne == "ekipman":
         ekp_faz_ayarla(args.fazlar)
         cizer = kare_ekipman3b
+    elif args.sahne == "siluet":
+        sil_faz_ayarla(args.fazlar)
+        cizer = kare_siluet3b
     elif args.sahne == "ruzgar":
         ruzgar_faz_ayarla(args.fazlar)
         cizer = kare_ruzgar3b

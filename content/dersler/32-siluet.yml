@@ -1,0 +1,262 @@
+# Ders 32 · Seni gördü, uzak sandı
+#
+# KONU SEÇİMİ. Kullanılmayan tek sahne `basinc`'ti, o da dış kanalda
+# 07.10'da yayınlanmış ("Lastik Basıncı"). scripts/cakisma.py bu dersin
+# metnine karşı hem 31 derse hem dış yayın listesine temiz çıktı.
+#
+# SERİDEKİ BOŞLUK. "Bu ders İLK KEZ karşıdakinin seni nasıl gördüğünü
+# ölçüyor" diye yazmıştım, YANLIŞ: ders 06 baştan sona karşıdakinin
+# gözünü anlatıyor ("Aynada gözlerini göremiyorsan, görünmüyorsun",
+# "Görmedi say"). Ders 31'de iki kez yakalanan hatanın aynısı — "seride
+# ilk kez" demeden önce seriye bakmak gerekiyor.
+#
+# DOĞRUSU: ders 06 GÖRÜLMEMEYİ anlatıyor, ders 12 "motosiklet dar bir
+# siluettir" diye bir cümle geçiyor ama yalnız düzyazıda, rakamsız.
+# Yeni olan, GÖRÜLDÜĞÜNDE ne kadar uzak sanıldığının hesabı.
+#
+# GEOMETRİ, FİZYOLOJİ DEĞİL. Hiçbir algı deneyinden rakam almıyorum.
+# Tek araç küçük açı yaklaşımı:
+#
+#     açı = genişlik / mesafe
+#
+# İki varsayım, ikisi de ekranda: görünen genişlikler 0,8 m (motosiklet)
+# ve 1,8 m (araba). Ölçülmedi, tipik değerler; bant da ekranda
+# (0,7-0,9 ve 1,7-1,9).
+#
+# 1) EŞİT AÇI
+#     0,8/d_moto = 1,8/d_araba  →  d_araba = 2,25 × d_moto
+#     20 m → 45 m · 40 m → 90 m · 60 m → 135 m · 100 m → 225 m
+#     bant: ×1,89 - ×2,71
+#
+# 2) BOŞLUK KARARI — DERSİN KANCASI
+# Ders 28 kavşakta gereken boşluğu 6 saniye diye alıyor (4 sn geçiş +
+# 2 sn pay, o dersin varsayımı). Sürücü ALGILADIĞI mesafeye bakarak
+# çıkıyor:
+#     algılanan = 2,25 × gerçek
+#     gerçek eşik = 6 sn × hız / 2,25
+#     50  → niyet  83,3 m · gerçek 37,0 m
+#     70  → niyet 116,7 m · gerçek 51,9 m
+#     90  → niyet 150,0 m · gerçek 66,7 m
+#     110 → niyet 183,3 m · gerçek 81,5 m
+# Kalan süre her hızda AYNI: 6 / 2,25 = 2,67 saniye. Hız sadeleşiyor.
+# Yani 6 saniye bırakmaya niyetlenen sürücü sana 2,7 saniye bırakıyor.
+#     bant: 2,21 - 3,18 sn
+#
+# 3) BÜYÜME HIZI (looming) — EŞİKTEN BAĞIMSIZ
+#     d(açı)/dt = genişlik × hız / mesafe²
+# Bir cismin "yaklaşıyor" diye fark edilmesi için büyüme hızının bir k
+# eşiğini geçmesi gerekir. k'yı BİLMİYORUM ve bilmeme gerek yok:
+#     d_farkediş = √(genişlik × hız / k)
+#     oran = √(0,8/1,8) = 2/3   ← k sadeleşiyor
+# Motosiklet, arabanın fark edildiği mesafenin üçte ikisinde fark
+# ediliyor; uyarı süresi de aynı oranda kısalıyor.
+#     bant: %61 - %73
+#
+# NE SÖYLEMİYORUM (bunlar ekranda da yazılı):
+#  - "Sürücü mesafeyi YALNIZ görünen büyüklükten kestiriyor" bir
+#    varsayım ve EN KÖTÜ HAL. Gerçekte yol üzerindeki konum, perspektif
+#    ve deneyim de ipucu veriyor; o yüzden 2,25 bir ÜST SINIR.
+#  - 2,25 ile 2/3 İKİ AYRI MEKANİZMA (durağan büyüklük ve büyüme hızı).
+#    Çarpılmazlar; ekranda da yan yana değil, ayrı fazda duruyorlar.
+#  - 6 saniye ders 28'in varsayımı, ölçüm değil.
+#  - DERS 28'İN ÇÖZÜMÜ BU HATAYI ZATEN KAPATIYOR: o ders metre tahmin
+#    etmeyi bırakıp SANİYE SAYMAYI söylüyor. Saniye sayan bir sürücü
+#    görünen büyüklüğe bakmıyor, yani 2,25 ona işlemiyor. Bunu
+#    söylemezsem kanca olduğundan güçlü görünür.
+#  - Bu ders sürücünün ne yapacağını değil, GEOMETRİNİN ne söylediğini
+#    anlatıyor. "Seni görmedi" demiyorum — gördü, uzak sandı.
+#
+# SAYILAR scripts/olcum/hes32.py ile sahne kodundan BAĞIMSIZ doğrulandı.
+
+ders_no: 32
+slug: siluet
+baslik: "Seni Gördü, Uzak Sandı"
+alt_baslik: "40 metredeki motosiklet 90 metredeki araba gibi görünür"
+seri: "MOTOSİKLET YOL OKULU"
+surum: 1
+
+kaynak: ""              # boş = aşağıdaki sahne çizimle üretilir
+sahne: siluet
+boyut: 3
+kamera: takip
+gunduz: true
+baslangic: 0
+sure: 55
+kaynak_ses: 0.012
+muzik: "assets/muzik/aae_yol.mp3"
+muzik_ses: 0.36
+
+sahne_fazlari: "4:goruyor, 12:oran, 20:mesafe, 28:bosluk, 36:buyume, 45:kural"
+
+kapanis: "Görmedi değil — gördü, uzak sandı"
+
+adimlar:
+  - { t: 4,  sure: 8,  metin: "1 · Seni gördü. Sorun görmemesi değil, ne kadar uzak sanması" }
+  - { t: 12, sure: 8,  metin: "2 · Sen 0,8 metre genişsin, araba 1,8: açı 2,25 kat küçük" }
+  - { t: 20, sure: 8,  metin: "3 · 40 metredeki motosiklet 90 metredeki araba gibi görünür" }
+  - { t: 28, sure: 8,  metin: "4 · 6 saniye bırakmaya niyetlenen sana 2,7 saniye bırakır" }
+  - { t: 36, sure: 9,  metin: "5 · Yaklaştığın da geç anlaşılır: mesafenin üçte ikisinde" }
+  - { t: 45, sure: 10, metin: "6 · Dar olmanı değiştiremezsin, nerede durduğunu değiştirirsin" }
+
+youtube:
+  baslik: "Seni Gördü, Uzak Sandı: Dar Siluetin Geometrisi | Yol Okulu #32"
+  aciklama: |
+    Ders 06 görülmemeyi anlatıyor. Ders 12 "motosiklet dar bir siluettir"
+    diye bir cümle geçiyor, rakamsız. Bu ders o cümlenin hesabı: seni
+    GÖRDÜĞÜNDE ne kadar uzak sandığı.
+
+    VARSAYIM (ikisi de ekranda): görünen genişlik motosiklet 0,8 m,
+    araba 1,8 m. Ölçülmedi, tipik değerler. Tek araç küçük açı:
+
+      açı = genişlik / mesafe
+
+    0:04 Seni gördü
+    0:12 Genişlik oranı
+    0:20 40 metre, 90 metre gibi
+    0:28 Boşluk kararı
+    0:36 Yaklaşmanın fark edilmesi
+    0:45 Kural
+
+    1) EŞİT AÇI
+    0,8/d_moto = 1,8/d_araba çözülünce d_araba = 2,25 × d_moto.
+
+      20 m  →  45 m gibi
+      40 m  →  90 m gibi
+      60 m  → 135 m gibi
+      100 m → 225 m gibi
+
+    Genişlikleri 0,7-0,9 ve 1,7-1,9 bandında oynatınca çarpan ×1,89 ile
+    ×2,71 arasında geziyor. Rakam değil, bant.
+
+    2) BOŞLUK KARARI — BU DERSİN ASIL SAYISI
+    Ders 28 kavşakta gereken boşluğu 6 saniye alıyor (4 saniye geçiş +
+    2 saniye pay; o dersin varsayımı, ölçüm değil). Sürücü ALGILADIĞI
+    mesafeye bakarak çıkıyor, gerçeğine değil:
+
+      algılanan = 2,25 × gerçek
+      gerçek eşik = 6 saniye × hız / 2,25
+
+      50 km/h  → niyet  83,3 m · gerçek 37,0 m
+      70 km/h  → niyet 116,7 m · gerçek 51,9 m
+      90 km/h  → niyet 150,0 m · gerçek 66,7 m
+      110 km/h → niyet 183,3 m · gerçek 81,5 m
+
+    Metreler değişiyor ama kalan SÜRE her hızda aynı:
+
+      6 / 2,25 = 2,67 saniye
+
+    Hız sadeleşiyor. Yani 6 saniye bırakmaya niyetlenen sürücü sana 2,7
+    saniye bırakıyor — 50'de de, 110'da da. Bant 2,2 ile 3,2 saniye.
+
+    Ders 28 "mesafe aldatır, saniye aldatmaz" diyordu ve haklıydı. Bu
+    ders onun diğer yüzü: SEN karşıdaki olduğunda, aldatan mesafe senin
+    genişliğin yüzünden bir kat daha aldatıyor.
+
+    3) YAKLAŞMANIN GEÇ ANLAŞILMASI
+    Bir cismin yaklaştığını görmek için görünen büyüklüğünün BÜYÜMESİ
+    gerekir:
+
+      d(açı)/dt = genişlik × hız / mesafe²
+
+    Fark edilmesi için bu büyüme hızının bir k eşiğini geçmesi lazım.
+    k'yı bilmiyorum — ve bilmeme gerek yok, çünkü sadeleşiyor:
+
+      d_farkediş = √(genişlik × hız / k)
+      oran = √(0,8 / 1,8) = 2/3
+
+    Motosiklet, arabanın fark edildiği mesafenin üçte ikisinde fark
+    ediliyor. Uyarı süresi de aynı oranda kısalıyor. Bant %61 - %73.
+
+    Bu, 2,25'ten AYRI bir mekanizma: biri durağan büyüklük, öbürü
+    büyüme hızı. Çarpmıyorum, yan yana koymuyorum.
+
+    ÇÖZÜM ZATEN DERS 28'DE
+    O ders metre tahmin etmeyi bırakıp saniye saymayı söylüyor. Saniye
+    sayan bir sürücüye 2,25 işlemiyor, çünkü görünen büyüklüğe hiç
+    bakmıyor. Bunu söylemezsem bu dersin kancası olduğundan güçlü
+    görünür.
+
+    NE SÖYLEMİYORUM
+    • "Sürücü mesafeyi yalnız görünen büyüklükten kestiriyor" bir
+      varsayım ve EN KÖTÜ HAL. Gerçekte yol üzerindeki konum, perspektif
+      ve deneyim de ipucu veriyor. Yani 2,25 bir ÜST SINIR, kesin sayı
+      değil.
+    • 6 saniye ders 28'in varsayımı.
+    • Hiçbir algı deneyinden rakam almadım; bu ders baştan sona
+      geometri. "Seni görmedi" de demiyorum — gördü, uzak sandı.
+    • Marka, ekipman, far rengi iddiası yok: onlar için kaynağım yok.
+
+    KURAL
+    • Dar olmanı değiştiremezsin; nerede durduğunu değiştirirsin.
+    • Göz teması söz değildir (ders 12) — mesafe tahmini de değil.
+    • Kavşakta ön tekere bak, karar anını oradan oku.
+    • "Beni gördü" ile "beni doğru yerde gördü" aynı şey değil.
+
+    Genel bilgilendirmedir, birebir eğitim yerine geçmez.
+
+  etiketler:
+    - motosiklet
+    - motosiklet eğitimi
+    - güvenli sürüş
+    - görünürlük
+    - kör nokta
+    - kavşak
+    - sürüş teknikleri
+    - yol okulu
+
+instagram:
+  caption: |
+    Ders 06 görülmemeyi anlatıyor. Ders 12 "dar siluet" diye bir cümle
+    geçiyor, rakamsız. Bu ders o cümlenin hesabı: seni GÖRDÜĞÜNDE ne
+    kadar uzak sandığı.
+
+    VARSAYIM (ekranda): görünen genişlik motosiklet 0,8 m · araba 1,8 m
+    açı = genişlik / mesafe
+
+    1) EŞİT AÇI
+    0,8/d = 1,8/D → D = 2,25 × d
+    20 m → 45 m · 40 m → 90 m · 60 m → 135 m · 100 m → 225 m
+    Genişlikler 0,7-0,9 / 1,7-1,9 bandında: ×1,89 ile ×2,71.
+
+    2) BOŞLUK KARARI — ASIL SAYI
+    Ders 28 gereken boşluğu 6 saniye alıyor. Sürücü ALGILADIĞI mesafeye
+    bakarak çıkıyor:
+    50 · niyet 83,3 m · gerçek 37,0 m
+    70 · niyet 116,7 m · gerçek 51,9 m
+    90 · niyet 150,0 m · gerçek 66,7 m
+    110 · niyet 183,3 m · gerçek 81,5 m
+    Metreler değişiyor, SÜRE değişmiyor: 6 / 2,25 = 2,67 saniye.
+    Hız sadeleşiyor. 6 saniye bırakmaya niyetlenen sana 2,7 bırakıyor —
+    50'de de 110'da da. Bant 2,2-3,2 sn.
+
+    3) YAKLAŞMAK GEÇ ANLAŞILIR 📐
+    d(açı)/dt = genişlik × hız / mesafe²
+    Fark edilmek için büyüme hızı bir k eşiğini geçmeli. k'yı
+    bilmiyorum, bilmeme de gerek yok:
+    d = √(genişlik × hız / k) → oran = √(0,8/1,8) = 2/3
+    Arabanın fark edildiği mesafenin ÜÇTE İKİSİNDE fark ediliyorsun.
+    Bant %61-%73. Bu 2,25'ten AYRI mekanizma — çarpmıyorum.
+
+    DERS 28 BAĞI
+    O ders "mesafe aldatır, saniye aldatmaz" diyordu. Bu onun diğer
+    yüzü: sen karşıdaki olduğunda aldatan mesafe bir kat daha aldatıyor.
+
+    KURAL
+    • Dar olmanı değiştiremezsin; nerede durduğunu değiştirirsin.
+    • Göz teması söz değil (ders 12) — mesafe tahmini de değil.
+    • "Beni gördü" ile "beni doğru yerde gördü" aynı şey değil.
+
+    ÇÖZÜM ZATEN DERS 28'DE: o ders metre tahmin etmeyi bırakıp saniye
+    saymayı söylüyor. Saniye sayan sürücüye 2,25 işlemiyor — çünkü
+    görünen büyüklüğe hiç bakmıyor.
+
+    NE SÖYLEMİYORUM: "Sürücü mesafeyi yalnız görünen büyüklükten
+    kestiriyor" bir varsayım ve EN KÖTÜ HAL — konum, perspektif ve
+    deneyim de ipucu veriyor, yani 2,25 ÜST SINIR. 6 saniye ders 28'in
+    varsayımı. Hiçbir algı deneyinden rakam almadım, bu ders baştan sona
+    geometri. "Seni görmedi" demiyorum — gördü, uzak sandı.
+
+    Genel bilgilendirmedir, birebir eğitim yerine geçmez.
+
+    @aae_motorcycle
+    #motosiklet #motosikleteğitimi #görünürlük #körnokta #kavşak #güvenlisürüş #yolokulu #sürüşeğitimi

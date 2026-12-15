@@ -7,6 +7,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import numpy as np
 import sahne3b as s3
 
+# GUNDUZ ZORUNLU. Modul varsayilani False; gunduzu yalnizca CLI
+# (--gunduz true) kuruyor. Bunu yazmayan bir olcum GECE paletinde
+# kosuyor - yani yayinlanan videoyu degil, baska bir kareyi olcuyor.
+# Palet yalniz rengi degil SISI de degistiriyor (gece 22-95, gunduz
+# 120-520), yani uzaktaki nesnelerin tonunu da. tam30.py bunu bastan
+# yapiyordu; ders 31'in olcumlerinde dusurmusum, 32'ye de kopyalandi.
+s3.GUNDUZ = True
+
+
 FAZLAR = "4:an, 12:sure, 20:doksan, 28:oran, 36:bant, 45:kural"
 s3.ekp_faz_ayarla(FAZLAR)
 BANT = (850, 1290)          # 3B'nin okunur bandi
