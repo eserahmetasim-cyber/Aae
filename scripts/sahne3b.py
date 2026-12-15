@@ -8977,9 +8977,15 @@ def kare_siluet3b(t):
 # ===========================================================================
 # DERS 33 · BECERI SAHNESI
 # ---------------------------------------------------------------------------
-# Bu ders serinin KENDI VARSAYIMINI denetliyor. Ders 18, 20, 30 ve 31'in
-# butun metreleri tek sayidan cikiyor: a = 7,0 m/s2. O sayi nereden geliyor
-# ve gercekte ne olculuyor - dersin tamami bu.
+# Bu ders serinin BIR varsayimini denetliyor. Durma mesafesi veren
+# derslerin - 08, 18, 19, 20, 30 - butun metreleri tek sayidan cikiyor:
+# a = 7,0 m/s2. O sayi nereden geliyor ve gercekte ne olculuyor.
+#
+# ILK SURUMDE "18, 20, 30 ve 31" yaziyordu: 31 YANLIS. Ders 31 mu = 0,6
+# kullaniyor (a = 5,886) ve tepki suresi hic yok. Ayrica "serinin BUTUN
+# metreleri" de yanlisti - ders 23-29 8,23 kullaniyor - ve bu celiskiyi
+# DERS 30 ZATEN ISARETLEMIS (30-tepki.yml:267). Bu ders o denetimi
+# olcumle karsilastirarak surduruyor, sifirdan baslatmiyor.
 #
 # KADRAJ KARARI: mesafe YOLA CIZILMIYOR. 50 km/h'in durma mesafeleri bile
 # (27,7 ve 43,1 m) bu kamerada ekran y 486 ve 351'e dusuyor, yani panelin
@@ -8995,14 +9001,24 @@ BEC_A_TABAN = 3.30       # m/s2 - hazirliksiz surucu, 10. YUZDELIK
 BEC_A_ISLAK = 2.75       # m/s2 - ayni calisma, islak
 BEC_YERCEKIMI = 9.81
 
-# OLCULMUS YAVASLAMALAR. Hicbiri benim degil; hepsi kaynakli ve ders
-# dosyasinin basinda URL'leriyle duruyor. Sirasi onemli: ekranda merdiven
-# olarak bu sirayla ciziliyor.
+# MERDIVEN. Bir satiri disinda hepsi OLCUM ve hepsi kaynakli; bir satiri
+# (SERININ VARSAYIMI) benim koydugum sayi ve ekranda da boyle yaziyor.
+# "Hicbiri benim degil" yaziyordu - ayni listede 7,0 dururken yanlisti.
+#
+# 5,2 ILK SURUMDE LISTEDE YOKTU. Kaynak listesinde vardi ama metne hic
+# girmemisti - ve tam da 3,3 ile 6,6 arasini dolduran, yani dersin
+# kontrastini yumusatan sayiydi. Secici kullanim olur; eklendi.
+#
+# ATIF DUZELTILDI: "ders 18 · 20 · 30 · 31" yaziyordu, 31 YANLIS.
+# Ders 31 mu = 0,6 kullaniyor (a = 5,886 m/s2) ve tepki suresi hic yok;
+# 7,0 orada yalnizca bir yan karsilastirmada, ders 18'in rakami olarak
+# geciyor. 7,0 + 1,0 sn kullanan dersler: 08, 18, 19, 20, 30.
 BEC_MERDIVEN = (
-    ("hazırlıksız · 10. yüzdelik", BEC_A_TABAN, "16 sürücü, beklenmedik engel"),
+    ("hazırlıksız · alt onda bir", BEC_A_TABAN, "16 sürücü, beklenmedik engel"),
+    ("ABS'i az kullanan grup",     5.20, "acil fren ölçümü"),
     ("acemi, ABS'siz",             0.57 * BEC_YERCEKIMI, "saha ölçümü"),
     ("deneyimli, kendi motoru",    0.67 * BEC_YERCEKIMI, "saha ölçümü"),
-    ("SERİNİN VARSAYIMI",          BEC_A_SERI, "ders 18 · 20 · 30 · 31"),
+    ("SERİNİN VARSAYIMI",          BEC_A_SERI, "ders 08·18·19·20·30 — ölçüm değil"),
     ("deneyimli, ABS'li motor",    7.80, "saha ölçümü"),
 )
 BEC_ROSE_ORTA, BEC_ROSE_PAY = 0.62, 0.15      # g - derleme bandi
@@ -9100,22 +9116,22 @@ def bec_faz_sonu(bas):
 def _bec_etiket(ad):
     return {
         "varsayim":    "7,0 NEREDEN GELİYOR",
-        "hazir":       "HAZIRKEN ÖLÇÜLDÜ",
+        "hazir":       "ÖLÇÜLEN YAVAŞLAMALAR",
         "hazirliksiz": "HAZIRLIKSIZKEN: 3,3",
         "mesafe":      "90'DA 50 METRE FARK",
-        "carpma":      "65 KM/H İLE ÇARPARSIN",
-        "kural":       "DEĞİŞTİREBİLDİĞİN SAYI",
+        "carpma":      "65 KM/H İLE ORADASIN",
+        "kural":       "BU DERSİN SORDUĞU SAYI",
     }[ad]
 
 
 def _bec_aciklama(ad):
     return {
-        "varsayim":    "serinin bütün metreleri bu sayıdan çıkıyor",
-        "hazir":       "deneyimli sürücü, bildiği bir fren",
-        "hazirliksiz": "taban değeri — ortalama değil",
-        "mesafe":      "aynı hız, aynı motor, başka kol",
+        "varsayim":    "ders 08·18·19·20·30 bu sayıdan çıkıyor",
+        "hazir":       "kuru asfalt · küçük örneklemler",
+        "hazirliksiz": "onda dokuzunun geçtiği eşik",
+        "mesafe":      "aynı hız, aynı mesafe, başka yavaşlama",
         "carpma":      "7,0'a göre bıraktığın mesafede",
-        "kural":       "tepkinin tabanı var, frenin tavanı seninle",
+        "kural":       "bir kısmı sende, bir kısmı donanımda",
     }[ad]
 
 
@@ -9202,7 +9218,7 @@ def kare_beceri3b(t):
     # ROZET. Ders 32'de olculdu: adim yazisi kutusunun ustu SABIT DEGIL,
     # satir sayisina gore 1235 ile 1326 arasinda geziyor. 1150-1196 her
     # ihtimalde temiz kaliyor.
-    rozet = "sahne canlandırma — sayılar ölçüm"
+    rozet = "sahne canlandırma — 7,0 ve 1,0 sn varsayım"
     fo = s2.font(24)
     rw = d.textlength(rozet, font=fo)
     d.rounded_rectangle([54, 1150, 54 + rw + 32, 1196], 10,
@@ -9228,9 +9244,13 @@ def kare_beceri3b(t):
     px, py, pw, ph = 62, 462, G - 124, 384
     d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 238),
                         outline=(92, 102, 112), width=4)
+    # "hepsi olcum" yaziyordu - ALTI FAZIN ALTISINDA. Ayni karede panel
+    # "7,0'i ben koydum, olcmedim" diyordu. Dogrudan ic celiski: 7,0 ve
+    # 1,0 sn benim varsayimlarim, oteki butun sayilar olcum.
     s2.yazi(d, (px + 24, py + 12),
-            f"varsayım: tepki {_sy(BEC_TEPKI, 1)} sn (ders 18/30) · "
-            f"kuru asfalt · hepsi ölçüm", 24, (142, 150, 160))
+            f"ölçümler kaynaklı · {_sy(BEC_A_SERI, 1)} ve "
+            f"{_sy(BEC_TEPKI, 1)} sn varsayım · kuru asfalt", 24,
+            (142, 150, 160))
     ic = px + 28
     genis = pw - 56
     r_alt, r_ust = bec_rose_bant()
@@ -9240,44 +9260,44 @@ def kare_beceri3b(t):
         s2.yazi(d, (ic, py + 78), f"{_sy(BEC_A_SERI, 1)}", 76, TURUNCU)
         s2.yazi(d, (ic + 170, py + 102), "m/s² · "
                 f"{_sy(BEC_A_SERI / BEC_YERCEKIMI, 2)} g", 36, KREM)
-        s2.yazi(d, (ic, py + 182),
-                "Ders 18'in 27,7 metresi, ders 20'nin 7,1'i, ders 30'un",
+        s2.yazi(d, (ic, py + 176),
+                "Ders 18'in 27,7 metresi, ders 20'nin 7,1 metresi, ders",
                 26, KREM)
-        s2.yazi(d, (ic, py + 216),
-                "bütün payı bu sayıdan çıkıyor. Ben koydum, ölçmedim.",
-                26, KREM)
-        s2.yazi(d, (ic, py + 258),
-                f"Derleme hazır sürücü için {_sy(BEC_ROSE_ORTA, 2)} ± "
-                f"{_sy(BEC_ROSE_PAY, 2)} g diyor: "
-                f"{_sy(r_alt)}-{_sy(r_ust)} m/s².", 26, (176, 182, 190))
-        s2.yazi(d, (ic, py + 296),
-                f"{_sy(BEC_A_SERI, 1)} o bandın ÜST ucunda — yani iyimser.",
+        s2.yazi(d, (ic, py + 208),
+                "30'un bütün payı buradan. Ben koydum, ölçmedim.", 26, KREM)
+        s2.yazi(d, (ic, py + 244),
+                f"Derleme sıradan frenli motosiklet için {_sy(BEC_ROSE_ORTA, 2)}"
+                f" ± {_sy(BEC_ROSE_PAY, 2)} g veriyor;", 26, (176, 182, 190))
+        s2.yazi(d, (ic, py + 276),
+                f"{_sy(BEC_A_SERI, 1)} o bandın üst yarısında — yani iyimser.",
                 26, (236, 198, 70))
-        s2.yazi(d, (ic, py + 336),
-                "Bu ders serinin kendi varsayımını denetliyor.", 24,
-                (236, 198, 70))
+        s2.yazi(d, (ic, py + 310),
+                "Seride tek varsayım da değil: ders 23-29 8,23 kullanıyor;",
+                24, (176, 182, 190))
+        s2.yazi(d, (ic, py + 342),
+                "ders 30 bu çelişkiyi zaten işaretlemişti.", 24,
+                (176, 182, 190))
 
     elif gosterge == "merdiven":
-        s2.yazi(d, (ic, py + 46), "ÖLÇÜLEN YAVAŞLAMALAR · KURU ASFALT", 24,
-                (150, 155, 162))
+        s2.yazi(d, (ic, py + 44), "KURU ASFALT · m/s²", 24, (150, 155, 162))
         # CUBUK ic+350'DE BASLIYOR, 300'de degil: 24 puntoda en uzun
         # etiket ("deneyimli, kendi motoru") 330 px, yani 300'de basayan
         # cubuk onu ortuyordu. Olculdu, goz karariyla secilmedi.
         tam = genis - 380.0
         en_buyuk = max(a for _, a, _ in BEC_MERDIVEN)
         for i, (ad, a, _k) in enumerate(BEC_MERDIVEN):
-            yy = py + 80 + i * 46
+            yy = py + 74 + i * 42
             seri = ad.startswith("SERİ")
             renk = TURUNCU if seri else (
                 KIRMIZI if a <= BEC_A_TABAN else (150, 158, 168))
-            s2.yazi(d, (ic, yy + 3), ad, 24,
+            s2.yazi(d, (ic, yy + 2), ad, 24,
                     KREM if seri else (176, 182, 190))
             uz = max(8.0, tam * (a / en_buyuk))
-            _bec_cubuk(d, ic + 350, yy, ic + 350 + uz, yy + 32, renk)
-            s2.yazi(d, (ic + 362, yy + 3), f"{_sy(a)}", 24, (16, 20, 26))
-        s2.yazi(d, (ic, py + 318),
-                "Deneyimli sürücü hazırken serinin sayısına ulaşıyor.", 26,
-                KREM)
+            _bec_cubuk(d, ic + 350, yy, ic + 350 + uz, yy + 30, renk)
+            s2.yazi(d, (ic + 362, yy + 2), f"{_sy(a)}", 24, (16, 20, 26))
+        s2.yazi(d, (ic, py + 330),
+                f"ABS'li motorda {_sy(BEC_A_SERI, 1)}'i geçiyor; kendi "
+                f"motorunda 6,6'da kalıyor.", 24, (236, 198, 70))
 
     elif gosterge == "taban":
         s2.yazi(d, (ic, py + 46), "BEKLENMEDİK ENGEL · 16 SÜRÜCÜ", 24,
@@ -9285,21 +9305,21 @@ def kare_beceri3b(t):
         s2.yazi(d, (ic, py + 78), f"{_sy(BEC_A_TABAN)}", 76, KIRMIZI)
         s2.yazi(d, (ic + 170, py + 102),
                 f"m/s² · {_sy(BEC_A_TABAN / BEC_YERCEKIMI, 2)} g", 36, KREM)
-        s2.yazi(d, (ic, py + 182),
-                "DİKKAT: bu ortalama DEĞİL. Sürücülerin onda dokuzu",
+        s2.yazi(d, (ic, py + 178),
+                "Bu ortalama DEĞİL: sürücülerin onda dokuzu EN AZ",
                 26, (236, 198, 70))
-        s2.yazi(d, (ic, py + 216),
-                f"EN AZ {_sy(BEC_A_TABAN)} yaptı — yani {_sy(BEC_A_TABAN)} "
-                f"taban, tavan değil.", 26, KREM)
-        s2.yazi(d, (ic, py + 258),
-                f"Islakta aynı taban {_sy(BEC_A_ISLAK, 2)} m/s²'ye iniyor.",
-                26, (176, 182, 190))
-        s2.yazi(d, (ic, py + 296),
-                f"{_sy(BEC_A_SERI, 1)} hazır sürücünün ortalaması, "
-                f"{_sy(BEC_A_TABAN)} hazırlıksızın tabanı:", 26,
-                (176, 182, 190))
-        s2.yazi(d, (ic, py + 334),
-                "AYNI CİNSTEN İKİ SAYI DEĞİL. İkisi de ölçüldü.", 24,
+        s2.yazi(d, (ic, py + 212),
+                f"{_sy(BEC_A_TABAN)} yaptı. Yani onda biri bunun da ALTINDA "
+                f"kaldı —", 26, KREM)
+        s2.yazi(d, (ic, py + 246),
+                f"{_sy(BEC_A_TABAN)} en kötüsü değil, kötünün eşiği.", 26,
+                KREM)
+        s2.yazi(d, (ic, py + 286),
+                f"Islakta aynı eşik {_sy(BEC_A_ISLAK, 2)} m/s². Örneklem "
+                f"küçük: 16 sürücü.", 26, (176, 182, 190))
+        s2.yazi(d, (ic, py + 324),
+                f"{_sy(BEC_A_SERI, 1)} varsayım, {_sy(BEC_A_TABAN)} bir "
+                f"yüzdelik: AYNI CİNSTEN İKİ SAYI DEĞİL.", 24,
                 (236, 198, 70))
 
     elif gosterge == "tablo":
@@ -9353,39 +9373,39 @@ def kare_beceri3b(t):
             _bec_cubuk(d, ic + 170, yy, ic + 170 + uz, yy + 36, renk)
             s2.yazi(d, (ic + 170 + uz + 14, yy + 2), yazi, 26, renk)
         s2.yazi(d, (ic, py + 204),
-                f"Aynı noktaya aynı hızla geldin, aynı anda frene bastın.",
+                "Aynı noktaya aynı hızla geldin, aynı anda frene bastın.",
                 26, KREM)
         s2.yazi(d, (ic, py + 238),
-                f"Tek fark kolundaki basınç. {_sy(mes)} metre {_sy(BEC_V, 0)} "
-                f"için yeterliydi —", 26, KREM)
+                f"{_sy(mes)} metre {_sy(BEC_V, 0)} için yeterliydi — "
+                f"{_sy(BEC_A_SERI, 1)} ile.", 26, KREM)
         s2.yazi(d, (ic, py + 272),
-                f"{_sy(BEC_A_SERI, 1)} ile. {_sy(BEC_A_TABAN)} ile aynı "
-                f"metrede {_sy(vc)} km/h kalıyor.", 26, KIRMIZI)
-        s2.yazi(d, (ic, py + 312),
-                "Ders 18 bunu hızla anlatmıştı; burada hız aynı, sen başkasın.",
-                26, (176, 182, 190))
-        s2.yazi(d, (ic, py + 348),
-                f"Islak tabanla ({_sy(BEC_A_ISLAK, 2)}) aynı metrede "
-                f"{_sy(bec_carpma(BEC_V, mes, BEC_A_ISLAK))} km/h.", 24,
-                (236, 198, 70))
+                f"{_sy(BEC_A_TABAN)} ile aynı metrede {_sy(vc)} km/h "
+                f"kalıyor.", 26, KIRMIZI)
+        s2.yazi(d, (ic, py + 308),
+                "Farkı yiyen fren ivmesi: bir kısmı kolunda, bir kısmı ABS'te,",
+                24, (176, 182, 190))
+        s2.yazi(d, (ic, py + 340),
+                "lastikte, yükte. Bu ders kolundaki kısmı soruyor.", 24,
+                (176, 182, 190))
 
     else:   # kural
         s2.yazi(d, (ic, py + 46), "KURAL · VE NE SÖYLEMEDİĞİ", 24,
                 (150, 155, 162))
         satirlar = (
-            "Tepkinin tabanı var: ders 30 cetvelde 0,20, yolda 1,0 ölçtü.",
-            "Fren gücünün tavanı lastikte, ama sen tavanın altındasın.",
-            "Ölçülen aralık 3,3 ile 7,8: ×2,36. Pratikle değişen sayı bu.",
-            "Değiştirme yolu ders 01: sık, kapma; yük öne otursun.",
-            "Teknik öğretmiyor; hangi sayıyla hesapladığını soruyor.",
+            "Ders 30 cetvelde 0,20 ölçtü; yoldaki 1,0 hâlâ varsayım.",
+            "Tavanın var ve sen onun altındasın — pratik yaklaştırır.",
+            f"3,3 → 6,6 kısmı pratikle; 6,6 → {_sy(7.8)} kısmı ABS'le kapanıyor.",
+            "Ölçene kadar küçüğüyle hesapla: daha çok mesafe bırak.",
+            "Nasıl yapılacağı ders 01'de: sık, kapma; yük öne otursun.",
         )
         for i, satir in enumerate(satirlar):
-            s2.yazi(d, (ic, py + 84 + i * 42), satir, 26,
-                    KREM if i < 3 else (176, 182, 190))
+            s2.yazi(d, (ic, py + 80 + i * 42), satir, 26,
+                    KREM if i < 4 else (176, 182, 190))
         s2.yazi(d, (ic, py + 296),
                 "Metreleri fizik verir, o sayıyı sen verirsin.", 28, YESIL)
         s2.yazi(d, (ic, py + 336),
-                "Hiçbir rakam benim değil: hepsi kaynakta, ders dosyasında.",
+                f"Ölçülen rakamların hiçbiri benim değil; "
+                f"{_sy(BEC_A_SERI, 1)} ve {_sy(BEC_TEPKI, 1)} sn benim.",
                 24, (236, 198, 70))
 
     return im

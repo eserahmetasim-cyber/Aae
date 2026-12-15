@@ -117,6 +117,23 @@ else:
         print("  %4d px (tasma %+d) · %2dpt · %s" % (x1, x1 - SAG, p, m))
     print("  TOPLAM BAYRAK:", len(tasan), "·", len(gor), "ayri metin")
 
+# PANEL ALT KENARI. Tasma kontrolu yalniz SAG kenara (990) bakiyordu;
+# panelin ALT kenarini (462+384 = 846) hic olcmuyordu. Ders 33'un varsayim
+# fazinda alti satir var ve sonuncusu tam sinirda duruyordu.
+PANEL_ALT = 462 + 384
+alt_tasan = [k for k in yazilar
+             if 470 < k[3] <= 1000 and k[3] > PANEL_ALT and k[0] >= 62]
+print("== PANEL ALT KENARI (%d) ==" % PANEL_ALT)
+if not alt_tasan:
+    print("  TOPLAM BAYRAK: 0")
+else:
+    gor = {}
+    for x0, x1, y0, y1, m, p, kare in alt_tasan:
+        gor.setdefault(m[:50], (y1, p))
+    for m, (y1, p) in sorted(gor.items(), key=lambda kv: -kv[1][0]):
+        print("  %4.0f px (tasma %+.0f) · %2dpt · %s" % (y1, y1 - PANEL_ALT, p, m))
+    print("  TOPLAM BAYRAK:", len(alt_tasan), "·", len(gor), "ayri metin")
+
 print("== YAZI USTUNE YAZI (kutu kesisimi) ==")
 if not binen:
     print("  TOPLAM BAYRAK: 0")
@@ -152,6 +169,9 @@ s_cubuk = [(380.0, 700.0, 795.0, 827.0, 0)]
 k1 = len([k for k in s_yazi if k[0] >= 62 and k[1] > SAG])
 k2 = len(binen_yazilar(s_yazi))
 k3 = len(yazi_cubuk(s_yazi, s_cubuk))
+k4 = len([k for k in [(90.0, 400.0, 830.0, 860.0, "SAHTE-ALT", 24, 0)]
+          if 470 < k[3] <= 1000 and k[3] > PANEL_ALT and k[0] >= 62])
 print("  tasma kontrolu       :", "yakaliyor" if k1 == 1 else "DUSTU (%d)" % k1)
 print("  yazi-yazi kontrolu   :", "yakaliyor" if k2 == 1 else "DUSTU (%d)" % k2)
 print("  yazi-cubuk kontrolu  :", "yakaliyor" if k3 == 1 else "DUSTU (%d)" % k3)
+print("  alt kenar kontrolu   :", "yakaliyor" if k4 == 1 else "DUSTU (%d)" % k4)

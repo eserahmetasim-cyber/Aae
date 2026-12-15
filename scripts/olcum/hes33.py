@@ -16,9 +16,10 @@ G = 9.81
 OLCUM = [
     ("hazirliksiz, 16 surucu · 10. yuzdelik", 3.30, "Davoodi & Hamid 2013"),
     ("acemi, ABS'siz (0,57 g)",               0.57 * G, "Vavryn & Winkelbauer 2004"),
-    ("hazir surucu bandi (0,62±0,15 g)",      0.62 * G, "Rose 2021 derleme"),
+    ("siradan frenli motosiklet (0,62±0,15 g)", 0.62 * G, "Rose 2021 derleme"),
+    ("ABS'i az kullanan grup",                5.20,     "acil fren olcumu"),
     ("deneyimli, kendi motoru (0,67 g)",      0.67 * G, "Vavryn & Winkelbauer 2004"),
-    ("SERININ VARSAYIMI",                     A_SERI,   "ders 18/20/30"),
+    ("SERININ VARSAYIMI (olcum degil)",       A_SERI,   "ders 08/18/19/20/30"),
     ("deneyimli, ABS'li motor",               7.80,     "Vavryn & Winkelbauer 2004"),
 ]
 A_DUSUK = 3.30
@@ -50,9 +51,12 @@ print("  %-42s %4.2f m/s2  (%.2f g)   %s"
          "Davoodi & Hamid 2013"))
 
 print("\n== BANTLAR ==")
-print("  Rose 2021: 0,62 +- 0,15 g = %.2f - %.2f m/s2"
+# ±0,15 bir YAYILIM, kapali bir aralik degil: "4,6 ile 7,6 arasi" demek
+# dagilimi kutu gibi gosterir. Ayrica 7,0 bandin UST UCUNDA degil, %81'inde.
+print("  Rose 2021: 0,62 +- 0,15 g = %.2f - %.2f m/s2 (yayilim, sinir degil)"
       % (0.47 * G, 0.77 * G))
-print("  serinin 7,0'i Rose bandinin ust ucunda: %.2f g" % (A_SERI / G))
+print("  serinin 7,0'i bandin %%%.0f'inde (ust yarisi), %.2f g"
+      % (100 * (A_SERI - 0.47 * G) / (0.77 * G - 0.47 * G), A_SERI / G))
 
 print("\n== DURMA MESAFESI: 7,0 ile 3,3 ==")
 print("  %5s %22s %22s %10s %8s" % ("km/h", "7,0 (tepki+fren)", "3,3 (tepki+fren)",
@@ -72,14 +76,26 @@ for kmh in (50, 70, 90, 110):
     print("  %3d km/h · 7,0'in mesafesi %5.1f m · 3,3 ile o noktada %5.1f km/h"
           % (kmh, mes, vc))
 
-print("\n== TEPKI SURESI MI, FREN MI: hangisi degisiyor ==")
-# Ders 30: tepki 1,0 sn, tabani cetvel testinde 0,20. Oran 5.
-# Fren: 3,3 -> 7,8 arasi oran 2,36. Ikisi de degisir, ama tepkinin
-# tabani fizyolojik, frenin tavani teknik.
-print("  tepki: 1,00 sn -> taban 0,20 sn (ders 30, cetvel testi)  oran %.2f"
+print("\n== TEPKI MI, FREN MI: hangisinin aralığı genis ==")
+# DIKKAT - ILK SURUM BURADA YANLIS CIKARIM YAPIYORDU.
+# Ders 30 yoldaki 1,0 saniyeyi OLCMEDI, VARSAYDI (30-tepki.yml:8:
+# "tepki suresi T = 1,0 sn (olculmedi, seri boyunca sabit)"). Cetveldeki
+# 0,20 ise olcum ama ders 30 onun icin "BU TABANDIR, YOL DEGIL" diyor.
+# Yani asagidaki 5,00 iki OLCUMUN orani degil, bir olcumle bir varsayimin.
+#
+# Ikinci uyari: 2,36'nin ust ucu (7,8) ABS'li motorda olculdu. Pratik
+# ABS'siz bir motoru ABS'li yapmiyor; aralik ikiye ayrilmali.
+print("  tepki: 1,00 sn (VARSAYIM) -> 0,20 sn (cetvel olcumu)   oran %.2f"
       % (1.00 / 0.20))
-print("  fren : 3,30 m/s2 -> 7,80 m/s2 (olculmus en dusuk/en yuksek) oran %.2f"
+print("  fren : 3,30 -> 7,80 m/s2, ama 7,80 ABS'li motorda      oran %.2f"
       % (7.80 / 3.30))
+print("    pratikle kapanan kisim  3,30 -> 6,57 (kendi motoru)  oran %.2f"
+      % (6.57 / 3.30))
+print("    donanimla kapanan kisim 6,57 -> 7,80 (ABS)           oran %.2f"
+      % (7.80 / 6.57))
+print("  -> 'degistirebildigin TEK sayi fren' demek YANLIS olur: hiz da")
+print("     surucunun secimi (ders 18'in 6. adimi, ders 19'un tamami) ve")
+print("     formulde v hem dogrusal hem kareli giriyor.")
 
 print("\n== 90 km/h'TE PAYLARIN DAGILIMI ==")
 kmh = 90
