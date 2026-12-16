@@ -188,6 +188,90 @@ def kutuphane_tutarliligi(dersler, r):
         print(f"  {_renk('temiz', YESIL)}")
 
 
+# ONAY SURUKLENMESI
+# =================
+# Sozlesme (library/approved/_SOZLESME.md md.5) "ders yeniden uretilirse
+# onay_tarihi yenilenir" diyor, ama onaydan SONRA yapilan mekanik
+# duzeltmeleri hic konusmamis. 16 Aralik'ta tam bu bosluga dustuk:
+# YouTube API acili parantez kabul etmedigi icin 24 ve 25'in metnini
+# duzelttim, onay_tarihi yenilenmedi, kimse fark etmedi. Yarin
+# yayinlanacak ders 24, onaylanandan farkli bir aciklamayla cikacakti -
+# ve bunu bana paylasim tarafi soyledi, kendi kontrollerim degil.
+#
+# ILK DENEMEM YANLISTI: tarih karsilastirdim (YML'in son commit tarihi
+# vs onay_tarihi). 26 ders isaretledi, 24'u YANLIS POZITIFTI. Sebep:
+# 975a040 bir MERGE commit'i; dosyalar bu dala o merge ile geldigi icin
+# git onlari "25 Kasim'da degismis" gosteriyor, oysa icerikleri
+# degismemis. Bu depoda tarih, icerik degisikliginin kaniti degil.
+#
+# Dogrusu: ICERIGIN kendisini karsilastirmak. onayla.py artik onay
+# aninda YML'in sha256'sini meta.json'a yaziyor; buradaki kontrol o
+# ozeti bugunku dosyayla karsilastiriyor. Tarih yok, git yok, merge
+# yanilgisi yok.
+#
+# Ozeti olmayan eski dersler "olculemiyor" diye gecer - uydurmak yerine
+# bilmedigimizi soyluyoruz. Bilinen iki suruklenme asagida yazili.
+BILINEN_SURUKLENME = {
+    "24-kamber": "16 Ara: YouTube acili parantez kabul etmiyor, metin "
+                 "duzeltildi (beta > 0 -> beta arti ise). Anlam ayni.",
+    "25-cizgi": "16 Ara: ayni mekanik duzeltme. Anlam ayni.",
+}
+
+
+def yml_ozeti(yol):
+    """YML dosyasinin sha256'si. Onay aninda kaydedilir, sonra karsilastirilir."""
+    import hashlib
+    with open(yol, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def onay_suruklenmesi(dersler, r):
+    """YML onaydan SONRA degismis mi - ICERIK ozetiyle.
+
+    Yayinlanan video kutuphanedeki mp4 DEGIL: gunluk akis
+    content/dersler/<ders>.yml'den yeniden render ediyor. Yani YML onay
+    anindakinden farkliysa, yayinlanacak sey onaylanan sey degildir.
+    """
+    baslik("ONAY SURUKLENMESI (YML onaydan sonra degisti mi)")
+    import json
+    idx = "library/approved/index.json"
+    if not os.path.exists(idx):
+        print(f"  {_renk('kutuphane yok - atlandi', SARI)}")
+        return
+    with open(idx, encoding="utf-8") as f:
+        kayit = json.load(f)
+    olculemeyen, suruklenen, temiz = [], [], 0
+    for k in kayit.get("dersler", []):
+        ad = k["klasor"]
+        yml = os.path.join("content", "dersler", ad + ".yml")
+        meta = os.path.join("library", "approved", ad, "meta.json")
+        if not os.path.exists(yml) or not os.path.exists(meta):
+            continue
+        with open(meta, encoding="utf-8") as f:
+            m = json.load(f)
+        bekleyen = m.get("yml_sha256")
+        if not bekleyen:
+            olculemeyen.append(ad)
+            continue
+        if yml_ozeti(yml) != bekleyen:
+            suruklenen.append(ad)
+        else:
+            temiz += 1
+    print(f"  ozeti olan ve eslesen: {temiz}   ozeti olmayan: {len(olculemeyen)}")
+    for ad in suruklenen:
+        print(f"  {_renk('SURUKLENME', SARI)}  {ad}: YML onay anindakinden farkli")
+        r.u(f"{ad}: YML onaydan sonra degismis - yayinlanacak metin onaylanan metin degil")
+    if olculemeyen:
+        print(f"  {_renk('olculemiyor', SARI)}  ozet yok (onay bu kontrolden onceydi): "
+              f"{len(olculemeyen)} ders")
+    if BILINEN_SURUKLENME:
+        print("  bilinen ve kabul edilmis suruklenmeler:")
+        for ad, neden in sorted(BILINEN_SURUKLENME.items()):
+            print(f"    {ad:<12} {neden}")
+    if not suruklenen:
+        print(f"  {_renk('ozeti olan derslerde suruklenme yok', YESIL)}")
+
+
 def main():
     ap = argparse.ArgumentParser(description="AAE oturum sistemi denetimi")
     ap.add_argument("--kisa", action="store_true", help="yalniz uyari ve cakismalar")
@@ -208,6 +292,7 @@ def main():
         platform_tablosu(veri, dersler, r)
         ayni_ders_iki_kez(veri, r)
         kutuphane_tutarliligi(dersler, r)
+        onay_suruklenmesi(dersler, r)
         konu_cakismasi(r)
     else:
         platform_sahipligi(otr, Rapor())
