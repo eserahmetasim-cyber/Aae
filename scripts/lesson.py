@@ -128,6 +128,23 @@ def yukle(yol: str) -> dict:
             f"{yol}: 'youtube.aciklama' {len(yt_aciklama)} karakter — "
             f"sinir {YT_ACIKLAMA_SINIR} (YouTube 5000, #Shorts payi dusuldu).")
 
+    # YOUTUBE '<' VE '>' KABUL ETMIYOR. 16 Aralik 2026'da gunluk yayin
+    # is akisi tam bu yuzden coktu: ders 24'un aciklamasinda "β > 0" ve
+    # "β < 0" vardi, API
+    #   HttpError 400 "The request metadata specifies an invalid video
+    #   description." (reason: invalidDescription)
+    # dondu. Video render edilmis, artifact yuklenmis, onay kapisi
+    # gecilmisti - yayin son adimda durdu ve kuyruk iki gun tikandi.
+    # Ders 25'te de ayni karakterler vardi, yani duzeltilmeseydi ertesi
+    # gun yine cokecekti. Uzunluk kontrolu vardi, KARAKTER kontrolu yoktu.
+    for _alan, _deger in (("baslik", yt_baslik), ("aciklama", yt_aciklama)):
+        _kotu = sorted({k for k in "<>" if k in _deger})
+        if _kotu:
+            raise DersHatasi(
+                f"{yol}: 'youtube.{_alan}' icinde {_kotu} var — YouTube API "
+                f"bunu reddediyor (invalidDescription). Yerine 'artı/eksi', "
+                f"'büyük/küçük' ya da '·' kullan.")
+
     # 'instagram.etiketler' DIYE BIR ALAN YOK ve sessizce yok sayilmasi
     # ders 30'u etiketsiz yayina sokuyordu: youtube.etiketler gercek bir
     # alan oldugu icin insan instagram tarafina da ayni blogu yaziyor,
