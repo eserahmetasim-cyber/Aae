@@ -85,8 +85,8 @@ youtube:
 
     Bu sapma şerit genişliğinden küçükse düz çizgi şeride sığar.
 
-      60° → 23,5 × 0,1340 = 3,15 m  <  3,5 m  → sığar, viraj neredeyse yok
-      90° → 23,5 × 0,2929 = 6,88 m  >  3,5 m  → sığmaz
+      60° → 23,5 × 0,1340 = 3,15 m · 3,5 m şeride sığar, viraj neredeyse yok
+      90° → 23,5 × 0,2929 = 6,88 m · 3,5 m şeride sığmaz
 
     HESAP: EN BÜYÜK YARIÇAP
     Sığmıyorsa en iyisi, şeridin içinde kalan en büyük daire: iç kenara

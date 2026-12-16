@@ -84,8 +84,8 @@ youtube:
       yola göre yatış = λ − β
       gereken tutuş   = tan(λ − β)
 
-    β > 0 viraja İÇE eğimli (dever, yol yardım eder).
-    β < 0 DIŞA eğimli, yani "ters kamber" — yol senden çalar.
+    β artı ise viraja İÇE eğimli (dever, yol yardım eder).
+    β eksi ise DIŞA eğimli, yani "ters kamber" — yol senden çalar.
 
     Tek varsayım ders 23'tekiyle aynı: tutuş 40°'de biter. Aşağıdakiler
     30° yatışla, aynı hız ve aynı yarıçap için:
