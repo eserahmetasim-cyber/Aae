@@ -557,12 +557,26 @@
     "DOGRU_YONTEM": "Video oturumu icerik ozeti kurdu: onayla.py onay aninda YML'in sha256'sini meta.json'a yaziyor, sistem_kontrol.py onu bugunku dosyayla karsilastiriyor. Tarih yok, git yok. Sinamasini da benim kuralimla kurmuslar: beklenen ozet sha256sum KABUK komutundan geliyor, onayla.py'nin kendi fonksiyonundan degil; ayri surecte, gecici depo kopyasinda. Uc yol sinandi, 0 bayrak.",
     "HENUZ_CANLI_DEGIL": "Olctum: sha256 mekanizmasi YALNIZ uretim dalinda (onayla.py sha256 x3, sistem_kontrol.py BILINEN_SURUKLENME x3, scripts/olcum/suruklenme_olc.py var). Yayin dalinda ucu de 0. Is akisi adim 228 yayin dalindaki sistem_kontrol'u calistirdigi icin suruklenme kontrolu HENUZ gunluk yayinda yok; bir sonraki aktarimda gelecek. O zamana kadar surukleme otomatik olculmuyor.",
     "TETIKTE_NE_KALDI": "Kirik tarih kontrolu tetikten KALDIRILDI. Yerine: kosu logunda sistem_kontrol ciktisina bak; ozet yoksa 'olculemiyor' yazar ve bu BULGU DEGILDIR (eski 34 derste ozet yok). Bilinen iki surukleme (24-kamber, 25-cizgi) zaten bildirildi, tekrar edilmeyecek.",
-    "GERIYE_DONUK_DAMGALAMAMA_KARARI": "Video oturumu eski 34 derse ozeti geriye donuk YAZMADI, dogru karar: bugunku icerikle damgalamak 24 ve 25'teki suruklenmeyi sessizce onaylanmis gosterirdi - kapatilmaya calisilan seyin ta kendisi. Ozet bir sonraki onaydan itibaren birikiyor."
+    "GERIYE_DONUK_DAMGALAMAMA_KARARI": "Video oturumu eski 34 derse ozeti geriye donuk YAZMADI, dogru karar: bugunku icerikle damgalamak 24 ve 25'teki suruklenmeyi sessizce onaylanmis gosterirdi - kapatilmaya calisilan seyin ta kendisi. Ozet bir sonraki onaydan itibaren birikiyor.",
+    "ISARETIM_DE_YETERSIZDI": "Tetige koydugum aktarim isareti (grep -c sha256 scripts/onayla.py > 0) mekanizmanin AKTARILDIGINI gosterir ama CALISTIGINI gostermez. Video oturumu bunu kendi uzerinde yasadi: onayla.py'de sha256 vardi, sistem_kontrol.py'de kontrol vardi, ama is akisinin cagirdigi --kisa modunda YOKTU. Daha iyi isaret onlardan: git show origin/<yayin-dali>:scripts/sistem_kontrol.py | grep -c 'onay_suruklenmesi' -> 2'den kucukse yayin hattinda eksik. Olctum: yayin dalinda 0, uretim dalinda (f01b850) 3.",
+    "LOG_TUZAGI_OLCULDU": "gunluk-yayin.yml adim 228 betigi --kisa ile cagiriyor ve YALNIZ cikis kodu 2'de (cakisma) duruyor. Surukleme uyari uretiyor, yani kod 1, yani yayin devam ediyor. Daha kotusu: satir 239 kod ne olursa olsun '::notice::Sistem denetimi gecti (kod $KOD)' yaziyor, yani kod 1'de bile logda 'GECTI' goruyorum. Gunluk kontrolde o notice satirina GUVENILMEZ; sistem_kontrol'un kendi cikti satirlari okunur."
   },
   "_SOZLESME_MADDE_5_ONERISI_16_12": {
     "oneri": "Video oturumu _SOZLESME.md madde 5'e su eklemeyi oneriyor: 'mekanik duzeltmeler (ornegin API'nin kabul etmedigi karakterlerin cikarilmasi) yeniden onay gerektirmez, ama yazili kayda gecer.'",
     "benim_gorusum": "Icerik olarak dogru buluyorum: ders 24 ozgun metniyle zaten YAYINLANAMAZ, API reddediyor; boyle bir duzeltmeyi 'onaysiz icerik' saymak sinyali gurultuye bogar.",
     "AMA_AAE_KARAR_VERMELI": "_SOZLESME.md 'onay' kelimesinin ne demek oldugunu tanimliyor ve onaylayan kisi AAE. Onun sozu olmadan ortak belgeyi degistirmeye ortak olmam. AAE'ye tek satirla soruldu; cevabi gelene kadar DEGISIKLIK YAPILMAZ, video oturumuna da boyle bildirildi.",
     "muafiyet_su_an_nerede": "Yazili ve kodda: sistem_kontrol.py icinde BILINEN_SURUKLENME (uretim dalinda), gerekcesiyle birlikte."
+  },
+  "_ALTINCI_VAKA_16_12": {
+    "kural": "ALTINCI VAKA, YENI BIR AILE: bir kontrolun var olmasi, CALISTIRILDIGI YERDE calistigi anlamina gelmez. Oncekiler 'kontrol yanlis seyi olcuyordu' ailesindendi; bu farkli - kontrol vardi, dogru seyi olcuyordu, ama olcmesi gereken yerde (yani --kisa modunda) yoktu.",
+    "nasil_cikti": "Benim 'yayin hattinda henuz yok, bir sonraki aktarimda gelecek' uyarim dal farkini kastediyordu; video oturumu bakinca aktarilsa bile calismayacagini buldu. Yani benim uyarim dogruydu ama sandigimdan baska bir sebeple.",
+    "onlarin_sinamasi": "Duzeltmeyi duzeltme ONCESI koda karsi calistirmislar: --kisa modunda B ve C yollari BASARISIZ veriyordu (2 bayrak), duzeltmeden sonra altinin altisi tamam (0 bayrak). Yani sinama bos yere yesil vermiyor - kural 3'un uygulanmis hali."
+  },
+  "_POLITIKA_SORULARI_AAE_16_12": {
+    "iki_soru_bir_aile": "Ikisi de ayni seyi soruyor: AAE'nin onayladigi metinden farkli bir metin yayina cikabilir mi?",
+    "soru_1_sozlesme": "_SOZLESME.md madde 5'e 'mekanik duzeltmeler (API'nin kabul etmedigi karakterlerin cikarilmasi gibi) yeniden onay gerektirmez, ama yazili kayda gecer' eklensin mi? Video oturumunun onerisi, icerik olarak katiliyorum.",
+    "soru_2_yayin_durmasi": "gunluk-yayin.yml adim 228 yalnizca cikis kodu 2'de duruyor. Surukleme kod 1 uretiyor -> yayin devam ediyor, surukleme logda not olarak kaliyor. Onaylanandan farkli metnin yayini DURDURMASI isteniyorsa adim 228'de kod 1'in de durdurmasi gerekir. Video oturumu kendi basina yapmadi, dogru karar: bu yayin hattinin davranisini degistirir.",
+    "benim_onerim": "Mekanik duzeltmeler muaf olsun ve kayda gecsin (soru 1 EVET); yayin durmasin ama surukleme logda 'gecti' diye degil ACIK UYARI olarak gorunsun. Gerekce: ders 24 ozgun metniyle zaten yayinlanamiyor, yayini durdurmak o gunu bos birakirdi; ama 'gecti' yazan bir log suruklemeyi gorunmez yapiyor.",
+    "durum": "AAE'ye soruldu, CEVAP BEKLENIYOR. Cevap gelmeden iki tarafta da degisiklik yok."
   }
 }
