@@ -10132,8 +10132,20 @@ def main():
         # faz geometrisi ve olcum betikleri oldugu gibi kaliyor.
         # (AAE 16.12: "gorunus iyilessin ama panel kalsin".)
         # Kapanmasi icin: SINEMA=0
+        _sinema = None
         if os.environ.get("SINEMA", "1") not in ("0", "hayir", "kapali"):
-            import sinema
+            # KORUMA: gunluk yayin akisi kutuphanedeki mp4'u YUKLEMIYOR,
+            # yayin dalinda bu betikleri calistirip videoyu YENIDEN RENDER
+            # EDIYOR. Yani sahne3b.py yayin daline gectiginde sinema.py
+            # de gecmis olmali. Gecmemisse burasi ImportError atardi ve
+            # o gunun yayini comezdi - kozmetik bir katman yuzunden.
+            # Artik comuyor: sinema yoksa ders duz gorunumde cikiyor.
+            try:
+                import sinema as _sinema
+            except ImportError as _e:
+                print("   ! sinema katmani yok (%s) - duz gorunumde devam" % _e)
+        if _sinema is not None:
+            sinema = _sinema
             _gok, _, _asfalt = _palet()
             _ham = cizer
             _yol = []          # ilk kareden SONRA dolduruluyor, asagiya bak
