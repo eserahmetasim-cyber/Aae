@@ -10125,6 +10125,28 @@ def main():
         komut += ["-movflags", "+faststart", cikti]
 
         print(f">> {args.sahne} sahnesi (3B): {toplam} kare")
+        # --- SINEMA KATMANI ---------------------------------------------
+        # 35 sahnenin hepsi bu dongunun icinden geciyor; gorunus
+        # degisikligi buraya konunca butun seriye birden uygulaniyor ve
+        # hicbir sahne fonksiyonuna dokunulmuyor - yani panel yerlesimi,
+        # faz geometrisi ve olcum betikleri oldugu gibi kaliyor.
+        # (AAE 16.12: "gorunus iyilessin ama panel kalsin".)
+        # Kapanmasi icin: SINEMA=0
+        if os.environ.get("SINEMA", "1") not in ("0", "hayir", "kapali"):
+            import sinema
+            _gok, _, _asfalt = _palet()
+            _ham = cizer
+            _yol = []          # ilk kareden SONRA dolduruluyor, asagiya bak
+
+            def cizer(t, _h=_ham, _g=_gok, _a=_asfalt, _y=_yol):
+                im = _h(t)
+                if not _y:
+                    # sinema.yol_rengi ORTAM'i okuyor ve ORTAM sahne
+                    # kurulurken ayarlaniyor, yani ancak ilk kare cizildikten
+                    # sonra dogru. Bu yuzden burada, cagri icinde.
+                    _y.append(sinema.yol_rengi(_a))
+                return sinema.son_islem(im, gok=_g, yol=_y[0])
+
         p = subprocess.Popen(komut, stdin=subprocess.PIPE)
         for k in range(toplam):
             p.stdin.write(cizer(k / FPS).tobytes())
