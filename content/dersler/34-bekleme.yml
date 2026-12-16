@@ -11,8 +11,13 @@
 #     lead-vehicle crashes (47%), the struck vehicle was stopped for
 #     greater than 2 seconds in the traffic lane. For another 8 of these
 #     lead-vehicle crashes (53%), the struck vehicle was stopped less
-#     than 2 seconds." → 15 arkadan çarpmanın 15'inde de çarpılan araç
-#     DURUYORDU. Dersin omurgası bu.
+#     than 2 seconds." → çarpılan araç duruyordu. Dersin omurgası bu.
+#     AMA RAPOR BİR VAKADA KENDİYLE ÇELİŞİYOR: aynı paragraf 7+8=15
+#     dedikten sonra "The final crash was precipitated by a lane change"
+#     diye ekliyor, yani 15'i dolduran sayımdan sonra bir vaka daha
+#     sayıyor. Ayrıca s. 6713: "Of the 15 lead-vehicle crashes, 14 were
+#     a rear-end strike, and 1 was a road departure". Bu yüzden ders
+#     "15'inin 15'i" DEMİYOR; güvenli okuma EN AZ 14.
 #     s. 6724: "Ninety-three percent of these crashes were categorized
 #     as having inattention to the forward road as a contributing
 #     factor" → 14/15.
@@ -59,8 +64,9 @@
 # anlatıyor, arkadan gelen aracı değil.
 #
 # OMURGA — ARTIK ARİTMETİK DEĞİL, BULGU:
-#   100-Car'daki 15 arkadan çarpmanın 15'inde de çarpılan araç duruyordu.
-#   Hiçbiri hareket halinde değildi. Durmak kazanın koşulu.
+#   100-Car'daki 15 lead-vehicle kazasının en az 14'ünde çarpılan araç
+#   duruyordu. Hiçbirinde hareket halinde olduğu yazmıyor. Durmak
+#   kazanın koşulu.
 #   Aynı 15 kazanın 14'ünde sürücünün dikkati yolda değildi, 7'sinde
 #   hiçbir kaçınma hareketi yoktu.
 #
@@ -96,7 +102,7 @@
 ders_no: 34
 slug: bekleme
 baslik: "Durduğunda Da Sürüyorsun"
-alt_baslik: "15 arkadan çarpmanın 15'inde de çarpılan araç duruyordu"
+alt_baslik: "15 kazanın en az 14'ünde çarpılan araç duruyordu"
 seri: "MOTOSİKLET YOL OKULU"
 surum: 2
 
@@ -115,7 +121,7 @@ sahne_fazlari: "4:durana, 12:dikkat, 20:kor, 28:kacis, 36:hiz, 45:kural"
 kapanis: "Durduğunda sürüş bitmiyor"
 
 adimlar:
-  - { t: 4,  sure: 8,  metin: "1 · 15 arkadan çarpmanın 15'inde de çarpılan araç DURUYORDU" }
+  - { t: 4,  sure: 8,  metin: "1 · 15 kazanın en az 14'ünde çarpılan araç DURUYORDU" }
   - { t: 12, sure: 8,  metin: "2 · Aynı 15 kazanın 14'ünde sürücünün dikkati yolda değildi" }
   - { t: 20, sure: 8,  metin: "3 · Mesaj yazarken 6 saniyenin 4,6'sında göz yolda değil" }
   - { t: 28, sure: 8,  metin: "4 · Durağandan 5 metre açmak 3,0 saniye sürüyor" }
@@ -128,35 +134,39 @@ youtube:
     Serinin 33 dersi motosiklet HAREKET HALİNDEYKEN ne olduğunu anlattı.
     Bu ders durduğun anı alıyor: kırmızı ışık, kuyruk, bir kavşak ağzı.
 
-    Önce ne İDDİA ETMEDİĞİMİ söyleyeyim. Bu dersin "arkadan çarpılmak en
-    sık kaza" gibi bir iddiası yok. İnternette dolaşan "motosiklet
-    kazalarının %25'i arkadan çarpma" rakamının birincil kaynağını
-    bulamadım. NHTSA'nın kendi yıllık özetleri ölümlü iki araçlı
-    kazalarda motosikletin arkadan çarpılma payını 2021'de %8, 2022'de
-    %6 veriyor. Aynı özetlerde karşı tarafın SOLA DÖNDÜĞÜ kazalar
-    2021'de %43 (1.315 kazanın 3.052'de), 2022'de %44 — yani beş
-    katından fazla. Sıklıkta arkadan çarpma başı çekmiyor. Bu ders
-    sıklığı değil, DURMANIN kendisini anlatıyor.
+    Önce ne İDDİA ETMEDİĞİMİ söyleyeyim: "arkadan çarpılmak en sık
+    kaza" demiyorum. Dolaşan "%25" rakamının birincil kaynağını
+    bulamadım. NHTSA'nın yıllık özetleri ölümlü iki araçlı kazada
+    arkadan çarpılmayı 2021'de %8, 2022'de %6 veriyor; karşı tarafın
+    SOLA DÖNDÜĞÜ kazalar ise 2021'de %43 (1.315/3.052), 2022'de %44 —
+    beş katından fazla. Bu ders sıklığı değil, DURMANIN kendisini
+    anlatıyor.
 
-    15 ÇARPMANIN 15'İNDE DE DURUYORDU
+    ÇARPILAN ARAÇ DURUYORDU
     NHTSA'nın 100-Car doğal sürüş çalışmasında 100 araç iki yıl boyunca
-    kameralarla izlendi. O veride 15 arkadan çarpma kazası var. Raporun
-    kendi cümlesi şu: 7'sinde çarpılan araç 2 saniyeden UZUN süredir
-    şeritte duruyordu, 8'inde 2 saniyeden kısa. Toplayın: 15'inde de
-    çarpılan araç DURUYORDU. Hiçbiri hareket halinde değildi.
+    kameralarla izlendi. O veride 15 "öndeki araç" kazası var; 14'ü
+    arkadan çarpma, 1'i yoldan çıkma (öndeki durmuş, sürücü direksiyon
+    kırıp direğe vurmuş). Raporun kendi cümlesi şu: 7'sinde çarpılan
+    araç 2 saniyeden UZUN süredir şeritte duruyordu, 8'inde 2 saniyeden
+    kısa.
 
-    Bu, bu dersin tamamı. Durmak kazanın bir detayı değil, koşulu.
+    Burada dürüst olmam gereken bir yer var. 7 + 8 = 15, yani sayım
+    hepsini dolduruyor; ama aynı paragraf hemen ardından "sonuncusu
+    şerit değişiminden kaynaklandı" diye ekliyor. Rapor kendi içinde
+    bir vaka tutarsız. O yüzden "15'inin 15'inde" demiyorum; güvenli
+    okuma EN AZ 14. Hiçbirinde çarpılan aracın hareket halinde olduğu
+    yazmıyor.
+
+    14 de yeter: durmak kazanın bir detayı değil, koşulu.
 
     ARKANDAKİ FREN YAPMAYABİLİR
     Aynı 15 kazanın 14'ünde (%93) "dikkatin ileri yola verilmemesi"
     katkıda bulunan etken olarak işaretlenmiş. 7'sinde (%47) sürücü
     hiçbir kaçınma hareketi yapmamış: ne fren, ne direksiyon.
 
-    Bu oranlar O 15 KAZANIN. Bütün kazalara bakarsanız tepkisizlik
-    19/69, yani %27,5. Paydayı söylemek zorundayım çünkü bu dersin ilk
-    sürümünde %47'yi "kaza yapan sürücülerin" diye yazmıştım ve bu
-    yanlıştı. Bu ders arkadan çarpmayı anlattığı için doğru alt küme o
-    15 kaza, ama rakamın hangi kümeye ait olduğu yazılmalı.
+    Bu oranlar O 15 KAZANIN. Bütün kazalarda tepkisizlik 19/69, yani
+    %27,5. Paydayı söylüyorum çünkü ilk sürümde %47'yi "kaza yapan
+    sürücülerin" diye yazmıştım ve bu yanlıştı.
 
     Karşı bulgu da var: doğal sürüş verisinden çıkarılmış 323 arkadan
     çarpma olayının %96'sında sürücü fren yapmış. O çalışma gözünü yola
@@ -213,8 +223,8 @@ youtube:
     bırak. Sana garanti bir pay vereceğimi söylemiyorum: 4,6 saniye
     kesintisiz değil, ve aynaya ne zaman baktığın senin elinde.
 
-    Rakamların kaydı: 15/15, 14/15 ve 7/15 ABD verisi ve bütün araçları
-    kapsıyor, motosiklete özgü değil. 4,6 saniye ağır araç örneği ve
+    Rakamların kaydı: en az 14/15, 14/15 ve 7/15 ABD verisi ve bütün
+    araçları kapsıyor, motosiklete özgü değil. 4,6 saniye ağır araç örneği ve
     6 saniyelik aralıkta toplam. 8,5 m/s² araba yavaşlaması ölçülen
     7-10 bandından benim seçimim. 1,0 saniye tepki serinin varsayımı.
     5 metre de benim seçimim.
@@ -222,7 +232,7 @@ youtube:
     Genel bilgilendirmedir, birebir eğitim yerine geçmez.
 
     Kaynaklar:
-    NHTSA 100-Car Naturalistic Driving Study, DOT HS 810 593, s. 289 ve
+    NHTSA 100-Car Naturalistic Driving Study, DOT HS 810 593, s. 74 ve
     Tablo 5.10 · Olson, Hanowski, Hickman, Bocanegra 2009,
     FMCSA-RRR-09-042 · NHTSA Motorcycles: 2021 Data ve 2022 Data
     (arkadan çarpılma ve sola dönüş payları) · Markkula ve ark.,
@@ -245,54 +255,53 @@ instagram:
   caption: |
     DURDUĞUNDA DA SÜRÜYORSUN
 
-    Serinin 33 dersi hareket halini anlattı. Bu ders durduğun anı:
-    kırmızı ışık, kuyruk, kavşak ağzı.
+    Serinin 33 dersi hareket halini anlattı. Bu ders durduğun anı.
 
-    Önce ne demediğim: "arkadan çarpılmak en sık kaza" demiyorum.
-    Dolaşan %25 rakamının birincil kaynağını bulamadım. NHTSA'nın
-    yıllık özetleri ölümlü iki araçlı kazada arkadan çarpılmayı 2021'de
-    %8, 2022'de %6 veriyor; karşı tarafın SOLA DÖNDÜĞÜ kazalar ise
-    %43-44, yani beş katından fazla.
+    Ne demediğim: "arkadan çarpılmak en sık kaza" demiyorum. Dolaşan
+    %25'in birincil kaynağı yok. NHTSA özetlerinde ölümlü iki araçlı
+    kazada arkadan çarpılma 2021'de %8, 2022'de %6; sola dönen araç
+    ise %43-44 — beş katından fazla.
 
-    15 ÇARPMANIN 15'İNDE DE DURUYORDU
-    NHTSA 100-Car çalışmasındaki 15 arkadan çarpma kazası: 7'sinde
-    çarpılan araç 2 saniyeden uzun süredir duruyordu, 8'inde 2
-    saniyeden kısa. Toplayın — 15'inde de DURUYORDU. Hiçbiri hareket
-    halinde değildi. Durmak kazanın koşulu, rastlantı değil.
+    ÇARPILAN ARAÇ DURUYORDU
+    NHTSA 100-Car'daki 15 "öndeki araç" kazası (14'ü arkadan çarpma):
+    7'sinde çarpılan araç 2 sn'den uzun süredir duruyordu, 8'inde
+    2 sn'den kısa. Hiçbirinde hareket halinde olduğu yazmıyor.
+    Dürüstlük notu: 7+8=15 ama rapor ardından "sonuncusu şerit
+    değişiminden" diyor — kendiyle bir vaka tutarsız. O yüzden
+    "15'inin 15'i" demiyorum: güvenli okuma EN AZ 14. Kural
+    değişmiyor — durmak kazanın koşulu.
 
     ARKANDAKİ FREN YAPMAYABİLİR
     Aynı 15 kazanın 14'ünde (%93) dikkat ileri yolda değil. 7'sinde
     (%47) hiçbir kaçınma hareketi yok: ne fren ne direksiyon.
-    Bu oranlar O 15 KAZANIN. Bütün kazalarda tepkisizlik 19/69 = %27,5.
-    Karşı bulgu da var: başka bir örneklemde 323 olayın %96'sında
-    sürücü fren yapmış.
+    Bu oranlar O 15 KAZANIN; bütün kazalarda tepkisizlik 19/69 = %27,5.
+    Karşı bulgu: başka bir örneklemde 323 olayın %96'sında fren var.
 
     6 SANİYENİN 4,6'SI
     Mesaj yazan sürücünün gözü, kritik olayı çevreleyen 6 saniyenin
     4,6'sında yolda değil (Olson ve ark. 2009, AĞIR ARAÇ örneği).
-    O 4,6 saniye TOPLAM, kesintisiz değil.
-    Karşılığı yol: 30 → 38,3 m · 50 → 63,9 m · 70 → 89,4 m · 90 → 115,0 m
+    O 4,6 saniye TOPLAM, kesintisiz değil — ilk sürümde bundan "pay
+    1,6 sn" diye bir çıkarma yapmıştım, geri çekiyorum.
+    Yol: 30 → 38,3 m · 50 → 63,9 m · 70 → 89,4 m · 90 → 115,0 m
 
     SENİN ÇIKIŞIN
-    Duran motosikletin 5 metre gitmesi:
-    a = 1,8 (ölçülen toplam) → 3,36 sn · a = 2,6 (ölçülen 1. vites) →
-    2,96 sn. 1,7 ve 6,5 alıntı değerler, o ölçümün kendisi değil.
-    (5 metre ve 1,0 sn tepki benim varsayımlarım.)
+    Duran motosikletin 5 metre gitmesi: a = 1,8 (ölçülen toplam) →
+    3,36 sn · a = 2,6 (ölçülen 1. vites) → 2,96 sn. 1,7 ve 6,5 alıntı
+    değerler, o ölçümün kendisi değil. (Slepanek 2018. 5 metre ve
+    1,0 sn tepki benim varsayımlarım.)
 
     5 METRE NE KAZANDIRIYOR
-    Kurtarmıyor. 5 metre sonunda 18,4 km/h'desin; 50 ile gelenin
-    kapanma hızı 31,6'ya iner, enerjisi %60 azalır. Çarpma devam eder.
+    Kurtarmıyor. Sonunda 18,4 km/h'desin; 50 ile gelenin kapanma hızı
+    31,6'ya iner, enerjisi %60 azalır. Çarpma devam eder.
 
     VE BİR ŞART
-    Hepsi önünde 5 metre varsa geçerli. Kuyruğun ortasındaysan o boşluk
-    yok. Kaçacak yeri olmayan tek araç sensin.
+    Hepsi önünde 5 m varsa geçerli. Kuyruğun ortasındaysan o boşluk
+    yok: kaçacak yeri olmayan tek araç sensin.
 
     KURAL
-    Viteste kal, aynaya bak, önünde boşluk bırak. Arkanda biri durana
-    kadar motor hazır beklesin. Garanti pay sözü vermiyorum.
+    Viteste kal, aynaya bak, önünde boşluk bırak. Garanti pay yok.
 
-    15/15, 14/15, 7/15 ABD verisi. 4,6 sn ağır araç örneği.
-    5 m ve 1,0 sn benim varsayımlarım.
+    Veriler ABD. 4,6 sn ağır araç örneği. 5 m ve 1,0 sn benim.
 
     Genel bilgilendirmedir, birebir eğitim yerine geçmez.
 

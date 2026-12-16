@@ -9449,6 +9449,15 @@ def kare_beceri3b(t):
 BEK_DURAN_TOP = 15       # lead-vehicle kazasi
 BEK_DURAN_2SN = 7        # carpilan arac >2 sn duruyordu
 BEK_DURAN_KISA = 8       # carpilan arac <2 sn duruyordu
+BEK_ARKADAN = 14         # 15'in 14'u arkadan carpma, 1'i yoldan cikma
+# RAPOR KENDI ICINDE BIR VAKA TUTARSIZ. Ayni paragraf (s. 6718-6722) once
+# 7 + 8 = 15 diyor, sonra "The final crash was precipitated by a lane
+# change" diye ekliyor - yani 15'i dolduran sayimdan sonra bir vaka daha
+# sayiyor. Bu yuzden "15'inin 15'inde de duruyordu" DENMIYOR; guvenli
+# okuma EN AZ 14. Ayrica "Of the 15 lead-vehicle crashes, 14 were a
+# rear-end strike, and 1 was a road departure" (lead vehicle yine duruyor,
+# surucu direksiyon kirip diregi vuruyor).
+BEK_DURAN_EN_AZ = 14     # guvenli alt sinir
 BEK_DAGINIK_N = 14       # 14/15 = %93 - "inattention to the forward road"
 BEK_TEPKISIZ_N = 7       # 7/15 = %47 - hic kacinma hareketi yok
 # ONCEKI SURUMDE %47 "kaza yapan surucunun" diye yazilmisti: YANLIS PAYDA.
@@ -9606,7 +9615,7 @@ def _bek_etiket(ad):
 
 def _bek_aciklama(ad):
     return {
-        "durana":  "15 arkadan çarpmanın 15'inde de · 100-Car",
+        "durana":  "15 kazanın en az 14'ünde · 100-Car, NHTSA",
         "dikkat":  "aynı 15 kaza · dikkat ve tepki",
         "kor":     "6 saniyelik aralıkta TOPLAM, kesintisiz değil",
         "kacis":   "ölçülen 1. vites ivmesi · 2,6 m/s²",
@@ -9806,32 +9815,35 @@ def kare_bekleme3b(t):
 
     if gosterge == "durana":
         s2.yazi(d, (ic, py + 46),
-                "15 ARKADAN ÇARPMADA ÇARPILAN ARAÇ NE YAPIYORDU", 24,
+                "15 KAZADA ÇARPILAN ARAÇ NE YAPIYORDU", 24,
                 (150, 155, 162))
         tam = genis - 430.0
         for i, (ad, n, renk) in enumerate(
                 (("2 sn'den UZUN durdu", BEK_DURAN_2SN, KIRMIZI),
-                 ("2 sn'den KISA durdu", BEK_DURAN_KISA, TURUNCU),
-                 ("hareket halindeydi", 0, (150, 158, 168)))):
-            yy = py + 84 + i * 48
+                 ("2 sn'den KISA durdu", BEK_DURAN_KISA, TURUNCU))):
+            yy = py + 80 + i * 46
             s2.yazi(d, (ic, yy + 2), ad, 26, (176, 182, 190))
             uz = tam * (n / float(BEK_DURAN_TOP))
-            if n:
-                _bek_cubuk(d, ic + 360, yy, ic + 360 + uz, yy + 34, renk)
-                s2.yazi(d, (ic + 372, yy + 1), f"{n} / {BEK_DURAN_TOP}", 26,
-                        (16, 20, 26))
-            else:
-                s2.yazi(d, (ic + 360, yy + 1), f"0 / {BEK_DURAN_TOP}", 26,
-                        (150, 158, 168))
-        s2.yazi(d, (ic, py + 238),
-                "Hiçbiri hareket halinde değildi: 15'inde de çarpılan", 26,
-                KREM)
-        s2.yazi(d, (ic, py + 272),
-                "araç DURUYORDU. Durmak kazanın koşulu, rastlantı değil.",
-                26, KREM)
-        s2.yazi(d, (ic, py + 310),
-                "100-Car · NHTSA, DOT HS 810 593, s. 289 · 15 kaza, ABD.",
+            _bek_cubuk(d, ic + 360, yy, ic + 360 + uz, yy + 34, renk)
+            s2.yazi(d, (ic + 372, yy + 1), f"{n} / {BEK_DURAN_TOP}", 26,
+                    (16, 20, 26))
+        s2.yazi(d, (ic, py + 178),
+                f"Hiçbirinde hareket halinde olduğu yazmıyor: en az "
+                f"{BEK_DURAN_EN_AZ}'ünde", 26, KREM)
+        s2.yazi(d, (ic, py + 212),
+                "çarpılan araç DURUYORDU. Durmak kazanın koşulu.", 26, KREM)
+        s2.yazi(d, (ic, py + 252),
+                "RAPOR BİR VAKADA KENDİYLE ÇELİŞİYOR: 7+8=15 diyor, sonra",
                 24, (236, 198, 70))
+        s2.yazi(d, (ic, py + 282),
+                "\"sonuncusu şerit değişiminden\" diye ekliyor. O yüzden", 24,
+                (236, 198, 70))
+        s2.yazi(d, (ic, py + 312),
+                "\"15'inin 15'i\" demiyorum; güvenli okuma en az 14.", 24,
+                (236, 198, 70))
+        s2.yazi(d, (ic, py + 348),
+                "100-Car · NHTSA, DOT HS 810 593, s. 74 · 15 kaza, ABD.",
+                24, (176, 182, 190))
 
     elif gosterge == "dikkat":
         s2.yazi(d, (ic, py + 46), "O 15 KAZADA SÜRÜCÜ NE YAPTI", 24,
@@ -9959,7 +9971,7 @@ def kare_bekleme3b(t):
         s2.yazi(d, (ic, py + 300),
                 "Bu ders olasılık değil, duruşun kendisini ölçtü.", 26, YESIL)
         s2.yazi(d, (ic, py + 338),
-                "15/15, 14/15, 7/15 ABD verisi; 4,6 sn ağır araç; 5 m benim.",
+                "en az 14/15, 14/15, 7/15 ABD verisi; 4,6 sn ağır araç.",
                 24, (236, 198, 70))
 
     return im
