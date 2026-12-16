@@ -1,0 +1,259 @@
+# Ders 33 · Hangi sayıyla hesaplıyorsun
+# Kaynaklar (teknik doğrulama):
+#   https://ascelibrary.org/doi/abs/10.1061/(ASCE)TE.1943-5436.0000552
+#     Davoodi & Hamid, "Motorcyclist Braking Performance in Stopping
+#     Distance Situations", ASCE J. Transportation Engineering.
+#     16 hazırlıksız sürücü, beklenmedik engel: sürücülerin %90'ı
+#     kuruda EN AZ 3,3 m/s², ıslakta EN AZ 2,75 m/s² yavaşlama üretti.
+#   https://www.nathanarose.com/blog/braking-capabilities-of-motorcyclists-a-literature-review-update
+#     Rose (2021 güncelleme, kaza yeniden kurgulama derlemesi): sıradan
+#     frenli motosiklette kuru yolda genellikle 0,62 ± 0,15 g.
+#   https://www.nathanarose.com/blog/motorcycle-accident-reconstruction-essentials
+#     Rose: yavaşlamasını AZAMİLEŞTİRMEYE ÇALIŞAN ortalama sürücü
+#     0,5 g - 0,8 g bandında kalıyor.
+#   https://smarter-usa.org/wp-content/uploads/2017/12/21.-2004-Braking-Performance-of-Experienced-and-Novice-Motorcycle-Riders-Results-of-a-Field-Study.pdf
+#     Vavryn & Winkelbauer, ICTTP 2004 (Nottingham) saha çalışması:
+#     deneyimli sürücü ABS'li motosiklette 7,8 m/s², kendi motosikletinde
+#     ~0,67 g (6,6 m/s²); acemi ABS'siz ~0,57 g.
+#   https://www.sciencedirect.com/science/article/pii/S0001457523001951
+#     ABS'i az kullanan sürücü grubunda acil frende 5,2 m/s².
+#
+# BU DERS SERİNİN BİR VARSAYIMINI DENETLİYOR.
+# Durma mesafesi veren derslerin — 08, 18, 19, 20, 30 — bütün metreleri
+# a = 7,0 m/s² ve t = 1,0 sn varsayımından çıkıyor. 7,0 ben koydum,
+# ölçmedim.
+#
+# DÜZELTME (ilk sürümde yanlıştı): "ders 31" de bu listedeydi, YANLIŞ.
+# Ders 31 μ = 0,6 kullanıyor (a = 5,886 m/s²) ve tepki süresi hiç yok;
+# 7,0 orada yalnızca bir yan karşılaştırmada, ders 18'in rakamı olarak
+# geçiyor. Doğru liste: 08, 18, 19, 20, 30.
+#
+# "SERİNİN BÜTÜN METRELERİ" DE YANLIŞTI: ders 23-29 a = g·tan40 = 8,23
+# kullanıyor, ders 29 ayrıca 4,57, ders 31 5,886. Dahası bu çelişkiyi
+# DERS 30 ZATEN İŞARETLEMİŞ ("7 m/s² de varsayım ve seride 8,23 ile
+# çelişiyor"). Bu ders o denetimi ölçümle karşılaştırarak sürdürüyor,
+# sıfırdan başlatmıyor — ekranda da böyle yazıyor.
+#
+# Kaynaklar şunu söylüyor: 7,0 (0,71 g) hazır ve deneyimli sürücünün
+# ulaştığı mertebede, ama Rose'un 0,62 ± 0,15 g bandının ÜST YARISINDA
+# (bandın %81'i). Hiçbir kaynakta ortalama değil: ölçülen ortalamalar
+# 6,08 ve 6,57, ikisi de 7,0'in altında. Rose'un bandı da "hazır sürücü"
+# için değil, SIRADAN FRENLİ MOTOSİKLET için veriliyor — donanım koşulu.
+# Hazırlıksız yakalanan sürücülerde ölçülen 10. yüzdelik 3,3.
+#
+# DİKKAT — İKİ SAYI AYNI CİNSTEN DEĞİL, EKRANDA DA BÖYLE YAZIYOR:
+#   7,0  = benim VARSAYIMIM (ölçüm değil)
+#   3,3  = hazırlıksız sürücülerin 10. YÜZDELİĞİ (onda dokuzu bunu geçti)
+# Yani "çoğu sürücü 3,3'te frene basar" DEMİYORUM; bu yanlış olurdu.
+#
+# "TABAN" SÖZCÜĞÜ DE YANLIŞTI (ilk sürümde alt başlıkta duruyordu):
+# 10. yüzdelik taban değil. Sürücülerin ONDA BİRİ 3,3'ün ALTINDA kaldı,
+# yani 3,3 en kötü ihtimal değil, kötü ihtimalin EŞİĞİ. Örneklem de
+# küçük: 16 sürücü, yani 10. yüzdelik pratikte ikinci en düşük gözlem.
+#
+# ARİTMETİK (scripts/olcum/hes33.py sahne kodundan BAĞIMSIZ doğruluyor):
+#   d = v·t + v²/(2a)
+#   50 km/h : 7,0 → 27,7 m  ·  3,3 → 43,1 m  (+15,4 m, ×1,56)
+#   70 km/h : 7,0 → 46,5 m  ·  3,3 → 76,7 m  (+30,3 m, ×1,65)
+#   90 km/h : 7,0 → 69,6 m  ·  3,3 → 119,7 m (+50,1 m, ×1,72)
+#  110 km/h : 7,0 → 97,2 m  ·  3,3 → 172,0 m (+74,8 m, ×1,77)
+#   50 km/h'in 27,7'si ders 18 ve ders 30 ile birebir aynı — seri tutarlı.
+#   90 km/h'te 7,0 için bırakılan 69,6 metrede 3,3 ile frene basarsan
+#   engele 65,4 km/h ile varırsın. Islak tabanla (2,75) 70,1 km/h.
+#   Tepkinin payı 7,0'da %36, 3,3'te %21: yavaşlama düşünce mesafeyi
+#   fren yiyor, tepki değil.
+#
+# KADRAJ: mesafe yola çizilmiyor. 50 km/h'in 27,7 ve 43,1 metresi bu
+# kamerada ekran y 486 ve 351'e düşüyor — panelin arkasına ve üst
+# etiketin içine. 1200 kamera kombinasyonu tarandı; motosiklet kadrajda
+# kalırken 43 metreyi temiz banda (850-1290) düşüren tek kamera yok.
+# Ders 32'de konan kural burada da geçiyor: mesafe karşılaştırması panele
+# ait.
+#
+# NE SÖYLEMİYOR: bu ders fren TEKNİĞİ öğretmiyor, o ders 01. Burada
+# yalnızca hangi sayıyla hesapladığın soruluyor.
+
+ders_no: 33
+slug: beceri
+baslik: "Hangi Sayıyla Hesaplıyorsun"
+alt_baslik: "Hazırlıksızların onda dokuzunun geçtiği eşik 3,3 m/s² — varsayımım 7,0"
+seri: "MOTOSİKLET YOL OKULU"
+surum: 1
+
+kaynak: ""
+sahne: beceri
+boyut: 3
+kamera: takip
+gunduz: true
+baslangic: 0
+sure: 55
+kaynak_ses: 0.012
+muzik: "assets/muzik/aae_yol.mp3"
+muzik_ses: 0.36
+
+sahne_fazlari: "4:varsayim, 12:hazir, 20:hazirliksiz, 28:mesafe, 36:carpma, 45:kural"
+kapanis: "Metreleri fizik verir, o sayıyı sen verirsin"
+
+adimlar:
+  - { t: 4,  sure: 8,  metin: "1 · Ders 08, 18, 19, 20 ve 30 tek varsayımdan: 7,0 m/s²" }
+  - { t: 12, sure: 8,  metin: "2 · Deneyimli sürücü kendi motorunda 6,6, ABS'li motorda 7,8" }
+  - { t: 20, sure: 8,  metin: "3 · Hazırlıksız 16 sürücü: onda dokuzu en az 3,3 yapabildi" }
+  - { t: 28, sure: 8,  metin: "4 · O eşikle 90 km/h'te fark 50 metre: 69,6 yerine 119,7" }
+  - { t: 36, sure: 9,  metin: "5 · 7,0 için bıraktığın 69,6 metrede 3,3 ile 65 km/h kalır" }
+  - { t: 45, sure: 10, metin: "6 · Ölçene kadar küçüğüyle hesapla: daha çok mesafe bırak" }
+
+youtube:
+  baslik: "Hangi Sayıyla Hesaplıyorsun: 7,0 mı 3,3 mü | Yol Okulu #33"
+  aciklama: |
+    Bu derste kendi serimi denetliyorum.
+
+    Ders 18'in "50 km/h → 27,7 metre"si, ders 20'nin "eğimde +7,1 metre"si,
+    ders 30'un bütün payı — hepsi tek bir sayıdan çıkıyor: a = 7,0 m/s²
+    yavaşlama. Aynı varsayım ders 08 ve 19'da da var. O sayıyı ben koydum.
+    Ölçmedim.
+
+    Önce iki düzeltme, çünkü bu kanalda hata da ölçülür:
+
+    Birincisi, seride tek varsayım bu değil. Ders 23-29 a = 8,23 m/s²
+    kullanıyor, ders 31 ise μ = 0,6'dan 5,886. Yani "serinin bütün
+    metreleri" demek yanlış olur. İkincisi, bu çelişkiyi ders 30 zaten
+    işaretlemişti. Bu ders o denetimi sıfırdan başlatmıyor; ölçümle
+    karşılaştırarak sürdürüyor.
+
+    HAZIRKEN NE ÖLÇÜLÜYOR
+    Vavryn & Winkelbauer'in 2004 saha çalışmasında deneyimli sürücüler
+    ABS'li motosiklette 7,8 m/s², KENDİ motosikletlerinde yaklaşık 0,67 g
+    (6,6 m/s²) ürettiler. Acemiler ABS'siz 0,57 g civarında kaldı. ABS'i
+    az kullanan bir sürücü grubunda acil frende 5,2 ölçüldü. Nathan
+    Rose'un derlemesi SIRADAN FRENLİ motosiklet için kuru yolda
+    0,62 ± 0,15 g veriyor.
+
+    Dikkat: ±0,15 bir yayılım, kapalı bir aralık değil. Ve serinin 7,0'i
+    (0,71 g) bu yayılımın üst yarısında — ortalama değil. Ölçülen
+    ortalamalar 6,08 ve 6,57; ikisi de 7,0'in altında. Yani serinin
+    metreleri iyimser.
+
+    HAZIRLIKSIZKEN
+    Davoodi ve Hamid 16 sürücüyü beklenmedik bir engelle sınadı.
+    Sürücülerin yüzde doksanı kuru asfaltta EN AZ 3,3 m/s² yavaşlama
+    üretti. Islakta aynı eşik 2,75.
+
+    Bu rakamı doğru okumak önemli. 3,3 bir ortalama değil, 10. yüzdelik —
+    yani sürücülerin onda biri bunun da ALTINDA kaldı. 3,3 en kötü ihtimal
+    değil, kötü ihtimalin eşiği. Örneklem de küçük: 16 sürücü.
+
+    Ve 7,0 ile 3,3 aynı cinsten iki sayı değil: biri benim varsayımım,
+    öteki küçük bir örneklemden bir yüzdelik. Karşılaştırma bu kaydı
+    taşıyarak okunmalı.
+
+    MESAFEYE ÇEVİRELİM (d = v·t + v²/2a, tepki 1,0 saniye)
+
+      50 km/h   7,0 ile 27,7 m    3,3 ile 43,1 m     +15,4 m
+      70 km/h   7,0 ile 46,5 m    3,3 ile 76,7 m     +30,3 m
+      90 km/h   7,0 ile 69,6 m    3,3 ile 119,7 m    +50,1 m
+     110 km/h   7,0 ile 97,2 m    3,3 ile 172,0 m    +74,8 m
+
+    50 km/h'teki 27,7 metre ders 18 ve ders 30'daki sayıyla birebir aynı.
+
+    EN SERT HALİ
+    90 km/h gidiyorsun ve önünde 69,6 metre var — yani 7,0 için tam
+    yeterli mesafe. Aynı noktada, aynı anda frene bastın. 3,3 ile fren
+    yaptıysan o 69,6 metrenin sonunda hâlâ 65,4 km/h ile gidiyorsun.
+
+    Farkı yiyen şey fren ivmesi. Ama bunun tamamı senin kolunda değil:
+    ABS'in var mı, lastiğin ne durumda, yüklü müsün, zemin nasıl — hepsi
+    ulaşabileceğin ivmeyi senden bağımsız değiştiriyor. Bu ders yalnızca
+    kolundaki kısmı soruyor.
+
+    NE KADARI PRATİKLE KAPANIYOR
+    Ölçülen aralığın tamamı (3,3 → 7,8, yani ×2,36) sürücünün değil.
+    Kabaca 3,3 → 6,6 kısmı pratikle kapanıyor; 6,6 → 7,8 kısmını ABS
+    kapatıyor. ABS'siz bir motosiklette 7,8'i hedefleyerek pratik yapmak
+    ders 01 ve 05'in uyardığı ön tekerlek kilitlenmesinin ta kendisidir.
+    ABS'in yoksa tavanın daha alçak.
+
+    Ve "değiştirebildiğin tek sayı" da demiyorum: formülde hız hem
+    doğrusal hem kareli giriyor, ve hızı zaten sen seçiyorsun — ders 18'in
+    altıncı adımı ve ders 19'un tamamı bunu anlatıyor. Tepki süresi de
+    sabit değil; ders 30 yoldaki 1,0 saniyeyi ölçmedi, varsaydı.
+
+    EN GÜVENLİ SONUÇ
+    Bu dersin kanıtladığı şey, serinin bıraktırdığı mesafelerin iyimser
+    olduğu. Bundan çıkan ilk sonuç "daha iyi fren yap" değil: kendi sayını
+    ölçene kadar KÜÇÜĞÜYLE hesapla. Daha çok mesafe, daha az hız.
+    Pratik ikinci adım, birinci değil. Nasıl yapılacağı ders 01'de: sık,
+    kapma; ön frene önce hafif bas, yük öne otursun, sonra basıncı artır.
+
+    Bu ders teknik öğretmiyor. Yalnızca şunu soruyor: kafandaki durma
+    mesafesini hangi sayıyla hesaplıyorsun?
+
+    Genel bilgilendirmedir, birebir eğitim yerine geçmez.
+
+    Kaynaklar:
+    Davoodi & Hamid, ASCE J. Transportation Engineering (hazırlıksız
+    sürücülerde fren performansı) · Vavryn & Winkelbauer, ICTTP 2004
+    (deneyimli ve acemi sürücülerde saha ölçümü) · Rose, Braking
+    Capabilities of Motorcyclists (derleme, 2021 güncelleme).
+
+  etiketler:
+    - motosiklet
+    - motosikletsurusu
+    - fren
+    - durmamesafesi
+    - acilfren
+    - surusteknikleri
+    - motosikletguvenligi
+    - yololukulu
+
+
+instagram:
+  caption: |
+    HANGİ SAYIYLA HESAPLIYORSUN
+
+    Bu derste kendi serimi denetliyorum.
+
+    Ders 08, 18, 19, 20 ve 30'un bütün metreleri tek bir sayıdan
+    çıkıyor: a = 7,0 m/s² yavaşlama. Ben koydum, ölçmedim.
+
+    İki düzeltmeyle başlayayım: seride tek varsayım bu değil
+    (ders 23-29 8,23 kullanıyor), ve bu çelişkiyi ders 30 zaten
+    işaretlemişti. Bu ders onu ölçümle sürdürüyor.
+
+    HAZIRKEN NE ÖLÇÜLÜYOR
+    Deneyimli sürücü ABS'li motosiklette 7,8 m/s², KENDİ motosikletinde
+    ~6,6 (0,67 g). Acemi ABS'siz ~0,57 g. ABS'i az kullanan grupta 5,2.
+    Derleme SIRADAN FRENLİ motosiklet için 0,62 ± 0,15 g veriyor.
+    ±0,15 bir yayılım, kapalı aralık değil. Serinin 7,0'i (0,71 g)
+    o yayılımın üst yarısında — ortalama değil, iyimser.
+
+    HAZIRLIKSIZKEN
+    16 sürücü, beklenmedik engel: yüzde doksanı kuru asfaltta
+    EN AZ 3,3 m/s² üretti. Islakta aynı eşik 2,75.
+
+    3,3 ortalama DEĞİL, 10. yüzdelik: onda biri bunun da ALTINDA kaldı.
+    Yani 3,3 en kötüsü değil, kötünün eşiği. Örneklem küçük: 16 sürücü.
+    Ve 7,0 varsayım, 3,3 bir yüzdelik — aynı cinsten iki sayı değil.
+
+    MESAFE (d = v·t + v²/2a, tepki 1,0 sn)
+    50 km/h → 27,7 m yerine 43,1 m
+    70 km/h → 46,5 m yerine 76,7 m
+    90 km/h → 69,6 m yerine 119,7 m
+    110 km/h → 97,2 m yerine 172,0 m
+
+    EN SERT HALİ
+    90'da önünde 69,6 metre var, yani 7,0 için tam yeterli.
+    3,3 ile frene bastıysan o mesafenin sonunda hâlâ 65,4 km/h.
+
+    Farkı yiyen fren ivmesi. Bunun tamamı kolunda değil: ABS, lastik,
+    yük ve zemin de senden bağımsız değiştiriyor. Bu ders kolundaki
+    kısmı soruyor. Kabaca 3,3 → 6,6 pratikle, 6,6 → 7,8 ABS'le
+    kapanıyor. ABS'in yoksa tavanın daha alçak; 7,8'i hedefleme.
+
+    EN GÜVENLİ SONUÇ
+    Kendi sayını ölçene kadar küçüğüyle hesapla: daha çok mesafe,
+    daha az hız. Pratik ikinci adım. Nasıl yapılacağı ders 01'de.
+
+    Genel bilgilendirmedir, birebir eğitim yerine geçmez.
+
+    #motosiklet #motosikletsurusu #fren #durmamesafesi #acilfren
+    #surusteknikleri #motosikletguvenligi #yololukulu
