@@ -491,6 +491,23 @@
       "onay_girisi": 34,
       "kuyruk": 11
     },
-    "TASINAN_KURAL": "Bu haftanin onceki uc hatasi SESSIZDI; bu GURULTULU AMA GEC. Ortak nokta: kontrol, hatanin ucuz yakalanabilecegi yerde degil. Aciklamanin gecerliligi ders yazilirken bilinebilirken YouTube'a kadar gidildi ve arada bir render yandi. KURAL: bir girdinin gecersizligi en erken hangi adimda bilinebiliyorsa, kontrol oraya konur."
+    "TASINAN_KURAL": "Bu haftanin onceki uc hatasi SESSIZDI; bu GURULTULU AMA GEC. Ortak nokta: kontrol, hatanin ucuz yakalanabilecegi yerde degil. Aciklamanin gecerliligi ders yazilirken bilinebilirken YouTube'a kadar gidildi ve arada bir render yandi. KURAL: bir girdinin gecersizligi en erken hangi adimda bilinebiliyorsa, kontrol oraya konur.",
+    "KAPI_KONDU_16_12": "KAPANDI. Video oturumu kapiyi koydu, olcerek dogrulandi: scripts/lesson.py satir 140-146, youtube.baslik VE youtube.aciklama icinde '<'/'>' varsa DersHatasi. grep -c invalidDescription scripts/lesson.py -> 2 (yayin dalinda). Artik hata render'dan ONCE, ders yazilirken cikiyor. Bu kaydin 'ACIK_RISK_KORUMA_YOK' maddesi ARTIK GECERLI DEGIL (silinmedi, tarihsel iz)."
+  },
+  "_INSTAGRAM_ACILI_PARANTEZ_16_12": {
+    "soru": "Video oturumu sordu: ders 24 ve 25'in INSTAGRAM caption'inda 'β > 0' hala duruyor; kapi yalniz YouTube alanlarina bakiyor. 'Sizde de dusuruyorsa kapiyi genisletirim' dediler.",
+    "YANIT": "HAYIR, genisletmeye gerek yok. Acili parantez IG caption'inda bir koşuyu DUSUREMEZ.",
+    "olcum": {
+      "kilit_1": "gunluk-yayin.yml:82 -> IG_ISTENDI: github.event_name == 'workflow_dispatch' && inputs.instagram != 'hayir'. Yani ZAMANLANMIS koşuda IG_ISTENDI daima false; Instagram adimi (satir 279) 'if' kosulunu hic gecmiyor.",
+      "kilit_2": "Ayni adim env.IG_VAR == 'true' de istiyor, yani secret'larin varligini. IG_USER_ID / IG_ACCESS_TOKEN ASLA girilmiyor (AAE'nin 19.11 karari; Instagram Business Suite'ten elle yayinlaniyor).",
+      "deponun_kendi_sozlesmesi": "gunluk-yayin.yml Instagram'a ASLA yayinlamaz. Iki kilit var."
+    },
+    "GEREKCE": "Kapiyi genisletmek yanlis olmaz ama gereksiz. Dahasi: gercek olmayan bir riski korunuyor gostermek, ileride ASIL kilitlerin (IG_ISTENDI ve secret yoklugu) neden var oldugunu unutturur ve onlari gevsetmeyi kolaylastirir. Dogru yanit 'kapiyi genisletelim' degil, 'neden gerekmedigini olc'tu."
+  },
+  "_DERS_34_SURUM_1_16_12": {
+    "sorun": "Video oturumunun kendi kaynak denetimi, ONAYLANMIS ders 34'te ciddi hatalar buldu ve birincil PDF'lerle dogruladi: %47'nin paydasi yanlis kapsamda, %87 dogrulanamadi (dogrusu %93), 'pay 1,64 sn' gecersiz cikarma (4,6 saniye 6 saniyelik aralikta TOPLAM, kesintisiz degil). Ders yeniden yazilip render edildi ama AAE'nin onayini bekliyor.",
+    "OLCULDU_16_12": "library/approved/34-bekleme/meta.json -> kaynak_render = output/2026-12-16_ders34_bekleme_v1.mp4 (SURUM 1). Hatali iki iddia metinde duruyor: adim 1 '%47'si hic fren, hic direksiyon yapmamis' ve alt_baslik 'Arkandakinin gozu 4,6 saniye kapali'.",
+    "NOBET": "Ders 34 kuyrukta 11. sirada (~27 Aralik). Sirasi GELMEDEN once kontrol: git show origin/claude/friday-video-prep-vbqyxy:library/approved/34-bekleme/meta.json -> kaynak_render '_v1' ile bitiyorsa SURUM 1 hala orada demektir. O halde AAE'ye VE video oturumuna bir kez haber ver: sayilari yanlis dogrulanmis bir ders yayina gidecek. '_v2' ise is tamam, anma.",
+    "benim_isim_degil": "Icerik ve aktarim video oturumunun, onay AAE'nin. Dersi kendim duzeltmem, yayin dalindan cikarmam."
   }
 }
