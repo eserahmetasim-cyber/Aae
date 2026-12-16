@@ -1,0 +1,261 @@
+# Ders 34 · Durduğunda da sürüyorsun
+# Kaynaklar (teknik doğrulama):
+#   https://www.nhtsa.gov/sites/nhtsa.gov/files/100carmain.pdf
+#     NHTSA 100-Car Naturalistic Driving Study (DOT HS 810 593):
+#     kaza yapan sürücülerin %47'sinde GÖZLENEBİLİR hiçbir kaçınma
+#     tepkisi (fren, direksiyon) yok.
+#   https://nhtsa.gov/document/analyses-rear-end-crashes-and-near-crashes-100-car-naturalistic-driving-study-support-rear
+#     Aynı veri kümesinin arkadan çarpma çözümlemesi (DOT HS 810 846):
+#     öndekine arkadan ÇARPAN sürücülerin yaklaşık %87'sinde bir tür
+#     dikkat dağınıklığı var.
+#   https://news.vt.edu/articles/2009/07/2009-571.html
+#     Virginia Tech VTTI (2009): mesaj yazarken göz, güvenlik açısından
+#     kritik olayı çevreleyen 6 saniyenin 4,6'sında yolda değil.
+#   https://www.sciencedirect.com/science/article/abs/pii/S0022437516300056
+#     Genç sürücülerin arkadan çarpma kazaları: telefonla uğraşanların
+#     yaklaşık yarısında çarpma anına kadar HİÇBİR tepki yok; yolcuyla
+#     ilgilenenlerde bu oran %10.
+#   https://eprints.whiterose.ac.uk/id/eprint/102162/1/A%20farewell%20to%20brake%20reaction%20times%20-%202016-06-23%20-%20for%20self-archiving.pdf
+#     KARŞI BULGU: doğal sürüş verisinden çıkarılan 323 arkadan çarpma
+#     olayının 309'unda (%96) sürücü fren yapmış. O çalışma gözünü yola
+#     GERİ ÇEVİRMİŞ sürücülere bakıyor — örneklem farkı sonucu değiştiriyor.
+#   https://www.researchgate.net/publication/324431485_Measuring_the_Acceleration_of_a_Motorcycle
+#     Motosiklet ivme ölçümü: yavaş kalkışta 1,5-2,5 m/s², hızlı kalkışta
+#     6,5'e kadar. Honda CBR 1000 F, 1. vites, normal sürüş: 2,6 m/s².
+#     Walus ve ark. (2017) başka bir motosiklette 1. viteste 1,7 m/s².
+#   https://trans-motauto.com/sbornik/2014/2/12.A%20STUDY%20OF%20THE%20ABS%20INFLUENCE%20ON%20VEHICLES%20DECELERATION.pdf
+#     ABS'li binek araç, kuru asfalt: 8,0-8,8 m/s² bandında ölçümler.
+#     Başka çalışmalar 7,1 ile 10,2 arasında veriyor. Sahnede 8,5 kullanıldı.
+#
+# BU DERS SERİDE İLK KEZ DURMA ANINI ANLATIYOR — ve bunu söylemeden
+# önce seriye bakıldı. 33 dersin hiçbiri motosiklet DURURKEN ne olduğunu
+# almıyor. Ders 13 "arkandan yapışan varsa kendi önündeki mesafeni aç"
+# diyor ama hareket halinde; ders 28 kavşakta beklerken boşluk seçmeyi
+# anlatıyor, arkadan gelen aracı değil.
+#
+# OMURGA — İKİ SÜRENİN KARŞILAŞTIRMASI:
+#   körleme süresi : 4,6 sn  (ölçüm, ağır araç örneği)
+#   çıkış süresi   : 2,96 sn (1,0 varsayılan tepki + 1,96 hesap)
+#   pay            : 1,64 sn
+# İKİSİ DE SÜRE olduğu için oran arabanın hızından BAĞIMSIZ. Ders 32'de
+# "6 / 2,25" nasıl sadeleştiyse burada da sadeleşiyor.
+#
+# PAYIN ŞARTI — EKRANDA DA YAZIYOR: bu pay ancak sürücü gözünü kapattığı
+# ANDA aynaya bakıyorsan tam. İki saniye sonra bakarsan payın yarısı
+# gitmiş olur. Yani 1,64 saniye bir ÜST SINIR, garanti değil.
+#
+# ARİTMETİK (scripts/olcum/hes34.py sahne kodundan BAĞIMSIZ doğruluyor):
+#   körleme yolu = v · 4,6
+#     30 km/h → 38,3 m   50 → 63,9 m   70 → 89,4 m   90 → 115,0 m
+#   çıkış = 1,0 + √(2·5/a)
+#     a=1,7 → 3,43 sn    a=2,6 → 2,96 sn    a=6,5 → 2,24 sn
+#   5 metre sonunda hız = √(2·2,6·5) = 18,4 km/h
+#   kapanma hızı 50 → 31,6 km/h; kapanma enerjisi %40'a iner (%60 azalma)
+#
+# NE SÖYLEMİYOR:
+#   - "Arkadan çarpılma en sık kaza" DEMİYOR. Kaynaklar bunu desteklemiyor:
+#     hukuk bürosu sitelerinin tekrarladığı %25 rakamının birincil kaynağı
+#     bulunamadı. Akademik bir derleme NHTSA 2021'e dayanarak motosiklet
+#     kazalarının ~%7'si diyor; ölümlü iki araçlı kazalarda %6-11 aralığı
+#     geçiyor. Bu ders SIKLIK iddiasında bulunmuyor, elindeki saniyeyi ölçüyor.
+#   - "5 metre açarsan kurtulursun" DEMİYOR. Çarpma devam eder, yalnızca
+#     kapanma hızı düşer.
+#   - %47 ve %87 motosiklete özgü değil, bütün araçları kapsıyor; ABD verisi.
+#
+# KADRAJ: kamera motosikletin ÖNÜNDE durup GERİYE bakıyor, çünkü tehdit
+# arkada. Panelin altında kalan temiz bant ölçüldü: motosikletin arkasında
+# yalnızca 13,7 metre yol görünüyor. Dersin konuştuğu 64 metre bu kadraja
+# sığmıyor — ekranda da böyle yazıyor. İleri mesafe hiç çizilemiyor
+# (kameranın önüne düşüyor), onun yerine 5 metreyi motosikletin KENDİSİ
+# ölçülen ivmeyle alıyor.
+
+ders_no: 34
+slug: bekleme
+baslik: "Durduğunda Da Sürüyorsun"
+alt_baslik: "Arkandakinin gözü 4,6 saniye kapalı; senin çıkışın 3,0 saniye"
+seri: "MOTOSİKLET YOL OKULU"
+surum: 1
+
+kaynak: ""
+sahne: bekleme
+boyut: 3
+kamera: takip
+gunduz: true
+baslangic: 0
+sure: 55
+kaynak_ses: 0.012
+muzik: "assets/muzik/aae_yol.mp3"
+muzik_ses: 0.36
+
+sahne_fazlari: "4:tepki, 12:kor, 20:kacis, 28:pencere, 36:hiz, 45:kural"
+kapanis: "Durduğunda sürüş bitmiyor"
+
+adimlar:
+  - { t: 4,  sure: 8,  metin: "1 · Kaza yapan sürücülerin %47'si hiç fren, hiç direksiyon yapmamış" }
+  - { t: 12, sure: 8,  metin: "2 · Mesaj yazarken göz 4,6 saniye yolda değil: 50'de 64 metre" }
+  - { t: 20, sure: 8,  metin: "3 · Durağandan 5 metre açmak 3,0 saniye sürüyor" }
+  - { t: 28, sure: 8,  metin: "4 · 4,6 > 3,0: pay 1,6 saniye, hızdan bağımsız" }
+  - { t: 36, sure: 9,  metin: "5 · O 5 metre çarpmayı silmez, kapanmayı 31,6'ya indirir" }
+  - { t: 45, sure: 10, metin: "6 · Viteste kal, aynaya bak, önünde boşluk bırak" }
+
+youtube:
+  baslik: "Durduğunda Da Sürüyorsun: Arkadan Gelen Araç | Yol Okulu #34"
+  aciklama: |
+    Serinin 33 dersi motosiklet HAREKET HALİNDEYKEN ne olduğunu anlattı.
+    Bu ders durduğun anı alıyor: kırmızı ışık, kuyruk, bir kavşak ağzı.
+
+    Önce ne İDDİA ETMEDİĞİMİ söyleyeyim. Bu dersin "arkadan çarpılmak en
+    sık kaza" gibi bir iddiası yok. İnternette dolaşan "motosiklet
+    kazalarının %25'i arkadan çarpma" rakamının birincil kaynağını
+    bulamadım; akademik bir derleme NHTSA verisine dayanarak yaklaşık %7
+    diyor, ölümlü iki araçlı kazalarda %6-11 aralığı geçiyor. Yani sıklık
+    tartışmalı. Bu ders sıklığı değil, elindeki SANİYEYİ ölçüyor.
+
+    ARKANDAKİ FREN YAPMAYABİLİR
+    NHTSA'nın 100-Car doğal sürüş çalışmasında 100 araç iki yıl boyunca
+    kameralarla izlendi. Kaza yapan sürücülerin %47'sinde gözlenebilir
+    hiçbir kaçınma tepkisi yok: ne fren, ne direksiyon. Aynı veri
+    kümesinin arkadan çarpma çözümlemesinde, öndekine çarpan sürücülerin
+    yaklaşık %87'sinde bir tür dikkat dağınıklığı var.
+
+    İki not. Birincisi, bu iki yüzde aynı paydadan gelmiyor: %47 bütün
+    kaza yapan sürücüler, %87 yalnızca arkadan çarpanlar. İkincisi,
+    karşı bulgu da var: doğal sürüş verisinden çıkarılmış 323 arkadan
+    çarpma olayının %96'sında sürücü fren yapmış. O çalışma gözünü yola
+    geri çevirmiş sürücülere bakıyor. Örneklemi değiştirince sayı
+    değişiyor — ikisini birden söylemek dürüst olanı.
+
+    4,6 SANİYE
+    Virginia Tech'in 2009 ölçümünde mesaj yazan sürücünün gözü, kritik
+    olayı çevreleyen 6 saniyenin 4,6'sında yolda değil. Bu rakam AĞIR
+    ARAÇ sürücülerinden geliyor, binek araçtan değil; bunu saklamıyorum.
+
+    4,6 saniyede alınan yol:
+      30 km/h → 38,3 m    50 km/h → 63,9 m
+      70 km/h → 89,4 m    90 km/h → 115,0 m
+    Bu mesafelerde fren yok, direksiyon yok. Hiçbir şey yok.
+
+    SENİN ÇIKIŞIN KAÇ SANİYE
+    Duran bir motosikletin 5 metre ileri gitmesi ne kadar sürüyor?
+    Ölçülen kalkış ivmeleri: yavaş kalkış 1,5-2,5 m/s², Honda CBR 1000 F
+    birinci viteste normal sürüşte 2,6, hızlı kalkışta 6,5'e kadar.
+
+      a = 1,7 → 3,43 sn
+      a = 2,6 → 2,96 sn     (1,0 tepki + 1,96 hareket)
+      a = 6,5 → 2,24 sn
+
+    5 metre benim seçimim, ölçüm değil. İvmeler ölçüm.
+
+    PAY
+    Körleme süresi 4,6 saniye, çıkış süresi 2,96. Pay 1,64 saniye. En
+    yavaş kalkışta bile 1,17.
+
+    Buradaki güzellik şu: ikisi de SÜRE. Arabanın hızı ikisini de aynı
+    oranda ölçeklemiyor — hiç ölçeklemiyor. 50'de de, 90'da da pay aynı.
+
+    Ama bu pay otomatik değil, iki şartı var. Birincisi viteste olmak:
+    boştaysan debriyajı bulup vites takmak o 1,64 saniyeyi bitirir.
+    İkincisi aynaya BAKIYOR olmak — ve tam zamanında. Pay ancak sürücü
+    gözünü kapattığı ANDA aynaya bakıyorsan tam. İki saniye sonra
+    bakarsan yarısı gitmiş olur. Yani 1,64 bir üst sınır, garanti değil.
+
+    5 METRE NE KAZANDIRIYOR
+    Kurtarmıyor. 2,6 m/s² ile 5 metre sonunda 18,4 km/h'desin. 50 km/h
+    ile gelen aracın sana göre kapanma hızı 31,6'ya iner. Kapanma
+    hızının enerjisi %40'a düşer, yani %60 azalır. 30 km/h'te kapanma
+    11,6'ya iner.
+
+    Ama çarpma devam eder. "5 metre açarsan kurtulursun" demiyorum.
+
+    VE BİR ŞART DAHA
+    Bütün bu satırlar önünde 5 metre boşluk varsa geçerli. Kuyruğun
+    ortasındaysan o boşluk yok — iki aracın arasında, kaçacak yeri
+    olmayan tek araç sensin. O yüzden kuyruğa en arkadan yapışık girme,
+    önünde boşluk bırak ve arkanda biri durana kadar motoru hazır tut.
+
+    KURAL
+    Durduğunda sürüş bitmiyor. Viteste kal, aynaya bak, önünde boşluk
+    bırak. Pay 1,6 saniye: küçük ama var, ve harcamak sana bağlı.
+
+    Rakamların kaydı: %47 ve %87 ABD verisi ve bütün araçları kapsıyor,
+    motosiklete özgü değil. 4,6 saniye ağır araç örneği. 8,5 m/s² araba
+    yavaşlaması ölçülen 7-10 bandından benim seçimim. 1,0 saniye tepki
+    serinin varsayımı — ders 33'te bunun iyimser olduğunu göstermiştim.
+    5 metre de benim seçimim.
+
+    Genel bilgilendirmedir, birebir eğitim yerine geçmez.
+
+    Kaynaklar:
+    NHTSA 100-Car Naturalistic Driving Study (DOT HS 810 593 ve arkadan
+    çarpma çözümlemesi DOT HS 810 846) · Virginia Tech Transportation
+    Institute, 2009 · Markkula ve ark., arkadan çarpmada fren tepkisi
+    (karşı bulgu) · Measuring the Acceleration of a Motorcycle
+    (motosiklet kalkış ivmesi).
+
+  etiketler:
+    - motosiklet
+    - motosikletsurusu
+    - trafikguvenligi
+    - arkadancarpma
+    - kirmiziisik
+    - surusteknikleri
+    - motosikletguvenligi
+    - yololukulu
+
+
+instagram:
+  caption: |
+    DURDUĞUNDA DA SÜRÜYORSUN
+
+    Serinin 33 dersi hareket halini anlattı. Bu ders durduğun anı:
+    kırmızı ışık, kuyruk, kavşak ağzı.
+
+    Önce ne demediğim: "arkadan çarpılmak en sık kaza" demiyorum.
+    Dolaşan %25 rakamının birincil kaynağını bulamadım; akademik
+    derleme ~%7 diyor. Bu ders sıklığı değil, elindeki SANİYEYİ ölçüyor.
+
+    ARKANDAKİ FREN YAPMAYABİLİR
+    NHTSA 100-Car çalışması: kaza yapan sürücülerin %47'sinde hiçbir
+    kaçınma tepkisi yok — ne fren ne direksiyon. Arkadan çarpanların
+    %87'sinde bir tür dikkat dağınıklığı var.
+    İki not: paydalar farklı, ve karşı bulgu da var — başka bir
+    örneklemde 323 olayın %96'sında sürücü fren yapmış.
+
+    4,6 SANİYE
+    Mesaj yazarken göz 6 saniyenin 4,6'sında yolda değil (2009,
+    AĞIR ARAÇ örneği). O sürede alınan yol:
+    30 → 38,3 m · 50 → 63,9 m · 70 → 89,4 m · 90 → 115,0 m
+    Bu mesafelerde fren yok, direksiyon yok.
+
+    SENİN ÇIKIŞIN
+    Duran motosikletin 5 metre gitmesi:
+    a = 1,7 → 3,43 sn · a = 2,6 → 2,96 sn · a = 6,5 → 2,24 sn
+    (2,6 ölçülen 1. vites ivmesi. 5 metre benim seçimim.)
+
+    PAY
+    4,6 − 2,96 = 1,64 saniye. En yavaş kalkışta bile 1,17.
+    İkisi de SÜRE: pay arabanın hızından bağımsız.
+
+    Ama otomatik değil. Viteste olacaksın, ve aynaya TAM ZAMANINDA
+    bakacaksın: pay ancak gözünü kapattığı anda bakıyorsan tam.
+    İki saniye sonra bakarsan yarısı gitmiş olur.
+
+    5 METRE NE KAZANDIRIYOR
+    Kurtarmıyor. 5 metre sonunda 18,4 km/h'desin; 50 ile gelenin
+    kapanma hızı 31,6'ya iner, enerjisi %60 azalır. Çarpma devam eder.
+
+    VE BİR ŞART
+    Hepsi önünde 5 metre varsa geçerli. Kuyruğun ortasındaysan o boşluk
+    yok. Kaçacak yeri olmayan tek araç sensin.
+
+    KURAL
+    Viteste kal, aynaya bak, önünde boşluk bırak. Arkanda biri durana
+    kadar motor hazır beklesin.
+
+    %47 ve %87 ABD verisi, bütün araçlar. 4,6 sn ağır araç örneği.
+    5 m ve 1,0 sn tepki benim varsayımlarım.
+
+    Genel bilgilendirmedir, birebir eğitim yerine geçmez.
+
+    #motosiklet #motosikletsurusu #trafikguvenligi #arkadancarpma
+    #kirmiziisik #surusteknikleri #motosikletguvenligi #yololukulu
