@@ -297,6 +297,14 @@ def main():
     else:
         platform_sahipligi(otr, Rapor())
         ayni_ders_iki_kez(veri, r)
+        # --kisa'da DA calismali: gunluk yayin akisi bu betigi tam bu
+        # modda cagiriyor (gunluk-yayin.yml, "Sistem denetimi" adimi,
+        # `python3 scripts/sistem_kontrol.py --kisa`). Ilk yazdigimda
+        # yalniz tam moda koymustum, yani kontrol tam olmasi gereken
+        # yerde hic calismiyordu. Bugunun altinci vakasi: kontrol
+        # vardi, dogru seyi olcuyordu, ama olcmesi gereken yerde
+        # degildi.
+        onay_suruklenmesi(dersler, r)
         konu_cakismasi(r)
 
     baslik("SONUC")

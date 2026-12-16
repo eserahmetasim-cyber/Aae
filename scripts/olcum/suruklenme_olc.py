@@ -43,9 +43,14 @@ def depo_kur(hedef):
         shutil.copytree(os.path.join(KOK, alt), os.path.join(hedef, alt))
 
 
-def kontrolu_calistir(kok):
-    cik = subprocess.run([sys.executable, "scripts/sistem_kontrol.py"],
-                         cwd=kok, capture_output=True, text=True)
+def kontrolu_calistir(kok, kisa=False):
+    """kisa=True: gunluk yayin akisinin cagirdigi mod (gunluk-yayin.yml).
+    Kontrol tam modda calisip kisa modda calismazsa, yayin hattinda yok
+    demektir - ilk yazdigimda tam oyleydi."""
+    komut = [sys.executable, "scripts/sistem_kontrol.py"]
+    if kisa:
+        komut.append("--kisa")
+    cik = subprocess.run(komut, cwd=kok, capture_output=True, text=True)
     return cik.stdout + cik.stderr
 
 
@@ -94,17 +99,18 @@ def main():
                     with io.open(yml, "a", encoding="utf-8") as f:
                         f.write("\n# onaydan sonra eklenmis tek satir\n")
 
-            metin = bolum(kontrolu_calistir(kok))
-            bildirdi = ("SURUKLENME  " + DERS) in metin
-            olculemiyor = "olculemiyor" in metin
-            tamam = (bildirdi == beklenen)
-            if nasil == "yok":
-                tamam = tamam and olculemiyor
-            if not tamam:
-                bayrak += 1
-            print("  %-34s bildirdi=%-5s beklenen=%-5s %s"
-                  % (ad, bildirdi, beklenen,
-                     "tamam" if tamam else "<- SINAMA BASARISIZ"))
+            for mod, kisa in (("tam", False), ("--kisa (yayin hatti)", True)):
+                metin = bolum(kontrolu_calistir(kok, kisa))
+                bildirdi = ("SURUKLENME  " + DERS) in metin
+                olculemiyor = "olculemiyor" in metin
+                tamam = (bildirdi == beklenen)
+                if nasil == "yok":
+                    tamam = tamam and olculemiyor
+                if not tamam:
+                    bayrak += 1
+                print("  %-34s %-20s bildirdi=%-5s beklenen=%-5s %s"
+                      % (ad, mod, bildirdi, beklenen,
+                         "tamam" if tamam else "<- SINAMA BASARISIZ"))
         finally:
             shutil.rmtree(gecici, ignore_errors=True)
 
