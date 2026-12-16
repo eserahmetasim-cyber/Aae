@@ -240,8 +240,9 @@ jobs:
           # uyari varken (kod 1) log'da "Sistem denetimi gecti (kod 1)"
           # goruluyordu ve uyariyi izleyen taraf bunu "temiz" diye
           # okuyordu. Onay suruklenmesi tam bu yuzden kimseye
-          # gorunmemisti. Yayini DURDURMUYORUZ (o AAE'nin karari), ama
-          # log artik dogru soyluyor.
+          # gorunmemisti. Yayini DURDURMUYORUZ: AAE 16 Aralik'ta
+          # "uyariyla devam etsin" dedi, sozlesme madde 6'ya yazildi.
+          # Yalniz konu cakismasi (kod 2) yayini durdurur.
           if [ "$KOD" = "0" ]; then
             echo "::notice::Sistem denetimi temiz (kod 0)."
           else

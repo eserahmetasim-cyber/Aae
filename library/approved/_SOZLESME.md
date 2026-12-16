@@ -87,6 +87,37 @@ Paylaşım için gereken her şey burada — başka hiçbir dosyayı okumana ger
 5. Bir ders yeniden üretilirse üretim tarafı aynı klasörü günceller ve
    `onay_tarihi` yenilenir — paylaşım tarafı bunu "değişti" sinyali sayar.
 
+6. **Onay sürüklenmesi — onaydan SONRA yapılan metin düzeltmeleri.**
+   (AAE kararı, 16 Aralık 2026.)
+
+   Neden madde gerekti: yayınlanan video `library/approved/` içindeki mp4
+   **değil**. Günlük akış `content/dersler/<ders>.yml`'den videoyu yeniden
+   render ediyor. Yani YAML onay anındakinden farklıysa, yayınlanan şey
+   onaylanan şey olmaz. 16 Aralık'ta ders 24 ve 25'te tam bu oldu: YouTube
+   API açılı parantez kabul etmediği için metin düzeltildi, `onay_tarihi`
+   yenilenmedi, madde 5'in sinyali ateşlenmedi ve hiçbir kontrol ötmedi.
+
+   Kural: **sürüklenme yayını DURDURMAZ, ama görünür olur.**
+   - Mekanik düzeltmeler (API'nin kabul etmediği karakterler, yazım
+     hatası, biçim) için `onay_tarihi` yenilenmesi gerekmez.
+   - Ama sürüklenme sessiz kalamaz: `sistem_kontrol.py` uyarı üretir
+     (çıkış kodu 1) ve iş akışı kayda `::warning::` yazar. Yayın devam
+     eder.
+   - Yalnız konu çakışması (çıkış kodu 2) yayını durdurur.
+
+   Gerekçe: ders 24 özgün metniyle zaten yayınlanamıyordu (API reddediyor);
+   yayını durdurmak o günü boş bırakırdı. Ama 16 Aralık'a kadar iş akışı
+   uyarı varken bile kayda "Sistem denetimi geçti" yazıyordu, yani
+   sürüklenme görünmez kalıyordu. Düzeltildi.
+
+   Nasıl ölçülüyor: `onayla.py` onay anında YAML'ın `sha256`'sını
+   `meta.json`'a (`yml_sha256`) yazar; `sistem_kontrol.py` onu bugünkü
+   dosyayla karşılaştırır. **Tarih karşılaştırılmaz** — dosyalar dallara
+   merge ile geldiği için git tarihi bu depoda içerik değişikliğinin
+   kanıtı değildir (tarihe bakan ilk deneme 34 dersin 26'sını yanlış
+   işaretledi). Özeti olmayan eski dersler "ölçülemiyor" diye geçer;
+   bilinenler `sistem_kontrol.py` içinde `BILINEN_SURUKLENME`'de yazılıdır.
+
 ## Üretim tarafı nasıl ekler
 
 ```bash
