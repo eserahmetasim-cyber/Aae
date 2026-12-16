@@ -1,5 +1,5 @@
 {
-  "guncelleme": "2026-12-15T09:46:03+00:00",
+  "guncelleme": "2026-12-16T03:31:40+00:00",
   "dersler": [
     {
       "klasor": "01-acil-fren",
@@ -287,6 +287,15 @@
       "video": "library/approved/32-siluet/32-siluet.mp4",
       "meta": "library/approved/32-siluet/meta.json",
       "onay_tarihi": "2026-12-15T09:46:03+00:00",
+      "durum": "onaylandi"
+    },
+    {
+      "klasor": "33-beceri",
+      "ders_no": 33,
+      "baslik": "Hangi Sayıyla Hesaplıyorsun",
+      "video": "library/approved/33-beceri/33-beceri.mp4",
+      "meta": "library/approved/33-beceri/meta.json",
+      "onay_tarihi": "2026-12-16T03:31:40+00:00",
       "durum": "onaylandi"
     }
   ]
