@@ -20,7 +20,7 @@ import sahne3b as s3
 # baskasini olcer.
 s3.GUNDUZ = True
 
-FAZLAR = "4:tepki, 12:kor, 20:kacis, 28:pencere, 36:hiz, 45:kural"
+FAZLAR = "4:durana, 12:dikkat, 20:kor, 28:kacis, 36:hiz, 45:kural"
 s3.bek_faz_ayarla(FAZLAR)
 BEKLENEN_FAZ = len([x for x in FAZLAR.split(",") if x.strip()])
 # FAZ SAYISI ONCE DOGRULANIYOR. Ders 33'te buyuk harfli faz listesi adi
@@ -156,10 +156,20 @@ else:
           f"· en yukari cikan kutuya pay {_pay} px"
           + ("" if _pay > 0 else "  <- ADIM KUTUSU ROZETI ORTUYOR"))
 
-print("\n== CIKIS SAYACI (yalniz kacis/pencere fazinda) ==")
+print("\n== CIKIS SAYACI (yalniz kacis/hiz fazinda) ==")
 # Sayac cercevesi (236,198,70). Rozetin HEMEN USTUNDE duruyor; ikisinin
 # cakismamasi da burada olculuyor.
-for t, olmali in ((15.0, False), (22.0, True), (30.0, True), (50.0, False)):
+# BEKLENTI FAZ CIZELGESINDEN TURETILIYOR, ELLE YAZILMIYOR. Onceki surumde
+# (15, False), (22, True)... diye sabitti; faz sirasi degisince olcum
+# "YANLIS" dedi, oysa yanlis olan olcumun kendisiydi. Bugun ucuncu kez
+# ayni kalip: sabite gomulu beklenti, degisen duzende yalan soyluyor.
+_SAYACLI = ("kacis", "hiz")
+_ornekler = []
+for _z, _ad in s3.BEK_FAZ:
+    _ornekler.append((_z + 3.0, s3.BEK_NOKTA[_ad] in _SAYACLI))
+assert any(o for _, o in _ornekler), "sayacli faz yok: cizelge bozuk"
+assert not all(o for _, o in _ornekler), "her faz sayacli: kontrol bos"
+for t, olmali in _ornekler:
     k = kare(t)
     m = (np.abs(k - np.array([236, 198, 70])).sum(axis=2) < 10)
     m[:, 700:] = False
