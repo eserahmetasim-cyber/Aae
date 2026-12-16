@@ -1,5 +1,5 @@
 {
-  "guncelleme": "2026-12-16T09:14:56+00:00",
+  "guncelleme": "2026-12-16T16:06:16+00:00",
   "dersler": [
     {
       "klasor": "01-acil-fren",
@@ -305,6 +305,15 @@
       "video": "library/approved/34-bekleme/34-bekleme.mp4",
       "meta": "library/approved/34-bekleme/meta.json",
       "onay_tarihi": "2026-12-16T09:14:56+00:00",
+      "durum": "onaylandi"
+    },
+    {
+      "klasor": "35-anilik",
+      "ders_no": 35,
+      "baslik": "Sert Değil, Ani",
+      "video": "library/approved/35-anilik/35-anilik.mp4",
+      "meta": "library/approved/35-anilik/meta.json",
+      "onay_tarihi": "2026-12-16T16:06:16+00:00",
       "durum": "onaylandi"
     }
   ]

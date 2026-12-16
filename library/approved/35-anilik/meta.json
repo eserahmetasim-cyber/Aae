@@ -1,0 +1,73 @@
+{
+  "klasor": "35-anilik",
+  "ders_no": 35,
+  "slug": "anilik",
+  "seri": "MOTOSİKLET YOL OKULU",
+  "baslik": "Sert Değil, Ani",
+  "alt_baslik": "Riski ayıran şey frenin sertliği değil, başlangıcı",
+  "handle": "@aae_motorcycle",
+  "video": "35-anilik.mp4",
+  "kaynak_render": "output/2026-12-16_ders35_anilik_v1.mp4",
+  "muzik": "assets/muzik/aae_yol.mp3",
+  "muzik_ses": 0.36,
+  "kaynak_ses": 0.012,
+  "onay_tarihi": "2026-12-16T16:06:16+00:00",
+  "yml_sha256": "db05da0cfdc16ea830843254ef6884870fc103694152f3aca130937411b00ca9",
+  "durum": "onaylandi",
+  "adimlar": [
+    {
+      "t": 4.0,
+      "bitis": 12.0,
+      "metin": "1 · 155 sürücü, 400.000 mil, 51.000'den çok gezi izlendi"
+    },
+    {
+      "t": 12.0,
+      "bitis": 20.0,
+      "metin": "2 · Tepe yavaşlama hiçbirinde ayırt edici çıkmadı"
+    },
+    {
+      "t": 20.0,
+      "bitis": 28.0,
+      "metin": "3 · Frenin İLK çeyreğindeki anilik 100 denemenin 100'ünde seçildi"
+    },
+    {
+      "t": 28.0,
+      "bitis": 36.0,
+      "metin": "4 · Yatış göstergeleri çok daha zayıf: en iyisi 55/100"
+    },
+    {
+      "t": 36.0,
+      "bitis": 45.0,
+      "metin": "5 · Sakin grup bile ortadakinden yüksek çıktı — saçılma büyük"
+    },
+    {
+      "t": 45.0,
+      "bitis": 55.0,
+      "metin": "6 · Ani çekiyorsan bu bir işaret: gazı ve freni yumuşak aç"
+    }
+  ],
+  "youtube": {
+    "baslik": "Sert Değil, Ani: Riski Ayıran Şey Frenin Başlangıcı | Yol Okulu #35",
+    "aciklama": "Bu dersin tek bir kaynağı var ve tamamı o kaynaktan: Virginia Tech\nTransportation Institute'un Ağustos 2025 tarihli raporu. 155\nmotosiklet sürücüsü yaklaşık 11 ay boyunca izlendi — 400.000 mil,\n51.000'den fazla gezi, 101 kaza ve kazaya yakın olay.\n\nSORU ŞUYDU: olaylı gezileri normal gezilerden ne ayırıyor?\n\nCEVAP BEKLENEN DEĞİLDİ. Raporun kendi cümlesi: \"peak values of\nacceleration and deceleration were never significantly different\" —\ntepe ivme ve tepe yavaşlama HİÇBİR karşılaştırmada anlamlı fark\nvermedi. Yani ne kadar sert fren yaptığın ayırt etmiyor.\n\nAYIRAN ŞEY FRENİN İLK ÇEYREĞİ. Rapor buna \"longitudinal jerk during\nthe initial phase of braking maneuvers\" diyor — frene basmaya\nbaşladığın andaki değişim hızı. İstatistik 100 kez tekrarlandı;\nfrenin ilk çeyreğindeki aniliği ölçen iki değişken de 100\ntekrarın 100'ünde seçildi. Aynı şeyin TEPE değeri yalnız 29'unda.\n\nYATIŞ ÇOK DAHA ZAYIF. Viraj yatışını ölçen göstergelerin en iyisi\n100 tekrarın 55'inde seçildi — frenin ilk anının yarısı kadar.\n\nSAYILAR (Tablo 2): ortalama yavaşlama gruplara göre -0,12 / -0,09 /\n-0,05 g; tepe yavaşlama -0,20 / -0,14 / -0,08 g. Normal sürüşte\ntipik değer ortalama -0,1 g, tepe -0,2 g civarı.\n\nKÜMELER (Tablo 3, milyon mil başına olay): 24 kişilik \"sportif\"\ngrup (yaş 37±12, %92 sport motor) 617 ± 769; 40 kişilik orta grup\n203 ± 341; 58 kişilik \"sakin\" grup (yaş 54±13) 285 ± 629.\n\nBURADA DÜRÜST OLMAM GEREKİYOR: sakin grup ortadaki gruptan YÜKSEK\nçıktı (285'e 203) ve bütün grupların saçılması devasa. Yani \"sakin\nsür, güvende ol\" demiyorum — veri bunu söylemiyor. Ekranda da\nsakladığım bir şey yok.\n\nNE İDDİA ETMİYORUM:\n· Anilik için eşik vermiyorum. Rapor m/s³ cinsinden bir sayıyı\n  yalnız grafikte gösteriyor, metinde vermiyor. Uydurmadım.\n· NEDEN sorusuna cevap vermiyorum. Raporun kendi ifadesi: \"the\n  current study did not directly investigate the possible causes\n  of higher jerk values in CNC trips.\"\n· Bu bir korelasyon. Ani fren kazaya sebep oluyor demiyorum;\n  olaylı gezilerde ani başlangıç daha çok görünüyor diyorum.\n· Örneklem ağırlıkla güney Kaliforniya. Türkiye trafiği değil.\n\nPRATİKTE NE DEMEK: raporun kendi önerisi şu — \"Training courses,\nfor example, could focus on teaching smoothing initial control\ninputs during braking maneuvers.\" Yani eğitim, frene basmanın İLK\nanını yumuşatmaya odaklanmalı. Fren kuvvetini azalt demiyor;\nkuvveti kurarken geçen süreyi uzat diyor. Freni \"aç\", \"çek\" değil.\n\nKAYNAK:\nTerranova, McCall, Perez — \"Data-Driven Characterization of\nMotorcycle Riders' Kinematics and Crash Risk\". VTTI / NSTSCE\nrapor #25-UT-171, 5 Ağustos 2025.\nhttps://vtechworks.lib.vt.edu/server/api/core/bitstreams/5ef2aa84-cae3-4743-b999-95172810ddf0/content\n\nBu seri rakam uydurmaz. Kaynağın söylemediğini söylemez, kaynağın\nkendi çelişkisini saklamaz.\n\n#motosiklet #motosikletsurusu #trafikguvenligi #frenleme",
+    "etiketler": [
+      "motosiklet",
+      "motosikletsurusu",
+      "trafikguvenligi",
+      "frenleme",
+      "surusteknikleri",
+      "motosikletegitimi",
+      "yololkulu",
+      "veriyleanaliz"
+    ],
+    "kategori": "2",
+    "gizlilik": "private"
+  },
+  "instagram": {
+    "caption": "SERT DEĞİL, ANİ\n\n155 sürücü, 400.000 mil, 51.000'den çok gezi, 101 kaza ve kazaya\nyakın olay. Soru: olaylı gezileri normal gezilerden ne ayırıyor?\n\nCevap beklenen değil. Raporun cümlesi: tepe ivme ve tepe yavaşlama\nHİÇBİR karşılaştırmada anlamlı fark vermedi. Ne kadar sert fren\nyaptığın ayırt etmiyor.\n\nAyıran şey frenin İLK ÇEYREĞİ — frene basmaya başladığın andaki\ndeğişim hızı. İstatistik 100 kez tekrarlandı: frenin ilk anındaki\naniliği ölçen iki değişken de 100 tekrarın 100'ünde seçildi. Aynı\nşeyin tepe değeri yalnız 29'unda. Viraj yatışının en iyi\ngöstergesi 55'inde.\n\nDürüst olayım: 58 kişilik \"sakin\" grup, 40 kişilik ortadaki\ngruptan YÜKSEK çıktı (285'e 203, milyon mil başına) ve bütün\ngrupların saçılması devasa. \"Sakin sür, güvende ol\" demiyorum —\nveri bunu söylemiyor.\n\nNe iddia etmiyorum: anilik için eşik vermiyorum (rapor sayıyı\nmetinde vermiyor, uydurmadım). NEDEN sorusuna cevap vermiyorum —\nraporun kendi ifadesi: bu çalışma yüksek anilik değerlerinin\nolası sebeplerini doğrudan incelemedi. Bu bir korelasyon.\n\nPratikte: raporun kendi önerisi eğitimin frene basmanın İLK anını\nyumuşatmaya odaklanması. Kuvveti azalt değil — kuvveti kurarken\ngeçen süreyi uzat. Freni çek değil, aç.\n\nKaynak: Terranova, McCall, Perez — VTTI/NSTSCE #25-UT-171,\n5 Ağustos 2025.\n\n#motosiklet #motosikletsurusu #trafikguvenligi #frenleme\n#surusteknikleri #motosikletegitimi #yololkulu #veriyleanaliz\n#motosikletguvenligi #fren #motorcycle #ridesafe",
+    "feed_de_paylas": true,
+    "kapak_url": ""
+  },
+  "genislik": 1080,
+  "yukseklik": 1920,
+  "sure_sn": 55.0
+}
