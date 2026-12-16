@@ -75,6 +75,13 @@ def _video_bilgisi(yol: str) -> dict:
         return {}
 
 
+def _yml_ozeti(yol: str) -> str:
+    """Ders dosyasinin sha256'si - onay ANINDAKI hali."""
+    import hashlib
+    with open(yol, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
 def onayla(ders_yolu: str, video: str = "") -> dict:
     ders = lesson.yukle(ders_yolu)
     ad = _ad(ders)
@@ -108,6 +115,14 @@ def onayla(ders_yolu: str, video: str = "") -> dict:
         "muzik_ses": ders["muzik_ses"],
         "kaynak_ses": ders["kaynak_ses"],
         "onay_tarihi": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        # YML'in onay ANINDAKI icerik ozeti. Yayinlanan video kutuphanedeki
+        # mp4 DEGIL - gunluk akis YML'den yeniden render ediyor - yani YML
+        # onaydan sonra degisirse yayinlanan sey onaylanan sey olmaz.
+        # 16 Aralik'ta ders 24 ve 25'te tam bu oldu ve hicbir kontrol
+        # yakalamadi. sistem_kontrol.py bu ozeti bugunku dosyayla
+        # karsilastiriyor. Tarih karsilastirmak ise yaramiyor: dosyalar bu
+        # dala bir merge ile geldigi icin git 23 dersi "degismis" gosteriyor.
+        "yml_sha256": _yml_ozeti(ders_yolu),
         "durum": "onaylandi",
         "adimlar": ders["adimlar"],
         "youtube": ders["youtube"],

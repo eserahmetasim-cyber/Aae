@@ -9978,6 +9978,387 @@ def kare_bekleme3b(t):
 
 
 # ---------------------------------------------------------------------------
+# ===========================================================================
+# DERS 35 · ANILIK  (sahne: anilik)
+# ===========================================================================
+# KAYNAK (birincil, tam metin okundu):
+#   Terranova, McCall, Perez, "Data-Driven Characterization of Motorcycle
+#   Riders' Kinematics and Crash Risk", VTTI/NSTSCE rapor #25-UT-171,
+#   5 Agustos 2025.
+#   https://vtechworks.lib.vt.edu/items/44bb5538-de12-41b2-bdcb-2428caa7f01f
+#
+# BULGU, RAPORUN KENDI CUMLESIYLE: "...highlighting longitudinal jerk
+# during the initial phase of braking maneuvers as a key indicator of
+# risky trips..." ve "...peak values of acceleration and deceleration
+# were never significantly different."
+#
+# Yani ayiran sey frenin SERTLIGI degil, BASLANGICINDAKI ANILIK.
+#
+# CEKINCE, YINE RAPORUN KENDI CUMLESI: "the current study did not
+# directly investigate the possible causes of higher jerk values in CNC
+# trips". Yani anilik SEBEP degil, ISARET olabilir: belki gec fark
+# ettigin icin ani cekiyorsun. Bu ekranda yaziyor.
+#
+# SAYI UYDURULMADI. Anilik degerleri raporda yalniz GRAFIKTE (Figure 8,
+# 13) var, metinde sayi yok; o yuzden burada da anilik icin m/s³ degeri
+# YOK. Ekrana cikan her sayi raporun metninden.
+ANI_N = 155                    # katilimci
+ANI_AY = 11                    # ortalama ay (1,6 - 18)
+ANI_MIL = 400000               # yaklasik mil
+ANI_GEZI = 51000               # gezi sayisi (uzeri)
+ANI_OLAY, ANI_KAZA, ANI_YAKIN = 101, 23, 78
+ANI_OLAY_SUR = 58              # olaya karisan surucu
+
+ANI_TEKRAR = 100               # bootstrap tekrar sayisi
+ANI_ILK = 100                  # ilk ceyrekteki anilik: 100 tekrarda 100
+ANI_TEPE_IVME = 0              # tepe ivme/yavaslama: HICBIRINDE
+ANI_TEPE_ANI = 29              # tepe anilik: 100'de 29
+ANI_YATIS = 55                 # en iyi yatis gostergesi: 100'de 55
+
+# Kume merkezleri (122 surucu kumelendi) ve milyon mil basina olay orani
+ANI_KUME = (
+    ("sportif",  24, 0.12, 0.20, 617, 769),
+    ("orta",     40, 0.09, 0.14, 203, 341),
+    ("sakin",    58, 0.05, 0.08, 285, 629),
+)
+ANI_GUNLUK_ORT, ANI_GUNLUK_TEPE = 0.1, 0.2     # g - siradan surusteki fren
+
+ANI_NOKTA = {
+    "calisma": "calisma",
+    "tepe": "egri",
+    "ilk": "egri",
+    "yatis": "cubuk",
+    "kume": "kume",
+    "kural": "kural",
+}
+ANI_FAZ = [(4.0, "calisma")]
+
+ANI_X, ANI_H, ANI_D = 2.0, 7.0, 17.0
+ANI_HZ, ANI_FOV = 6.0, 32.0
+ANI_ILERI = 0.9
+ANI_SERIT = FREN_SERIT
+ANI_V_YOL = 70.0
+
+
+def ani_faz_ayarla(metin):
+    global ANI_FAZ
+    yeni = []
+    for parca in (metin or "").split(","):
+        parca = parca.strip()
+        if not parca:
+            continue
+        t_s, _, ad = parca.partition(":")
+        ad = ad.strip()
+        if ad not in ANI_NOKTA:
+            raise SystemExit(f"anilik: bilinmeyen faz '{ad}'")
+        yeni.append((float(t_s), ad))
+    if yeni:
+        ANI_FAZ = sorted(yeni)
+
+
+def ani_evre(t):
+    anahtar, bas = ANI_FAZ[0][1], ANI_FAZ[0][0]
+    for ts, ad in ANI_FAZ:
+        if t >= ts:
+            anahtar, bas = ad, ts
+    return anahtar, bas
+
+
+def ani_faz_sonu(bas):
+    for ts, _ in ANI_FAZ:
+        if ts > bas:
+            return ts
+    return bas + 10.0
+
+
+def ani_yol(t):
+    """Yol sabit hizla akiyor: bu ders bir fren canlandirmasi DEGIL,
+    bir olcum dersi. Fren gosterilseydi 'iste boyle fren yap' gibi
+    okunurdu; oysa raporun soyledigi sey bir korelasyon."""
+    return ANI_V_YOL / 3.6 * t
+
+
+def _ani_etiket(ad):
+    return {
+        "calisma": "155 SÜRÜCÜ · 400 BİN MİL",
+        "tepe": "SERTLİK AYIRMADI",
+        "ilk": "İLK AN AYIRDI",
+        "yatis": "YATIŞ ÇOK DAHA ZAYIF",
+        "kume": "SAKİN GRUP EN İYİSİ ÇIKMADI",
+        "kural": "ANİ ÇEKİYORSAN BU BİR İŞARET",
+    }[ad]
+
+
+def _ani_aciklama(ad):
+    return {
+        "calisma": "101 olay: 23 kaza, 78 kazaya yakın · VTTI 2025",
+        "tepe": "tepe fren değeri 100 denemenin hiçbirinde ayırmadı",
+        "ilk": "frenin ilk çeyreği 100 denemenin 100'ünde ayırdı",
+        "yatis": "en iyi yatış göstergesi 100'de 55",
+        # OLCULDU: uzun hali 28pt'de 1010 px ediyordu, sinir 990.
+        "kume": "sakin grup 285, orta grup 203 — saçılma büyük",
+        "kural": "çalışma aniliğin SEBEP olduğunu göstermiyor",
+    }[ad]
+
+
+def _ani_egri(d, x0, y0, w, h, keskin, renk, kalin=4):
+    """Yavaslama-zaman egrisi. ikisinin TEPESI AYNI, farki baslangicta.
+
+    SEMATIK: raporda anilik yalnizca grafikte var, sayi yok. Bu egri de
+    sayi iddia etmiyor; yalniz 'ayni tepe, farkli baslangic' gosteriyor.
+    keskin: kucuk = ani basliyor, buyuk = yumusak basliyor.
+    """
+    nk = []
+    adim = 60
+    for i in range(adim + 1):
+        u = i / float(adim)
+        if u < 0.35:
+            a = (u / 0.35) ** keskin
+        else:
+            a = 1.0 - (u - 0.35) / 0.65 * 0.88
+        nk.append((x0 + u * w, y0 + h - a * h))
+    d.line(nk, fill=renk, width=kalin, joint="curve")
+    return nk
+
+
+def kare_anilik3b(t):
+    """Kazaya yakin gezileri ayiran sey: frenin sertligi degil, ilk ani."""
+    anahtar, faz_bas = ani_evre(t)
+    gosterge = ANI_NOKTA[anahtar]
+    etiket = _ani_etiket(anahtar)
+    aciklama = _ani_aciklama(anahtar)
+
+    def _sy(x, n=1):
+        return f"{x:.{n}f}".replace(".", ",")
+
+    def _bin(n):
+        return f"{n:,}".replace(",", ".")
+
+    yol = ani_yol(t)
+    gok, cim, asfalt = _palet()
+    im = Image.new("RGB", (G, Y), gok)
+    d = ImageDraw.Draw(im, "RGBA")
+    s = Sahne()
+
+    kay = yol % 8.0
+    tek_aci = (yol / adv_motor.ON_R) % (2 * math.pi)
+
+    z = -16.2
+    while z < 600:
+        z2 = z + (4.0 if z < 60 else (18.0 if z < 160 else 70.0))
+        s.yuzey([[-95, 0, z], [95, 0, z], [95, 0, z2], [-95, 0, z2]], cim,
+                katman=0)
+        s.yuzey([[-4.2, 0.01, z], [4.2, 0.01, z], [4.2, 0.01, z2],
+                 [-4.2, 0.01, z2]], asfalt, katman=1)
+        z = z2
+    for yan in (-1, 1):
+        zz = -16.2
+        while zz < 260:
+            z2 = zz + 6.0
+            s.yuzey([[yan * 4.0, 0.02, zz], [yan * 3.84, 0.02, zz],
+                     [yan * 3.84, 0.02, z2], [yan * 4.0, 0.02, z2]],
+                    (206, 206, 200), katman=2)
+            zz = z2
+    for i in range(-3, 44):
+        zc = i * 8.0 - kay
+        if zc < -16.2:
+            continue
+        s.yuzey([[-0.11, 0.02, zc], [0.11, 0.02, zc],
+                 [0.11, 0.02, zc + 3.6], [-0.11, 0.02, zc + 3.6]],
+                (212, 212, 206), katman=2)
+    for i in range(-2, 22):
+        za = i * 26.0 - (yol % 26.0)
+        if za < -14.0:
+            continue
+        _agac(s, -11.5, za, 5.4, (62, 50, 40), (52, 78, 48))
+        _agac(s, 12.2, za + 13.0, 4.8, (62, 50, 40), (58, 84, 52))
+
+    bx = ANI_SERIT
+    if anahtar == "kural":
+        p = yumusak(max(0.0, min(1.0, (t - faz_bas)
+                                 / max(0.1, ani_faz_sonu(faz_bas) - faz_bas))))
+        bx = ANI_SERIT + 0.35 * p
+    model, _, _ = motosiklet(0.0, tek_aci, 0.0)
+    _yolcu(model)
+    golge(s, bx, ANI_ILERI, zemin=asfalt, aci=0.0, genis=0.90)
+    s.ekle(model, t=[bx, 0.0, ANI_ILERI])
+
+    kamera = Kamera([ANI_X, ANI_H, -ANI_D], [ANI_X, 0.0, ANI_HZ], G, Y,
+                    fov=ANI_FOV)
+    s.ciz(d, kamera, gok)
+
+    # ROZET. Bu derste fren CANLANDIRILMIYOR: rapor bir korelasyon
+    # buldu, teknik tarif etmedi. Rozet bunu soyluyor.
+    rozet = "sahne canlandırma — ekrandaki sayılar VTTI 2025 raporundan"
+    fo = s2.font(24)
+    rw = d.textlength(rozet, font=fo)
+    d.rounded_rectangle([54, 1150, 54 + rw + 32, 1196], 10,
+                        fill=(0, 0, 0, 206), outline=(120, 130, 140), width=2)
+    s2.yazi(d, (70, 1154), rozet, 24, (176, 182, 190))
+
+    ust_renk = TURUNCU if anahtar in ("calisma", "yatis", "kume") else KIRMIZI
+    if anahtar == "ilk":
+        ust_renk = KIRMIZI
+    if anahtar == "kural":
+        ust_renk = YESIL
+    fo = s2.font(40)
+    tw = d.textlength(etiket, font=fo)
+    d.rounded_rectangle([(G - tw) / 2 - 28, 318, (G + tw) / 2 + 28, 396], 16,
+                        fill=(0, 0, 0, 200), outline=ust_renk, width=5)
+    s2.yazi(d, (G / 2, 330), etiket, 40, ust_renk, ortala=True)
+    tw2 = d.textlength(aciklama, font=s2.font(28))
+    d.rounded_rectangle([(G - tw2) / 2 - 16, 400, (G + tw2) / 2 + 16, 444], 10,
+                        fill=(0, 0, 0, 170))
+    s2.yazi(d, (G / 2, 404), aciklama, 28, KREM, ortala=True)
+
+    px, py, pw, ph = 62, 462, G - 124, 384
+    d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 238),
+                        outline=(92, 102, 112), width=4)
+    s2.yazi(d, (px + 24, py + 12),
+            "hepsi ölçüm · Terranova, McCall, Perez · VTTI #25-UT-171 · 2025",
+            24, (142, 150, 160))
+    ic = px + 28
+    genis = pw - 56
+
+    if gosterge == "calisma":
+        s2.yazi(d, (ic, py + 46), "DOĞAL SÜRÜŞ VERİSİ", 24, (150, 155, 162))
+        s2.yazi(d, (ic, py + 76), f"{ANI_N}", 76, TURUNCU)
+        s2.yazi(d, (ic + 182, py + 100), "sürücü · ortalama 11 ay", 34, KREM)
+        s2.yazi(d, (ic, py + 176),
+                f"{_bin(ANI_MIL)} mil · {_bin(ANI_GEZI)}'den çok gezi", 28, KREM)
+        s2.yazi(d, (ic, py + 212),
+                f"{ANI_OLAY} olay: {ANI_KAZA} kaza + {ANI_YAKIN} kazaya yakın,"
+                f" {ANI_OLAY_SUR} sürücüde", 28, KREM)
+        s2.yazi(d, (ic, py + 256),
+                "Soru: kazaya yakın gezilerle normal gezileri ayıran",
+                26, (176, 182, 190))
+        s2.yazi(d, (ic, py + 288),
+                "ölçülebilir bir şey var mı?", 26, (176, 182, 190))
+        s2.yazi(d, (ic, py + 328),
+                "Veri ağırlıkla güney Kaliforniya — Türkiye değil.", 24,
+                (236, 198, 70))
+
+    elif gosterge == "egri":
+        vurgu = (anahtar == "ilk")
+        s2.yazi(d, (ic, py + 44), "YAVAŞLAMA — ZAMAN (şematik)", 24,
+                (150, 155, 162))
+        # OLCULDU: gw 520 iken aciklama (gx+gw+14 = 630) buyuk sayinin
+        # (ic+584 = 674) ustune biniyordu. Grafik daraldi, aciklama ve
+        # sayi ayni sutunda alt alta.
+        gx, gy, gw, gh = ic + 6, py + 84, 430, 196
+        d.line([(gx, gy), (gx, gy + gh), (gx + gw, gy + gh)],
+               fill=(120, 130, 140), width=3)
+        if vurgu:
+            d.rectangle([gx, gy, gx + gw * 0.25, gy + gh],
+                        fill=(246, 64, 48, 46))
+            d.line([(gx + gw * 0.25, gy), (gx + gw * 0.25, gy + gh)],
+                   fill=(246, 64, 48), width=3)
+        _ani_egri(d, gx, gy, gw, gh, 2.2, (120, 200, 255))
+        _ani_egri(d, gx, gy, gw, gh, 0.42, (246, 110, 90))
+        d.line([(gx, gy), (gx + gw, gy)], fill=(140, 150, 162), width=2)
+        sag = gx + gw + 20
+        s2.yazi(d, (sag, gy - 18), "iki fren · AYNI TEPE", 24, (176, 182, 190))
+        d.line([(sag, gy + 18), (sag + 30, gy + 18)], fill=(246, 110, 90),
+               width=4)
+        s2.yazi(d, (sag + 40, gy + 6), "ani başlıyor", 24, (246, 110, 90))
+        d.line([(sag, gy + 54), (sag + 30, gy + 54)], fill=(120, 200, 255),
+               width=4)
+        s2.yazi(d, (sag + 40, gy + 42), "yumuşak", 24, (120, 200, 255))
+        if vurgu:
+            s2.yazi(d, (gx + 8, gy + gh + 8), "ilk çeyrek", 24, (246, 110, 90))
+        sayi = ANI_ILK if vurgu else ANI_TEPE_IVME
+        s2.yazi(d, (sag, gy + 86), f"{sayi}", 92,
+                KIRMIZI if vurgu else (150, 155, 162))
+        s2.yazi(d, (sag, gy + 192), f"/ {ANI_TEKRAR} denemede", 28, KREM)
+        if vurgu:
+            s2.yazi(d, (ic, py + 322),
+                    "Ayıran şey tepe değil, başlangıçtaki anilik.", 26, KREM)
+        else:
+            s2.yazi(d, (ic, py + 322),
+                    "Ne kadar sert frenlediğin hiç ayırmadı.", 26, KREM)
+
+    elif gosterge == "cubuk":
+        s2.yazi(d, (ic, py + 44),
+                "100 DENEMEDE KAÇ KEZ AYIRDI", 24, (150, 155, 162))
+        satirlar = (
+            ("frenin ilk çeyreği", ANI_ILK, KIRMIZI),
+            ("yatış (en iyi gösterge)", ANI_YATIS, TURUNCU),
+            ("frenin tepe aniliği", ANI_TEPE_ANI, (176, 182, 190)),
+            ("tepe fren değeri", ANI_TEPE_IVME, (150, 155, 162)),
+        )
+        yy = py + 86
+        cub_x = ic + 352
+        # OLCULDU: tam = genis-402 iken deger yazisi (cub_x+tam+12 = 952)
+        # + "100" genisligi 1006 px ediyordu, panel ic sag kenari 990.
+        tam = genis - 462
+        for ad, deger, renk in satirlar:
+            s2.yazi(d, (ic, yy + 4), ad, 26, KREM)
+            d.rounded_rectangle([cub_x, yy, cub_x + tam, yy + 34], 6,
+                                fill=(38, 44, 52))
+            if deger:
+                d.rounded_rectangle(
+                    [cub_x, yy, cub_x + tam * deger / 100.0, yy + 34], 6,
+                    fill=renk)
+            s2.yazi(d, (cub_x + tam + 12, yy + 4), f"{deger}", 26, renk)
+            yy += 54
+        s2.yazi(d, (ic, py + 316),
+                "Yatış tarafı risk ayırmada çok daha zayıf çıktı.", 26,
+                (176, 182, 190))
+
+    elif gosterge == "kume":
+        s2.yazi(d, (ic, py + 44),
+                "ÜÇ SÜRÜŞ PROFİLİ · milyon mil başına olay", 24,
+                (150, 155, 162))
+        s2.yazi(d, (ic, py + 82), "grup", 24, (150, 155, 162))
+        s2.yazi(d, (ic + 210, py + 82), "sürücü", 24, (150, 155, 162))
+        s2.yazi(d, (ic + 360, py + 82), "ort. fren", 24, (150, 155, 162))
+        s2.yazi(d, (ic + 560, py + 82), "olay / milyon mil", 24, (150, 155, 162))
+        yy = py + 122
+        for ad, n, ort, tepe, oran, pay in ANI_KUME:
+            renk = KIRMIZI if oran > 400 else KREM
+            s2.yazi(d, (ic, yy), ad, 28, renk)
+            s2.yazi(d, (ic + 210, yy), f"{n}", 28, KREM)
+            s2.yazi(d, (ic + 360, yy), f"{_sy(ort, 2)} g", 28, KREM)
+            s2.yazi(d, (ic + 560, yy), f"{oran} ± {pay}", 28, renk)
+            yy += 44
+        # OLCULDU: 28pt'lik uzun hali 1010 px ediyordu (tasma +20).
+        s2.yazi(d, (ic, py + 268),
+                "Sakin grup 285, orta grup 203: sakin daha iyi değil.",
+                26, (236, 198, 70))
+        s2.yazi(d, (ic, py + 302),
+                "Saçılma ortalamadan büyük (± 769, ± 341, ± 629) —", 24,
+                (176, 182, 190))
+        s2.yazi(d, (ic, py + 332),
+                "bu oranlar sıralama yapacak kadar kesin değil.", 24,
+                (176, 182, 190))
+
+    else:  # kural
+        s2.yazi(d, (ic, py + 44), "NE ÇIKARIYORUZ", 24, (150, 155, 162))
+        s2.yazi(d, (ic, py + 80),
+                "Kendini kola yapışırken yakalıyorsan, o gezi zaten", 28, KREM)
+        s2.yazi(d, (ic, py + 116),
+                "kötü gidiyor demektir. Sorun frenin sertliği değil,", 28, KREM)
+        s2.yazi(d, (ic, py + 152),
+                "frene geç kalıp ilk anı ani yapman.", 28, KREM)
+        d.rounded_rectangle([ic, py + 198, ic + genis, py + 352], 10,
+                            fill=(28, 24, 18, 230), outline=(236, 198, 70),
+                            width=3)
+        s2.yazi(d, (ic + 18, py + 212),
+                "ÇALIŞMA BUNUN SEBEP OLDUĞUNU GÖSTERMİYOR.", 26,
+                (236, 198, 70))
+        s2.yazi(d, (ic + 18, py + 248),
+                "Raporun kendi cümlesi: aniliğin NEDENİ araştırılmadı.", 26,
+                KREM)
+        s2.yazi(d, (ic + 18, py + 282),
+                "Belki geç fark ettiğin için ani çekiyorsun; yani anilik", 26,
+                KREM)
+        s2.yazi(d, (ic + 18, py + 316),
+                "sebep değil işaret olabilir. Raporun önerisi: eğitim.", 26,
+                KREM)
+
+    return im
+
+
 def main():
     ap = argparse.ArgumentParser(description="AAE 3 boyutlu sahne uretici")
     ap.add_argument("--sahne",
@@ -9987,7 +10368,7 @@ def main():
                              "sollama", "zemin", "hizli", "durma", "bakis", "egim", "ruzgar", "yuk",
                              "tutus", "basinc", "kamber", "cizgi", "gorus", "grup", "donus",
                              "stabilize", "tepki", "ekipman", "siluet",
-                             "beceri", "bekleme"),
+                             "beceri", "bekleme", "anilik"),
                     required=True)
     ap.add_argument("--sure", type=float, default=60.0)
     ap.add_argument("--fazlar", default="")
@@ -10067,6 +10448,9 @@ def main():
     elif args.sahne == "bekleme":
         bek_faz_ayarla(args.fazlar)
         cizer = kare_bekleme3b
+    elif args.sahne == "anilik":
+        ani_faz_ayarla(args.fazlar)
+        cizer = kare_anilik3b
     elif args.sahne == "ruzgar":
         ruzgar_faz_ayarla(args.fazlar)
         cizer = kare_ruzgar3b
@@ -10125,6 +10509,40 @@ def main():
         komut += ["-movflags", "+faststart", cikti]
 
         print(f">> {args.sahne} sahnesi (3B): {toplam} kare")
+        # --- SINEMA KATMANI ---------------------------------------------
+        # 35 sahnenin hepsi bu dongunun icinden geciyor; gorunus
+        # degisikligi buraya konunca butun seriye birden uygulaniyor ve
+        # hicbir sahne fonksiyonuna dokunulmuyor - yani panel yerlesimi,
+        # faz geometrisi ve olcum betikleri oldugu gibi kaliyor.
+        # (AAE 16.12: "gorunus iyilessin ama panel kalsin".)
+        # Kapanmasi icin: SINEMA=0
+        _sinema = None
+        if os.environ.get("SINEMA", "1") not in ("0", "hayir", "kapali"):
+            # KORUMA: gunluk yayin akisi kutuphanedeki mp4'u YUKLEMIYOR,
+            # yayin dalinda bu betikleri calistirip videoyu YENIDEN RENDER
+            # EDIYOR. Yani sahne3b.py yayin daline gectiginde sinema.py
+            # de gecmis olmali. Gecmemisse burasi ImportError atardi ve
+            # o gunun yayini comezdi - kozmetik bir katman yuzunden.
+            # Artik comuyor: sinema yoksa ders duz gorunumde cikiyor.
+            try:
+                import sinema as _sinema
+            except ImportError as _e:
+                print("   ! sinema katmani yok (%s) - duz gorunumde devam" % _e)
+        if _sinema is not None:
+            sinema = _sinema
+            _gok, _, _asfalt = _palet()
+            _ham = cizer
+            _yol = []          # ilk kareden SONRA dolduruluyor, asagiya bak
+
+            def cizer(t, _h=_ham, _g=_gok, _a=_asfalt, _y=_yol):
+                im = _h(t)
+                if not _y:
+                    # sinema.yol_rengi ORTAM'i okuyor ve ORTAM sahne
+                    # kurulurken ayarlaniyor, yani ancak ilk kare cizildikten
+                    # sonra dogru. Bu yuzden burada, cagri icinde.
+                    _y.append(sinema.yol_rengi(_a))
+                return sinema.son_islem(im, gok=_g, yol=_y[0])
+
         p = subprocess.Popen(komut, stdin=subprocess.PIPE)
         for k in range(toplam):
             p.stdin.write(cizer(k / FPS).tobytes())

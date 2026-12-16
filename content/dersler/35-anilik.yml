@@ -1,0 +1,206 @@
+# Ders 35 · Sert değil, ani
+#
+# TEK BİRİNCİL KAYNAK — tam metin indirildi ve okundu:
+#   https://vtechworks.lib.vt.edu/server/api/core/bitstreams/5ef2aa84-cae3-4743-b999-95172810ddf0/content
+#     Terranova, McCall, Perez — "Data-Driven Characterization of
+#     Motorcycle Riders' Kinematics and Crash Risk". VTTI / NSTSCE
+#     rapor #25-UT-171, 5 Ağustos 2025.
+#
+#   Çalışma: 155 katılımcı, ortalama 11 ay (1,6-18 ay), yaklaşık
+#   400.000 mil, 51.000'den fazla gezi. 101 kaza-ve-kazaya-yakın olay
+#   (23 kaza + 78 kazaya yakın), 58 sürücüde. Ağırlıkla güney
+#   Kaliforniya.
+#
+#   DERSİN OMURGASI (raporun kendi cümlesi):
+#     "highlighting longitudinal jerk during the initial phase of
+#      braking maneuvers as a key indicator of risky trips"
+#   ve:
+#     "peak values of acceleration and deceleration were never
+#      significantly different"
+#   Yani: olaylı gezileri normal gezilerden ayıran şey frenin SERTLİĞİ
+#   değil, BAŞLANGICINDAKİ ANİLİK.
+#
+#   Tablo 5 (100 bootstrap tekrarında kaç kez seçildi):
+#     mean_NEG_JERK_25_PERCTIME_IMU  → 100/100  (frenin ilk çeyreği)
+#     mean_NEG_JERK_25_PERC_IMU      → 100/100  (frenin ilk çeyreği)
+#     tepe negatif anilik            →  29/100
+#     en iyi yatış göstergesi
+#       (mean_PRR_ROLL_R_25_PERC_TIME_end) → 55/100
+#   Tablo 2 ortalama yavaşlama: -0,12 / -0,09 / -0,05 g
+#   Tablo 2 tepe yavaşlama:     -0,20 / -0,14 / -0,08 g
+#   Normal sürüşte tipik: ortalama -0,1 g, tepe -0,2 g.
+#
+#   Tablo 3 — kümeler (CNC/MVMT, milyon mil başına olay):
+#     Küme 1 "sportif": 24 sürücü, yaş 37±12, %92 sport → 617 ± 769
+#     Küme 2 "orta":    40 sürücü                      → 203 ± 341
+#     Küme 3 "sakin":   58 sürücü, yaş 54±13           → 285 ± 629
+#   DİKKAT: sakin grup ORTADAKİ gruptan YÜKSEK çıktı (285'e 203) ve
+#   saçılma devasa (±629). Ders bunu saklamıyor, ekranda söylüyor.
+#
+# NE İDDİA ETMİYORUM:
+#   1. Anilik için m/s³ cinsinden bir EŞİK VERMİYORUM. Rapor sayıyı
+#      yalnız grafikte gösteriyor, metinde vermiyor. Uydurmadım,
+#      ekranda da yok.
+#   2. NEDEN sorusuna cevap vermiyorum. Raporun kendi cümlesi:
+#      "the current study did not directly investigate the possible
+#       causes of higher jerk values in CNC trips"
+#   3. Bu bir KORELASYON. Ani fren kazaya sebep oluyor demiyorum;
+#      olaylı gezilerde ani başlangıç daha çok görünüyor diyorum.
+#   4. Örneklem ağırlıkla güney Kaliforniya. Türkiye trafiği değil.
+#
+# RAPORUN KENDİ ÖNERİSİ (dersin kapanışı buradan):
+#   "Training courses, for example, could focus on teaching smoothing
+#    initial control inputs during braking maneuvers"
+
+ders_no: 35
+slug: anilik
+baslik: "Sert Değil, Ani"
+alt_baslik: "Riski ayıran şey frenin sertliği değil, başlangıcı"
+seri: "MOTOSİKLET YOL OKULU"
+surum: 1
+# NOT: asagidaki bos "kaynak" HAM VIDEO YOLUDUR, bibliyografya degil.
+# Bu dersin kaynagi yukaridaki yorum blogunda; sahne cizimle uretiliyor.
+kaynak: ""
+
+sahne: anilik
+boyut: 3
+kamera: takip
+gunduz: true
+baslangic: 0
+sure: 55
+kaynak_ses: 0.012
+muzik: assets/muzik/aae_yol.mp3
+muzik_ses: 0.36
+sahne_fazlari: "4:calisma, 12:tepe, 20:ilk, 28:yatis, 36:kume, 45:kural"
+kapanis: "Freni sertleştirme, başlangıcını yumuşat"
+
+adimlar:
+  - t: 4
+    sure: 8
+    metin: "1 · 155 sürücü, 400.000 mil, 51.000'den çok gezi izlendi"
+  - t: 12
+    sure: 8
+    metin: "2 · Tepe yavaşlama hiçbirinde ayırt edici çıkmadı"
+  - t: 20
+    sure: 8
+    metin: "3 · Frenin İLK çeyreğindeki anilik 100 denemenin 100'ünde seçildi"
+  - t: 28
+    sure: 8
+    metin: "4 · Yatış göstergeleri çok daha zayıf: en iyisi 55/100"
+  - t: 36
+    sure: 9
+    metin: "5 · Sakin grup bile ortadakinden yüksek çıktı — saçılma büyük"
+  - t: 45
+    sure: 10
+    metin: "6 · Ani çekiyorsan bu bir işaret: gazı ve freni yumuşak aç"
+
+youtube:
+  baslik: "Sert Değil, Ani: Riski Ayıran Şey Frenin Başlangıcı | Yol Okulu #35"
+  aciklama: |
+    Bu dersin tek bir kaynağı var ve tamamı o kaynaktan: Virginia Tech
+    Transportation Institute'un Ağustos 2025 tarihli raporu. 155
+    motosiklet sürücüsü yaklaşık 11 ay boyunca izlendi — 400.000 mil,
+    51.000'den fazla gezi, 101 kaza ve kazaya yakın olay.
+
+    SORU ŞUYDU: olaylı gezileri normal gezilerden ne ayırıyor?
+
+    CEVAP BEKLENEN DEĞİLDİ. Raporun kendi cümlesi: "peak values of
+    acceleration and deceleration were never significantly different" —
+    tepe ivme ve tepe yavaşlama HİÇBİR karşılaştırmada anlamlı fark
+    vermedi. Yani ne kadar sert fren yaptığın ayırt etmiyor.
+
+    AYIRAN ŞEY FRENİN İLK ÇEYREĞİ. Rapor buna "longitudinal jerk during
+    the initial phase of braking maneuvers" diyor — frene basmaya
+    başladığın andaki değişim hızı. İstatistik 100 kez tekrarlandı;
+    frenin ilk çeyreğindeki aniliği ölçen iki değişken de 100
+    tekrarın 100'ünde seçildi. Aynı şeyin TEPE değeri yalnız 29'unda.
+
+    YATIŞ ÇOK DAHA ZAYIF. Viraj yatışını ölçen göstergelerin en iyisi
+    100 tekrarın 55'inde seçildi — frenin ilk anının yarısı kadar.
+
+    SAYILAR (Tablo 2): ortalama yavaşlama gruplara göre -0,12 / -0,09 /
+    -0,05 g; tepe yavaşlama -0,20 / -0,14 / -0,08 g. Normal sürüşte
+    tipik değer ortalama -0,1 g, tepe -0,2 g civarı.
+
+    KÜMELER (Tablo 3, milyon mil başına olay): 24 kişilik "sportif"
+    grup (yaş 37±12, %92 sport motor) 617 ± 769; 40 kişilik orta grup
+    203 ± 341; 58 kişilik "sakin" grup (yaş 54±13) 285 ± 629.
+
+    BURADA DÜRÜST OLMAM GEREKİYOR: sakin grup ortadaki gruptan YÜKSEK
+    çıktı (285'e 203) ve bütün grupların saçılması devasa. Yani "sakin
+    sür, güvende ol" demiyorum — veri bunu söylemiyor. Ekranda da
+    sakladığım bir şey yok.
+
+    NE İDDİA ETMİYORUM:
+    · Anilik için eşik vermiyorum. Rapor m/s³ cinsinden bir sayıyı
+      yalnız grafikte gösteriyor, metinde vermiyor. Uydurmadım.
+    · NEDEN sorusuna cevap vermiyorum. Raporun kendi ifadesi: "the
+      current study did not directly investigate the possible causes
+      of higher jerk values in CNC trips."
+    · Bu bir korelasyon. Ani fren kazaya sebep oluyor demiyorum;
+      olaylı gezilerde ani başlangıç daha çok görünüyor diyorum.
+    · Örneklem ağırlıkla güney Kaliforniya. Türkiye trafiği değil.
+
+    PRATİKTE NE DEMEK: raporun kendi önerisi şu — "Training courses,
+    for example, could focus on teaching smoothing initial control
+    inputs during braking maneuvers." Yani eğitim, frene basmanın İLK
+    anını yumuşatmaya odaklanmalı. Fren kuvvetini azalt demiyor;
+    kuvveti kurarken geçen süreyi uzat diyor. Freni "aç", "çek" değil.
+
+    KAYNAK:
+    Terranova, McCall, Perez — "Data-Driven Characterization of
+    Motorcycle Riders' Kinematics and Crash Risk". VTTI / NSTSCE
+    rapor #25-UT-171, 5 Ağustos 2025.
+    https://vtechworks.lib.vt.edu/server/api/core/bitstreams/5ef2aa84-cae3-4743-b999-95172810ddf0/content
+
+    Bu seri rakam uydurmaz. Kaynağın söylemediğini söylemez, kaynağın
+    kendi çelişkisini saklamaz.
+
+    #motosiklet #motosikletsurusu #trafikguvenligi #frenleme
+  etiketler:
+    - motosiklet
+    - motosikletsurusu
+    - trafikguvenligi
+    - frenleme
+    - surusteknikleri
+    - motosikletegitimi
+    - yololkulu
+    - veriyleanaliz
+
+instagram:
+  caption: |
+    SERT DEĞİL, ANİ
+
+    155 sürücü, 400.000 mil, 51.000'den çok gezi, 101 kaza ve kazaya
+    yakın olay. Soru: olaylı gezileri normal gezilerden ne ayırıyor?
+
+    Cevap beklenen değil. Raporun cümlesi: tepe ivme ve tepe yavaşlama
+    HİÇBİR karşılaştırmada anlamlı fark vermedi. Ne kadar sert fren
+    yaptığın ayırt etmiyor.
+
+    Ayıran şey frenin İLK ÇEYREĞİ — frene basmaya başladığın andaki
+    değişim hızı. İstatistik 100 kez tekrarlandı: frenin ilk anındaki
+    aniliği ölçen iki değişken de 100 tekrarın 100'ünde seçildi. Aynı
+    şeyin tepe değeri yalnız 29'unda. Viraj yatışının en iyi
+    göstergesi 55'inde.
+
+    Dürüst olayım: 58 kişilik "sakin" grup, 40 kişilik ortadaki
+    gruptan YÜKSEK çıktı (285'e 203, milyon mil başına) ve bütün
+    grupların saçılması devasa. "Sakin sür, güvende ol" demiyorum —
+    veri bunu söylemiyor.
+
+    Ne iddia etmiyorum: anilik için eşik vermiyorum (rapor sayıyı
+    metinde vermiyor, uydurmadım). NEDEN sorusuna cevap vermiyorum —
+    raporun kendi ifadesi: bu çalışma yüksek anilik değerlerinin
+    olası sebeplerini doğrudan incelemedi. Bu bir korelasyon.
+
+    Pratikte: raporun kendi önerisi eğitimin frene basmanın İLK anını
+    yumuşatmaya odaklanması. Kuvveti azalt değil — kuvveti kurarken
+    geçen süreyi uzat. Freni çek değil, aç.
+
+    Kaynak: Terranova, McCall, Perez — VTTI/NSTSCE #25-UT-171,
+    5 Ağustos 2025.
+
+    #motosiklet #motosikletsurusu #trafikguvenligi #frenleme
+    #surusteknikleri #motosikletegitimi #yololkulu #veriyleanaliz
+    #motosikletguvenligi #fren #motorcycle #ridesafe
