@@ -474,5 +474,23 @@
     },
     "takvim": "Ders 30 ~22 Aralik, ders 31 ~23 Aralik. Ikisinde de koşu success donmeli (ikisi de onayli).",
     "video_oturumunun_kendi_bulgusu": "Ders 31'in tasma taramasi '0 bayrak' diyordu ama yanlis fonksiyon adi yuzunden SIFIR yazi olcmustu; duzeltince faz cizelgesi kurulmadigi icin 100 ornegin 100'u ayni fazdaydi. Iki kat sessiz basarisizlik, ustelik 'gecti' diye rapor ediyordu. lesson.py'nin instagram.etiketler alanini sessizce yutmasiyla ayni sinif: SESSIZ BASARISIZLIK. Bu hafta cikan hatalarin ortak ailesi bu."
+  },
+  "_ACIKLAMA_ACILI_PARANTEZ_16_12": {
+    "ne_oldu": "Kosu 49684381558 (schedule) FAILURE dondu, ders 24 yayinlanmadi, bir gun kaybedildi.",
+    "kok_sebep": "YouTube API: HttpError 400 'The request metadata specifies an invalid video description.' reason=invalidDescription, location=body.snippet.description. Kosunun calistigi surumde (7639efb) ders 24'un aciklamasinda 'β > 0' ve 'β < 0' vardi. YOUTUBE ACIKLAMA ALANINDA '<' VE '>' KABUL ETMIYOR.",
+    "elenen_sebepler": "Uzunluk 2315 (sinir 4980) temiz; kontrol/gecersiz karakter yok. Tek sorun iki acili parantez.",
+    "KAPI_SUCSUZ": "Logda 'Onay dogrulandi: library/approved/24-kamber/' var. Yani 22 Aralik'a planlanan onay-kapisi sinavi ERKEN VE OLUMLU yanitlandi: kapi gecti, ariza yuklemede. 13.12'de yazilan iki-teshis ayrimi ('ONAYSIZ DERS' satiri var mi yok mu') ise yaradi.",
+    "duzeltme": "Video oturumu degistirmis: 'β artı ise' / 'β eksi ise'. Render gerekmedi (ekran metni degil).",
+    "tarama": "34 dersin hepsi tarandi: acili parantez, 4980 ustu uzunluk, kontrol karakteri YOK. Temiz.",
+    "ACIK_RISK_KORUMA_YOK": "lesson.py aciklamada yalniz uzunlugu (YT_ACIKLAMA_SINIR=4980), etiket tipini ve gizliligi denetliyor; ACILI PARANTEZ DENETIMI HIC YOK (grep ile dogrulandi). Bu seri esitsizlik dolu (β, v, a, δ, esikler), yani bir sonraki derste tekrar yazilmasi muhtemel. Tekrarlarsa sira ayni: kapi gecer -> VIDEO RENDER EDILIR (pahali adim) -> yukleme duser -> bir gun daha kaybolur.",
+    "oneri_onlara_iletildi": "lesson.py'nin aciklama denetimine '<'/'>' kontrolu, uzunluk kontrolunun yanina, ayni DersHatasi kalibiyla. Boylece hata render'dan ONCE, ders yazilirken cikar. Dosya onlarin, dokunulmadi.",
+    "cift_yayin_riski": "YOK. Hata insert isteginin kendisinden dondu, video olusmadi; kayit guncellenmedi, ders 24 hala kuyrugun basinda.",
+    "sayilar": {
+      "yayinlanan": 23,
+      "ders_dosyasi": 34,
+      "onay_girisi": 34,
+      "kuyruk": 11
+    },
+    "TASINAN_KURAL": "Bu haftanin onceki uc hatasi SESSIZDI; bu GURULTULU AMA GEC. Ortak nokta: kontrol, hatanin ucuz yakalanabilecegi yerde degil. Aciklamanin gecerliligi ders yazilirken bilinebilirken YouTube'a kadar gidildi ve arada bir render yandi. KURAL: bir girdinin gecersizligi en erken hangi adimda bilinebiliyorsa, kontrol oraya konur."
   }
 }
