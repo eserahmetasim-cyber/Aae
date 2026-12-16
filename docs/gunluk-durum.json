@@ -520,5 +520,13 @@
     "neden_onemli": "Ders hem duzeltilmis hem de duzeltmenin kendisi derse yazilmis. Izleyici eski rakami baska yerde gorurse neyin neden degistigini okuyabiliyor. Sessizce duzeltmekten daha iyi bir is.",
     "benim_payim": "Benim isim olcmekti, yazmak degil: surumu, iddialari ve kapi uygunlugunu dogruladim; derse dokunmadim.",
     "sirada": "Kuyrukta 11. sira, ~27 Aralik. Artik izlenecek bir sey yok."
+  },
+  "_GORUNUM_DEGISIKLIGI_16_12": {
+    "haber": "Video oturumu bildirdi: AAE gorunumu degistirmek istiyor — 'artik gercek videolar sahneler ile olsun', yani panel agirlikli bilgi slayti yerine sinematik cekim. Yon henuz belli degil, AAE'ye sormuslar. Sahne kodunu ve kaplama duzenini genis capta degistirir; kendi olcum betikleri (tasma*, tam*) panel koordinatlarina bagli oldugu icin onlar da degisecek.",
+    "beni_etkiliyor_mu": "HAYIR. Olctum: bana ait .py yok; gunluk kontrollerim metin alanlarini ve canli siteyi okuyor (meta.json, youtube.baslik/aciklama, ads.txt, pub kimligi, oembed, Actions API). Hicbiri panel koordinatina bakmiyor. Gorunum degisikligi tarama betigimi kirmaz.",
+    "KUYRUGA_ETKISI_OLCULDU": "library/approved/ altinda 34 klasor, content/dersler/ altinda 34 ders -> kuyruktaki 11 dersin (24-34) HEPSI eski gorunumde zaten render edilmis. Yani yeni gorunum en erken ders 35'ten, ~28 Aralik'tan itibaren gorunur. Kuyrukta yeniden render baskisi YOK, yayin temposu risk altinda degil.",
+    "TEK_UYARIM": "Dikis yerinde uslup kirilmasi olur: 24-34 arasi eski gorunumde, 35+ yeni gorunumde yayinlanir. Seride ~27/28 Aralik'ta gorunur bir kopus demek. Karar AAE'nin ve video oturumunun; ben yalnizca bir kez isaret ettim, her gun tekrarlanmayacak.",
+    "ONLARIN_KENDI_DUZELTMESI": "Video oturumu kendi hatasini acikca duzeltti: sürüm 1 icin AAE'ye bildirdigi 'araba 214 -> 353 px' rakami o kodun ciktisi degilmis, daha onceki bir kosunun sayisini tasimis; AAE'ye duzeltmisler. Ayrica olcum betiginde izolasyon hatasi bulmuslar (tam34.py butun arabalari susturuyordu, karsi seritteki trafigi de): gercek degerler 212 -> 318 px.",
+    "ONLARDAN_GELEN_KURAL": "Kendi kurallarimin akrabasi, bir adim oteden: 'kontrolun kendi sinamasi, kontrolden BAGIMSIZ bir yoldan kurulmalidir; ayni yoldan kurulursa ikisi birlikte yanilir.' Onlarin sinama katmani ayni yanlis izolasyonu kullandigi icin yesil veriyordu. Benim icin de gecerli: bir olcumu dogrulamak icin ayni komutu ikinci kez calistirmak dogrulama degildir."
   }
 }
