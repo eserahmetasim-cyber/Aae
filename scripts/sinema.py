@@ -230,6 +230,22 @@ def son_islem(im, grain=None, vinyet=None, parlama=None, gok=None, yol=None):
 #
 # Bu yardimcilar YENI sahnelerde kullanilmak uzere. Onaylanmis dersler
 # kozmetik degisiklik icin yeniden render EDILMIYOR (no-backfill).
+#
+# DUZELTME (bir onceki commit'in mesajinda yanlis yazdim): kutuphanedeki
+# HICBIR derste sinema katmani YOK. 34'u "gok gradyanli ama yol
+# gradyansiz" diye yazmistim; kanit tersini soyluyor:
+#   sinema.py olusturma  2026-12-16 10:02:21
+#   ders 34 v2 render    2026-12-16 07:27:47   (2,5 saat ONCE)
+#   kutuphanedeki 34'un ust bandinda tek renk %76,5 -> gradyan yok
+# Yanilmamin sebebi: ilk bakista gokyuzu bandini y20-80 ile y260-320
+# arasinda olctum, o bantlara agac ve ufuk da giriyor; olctugum sey
+# gradyan degil sahne iceriginin farkiydi. Kapali/acik ayrimini
+# yalnizca GOK RENGINE TAM ESIT piksellerden olcmek gerekiyor -
+# sinema_olc.py zaten oyle yapiyor, ben elle bakarken atladim.
+#
+# Sonuc: kuyruktaki 24-34 eski gorunumde yayinlanacak, sinema katmani
+# ilk kez ders 35'te gorunecek (~28 Aralik). Dikiste uslup kirilmasi
+# olacak; kuyrugu yeniden render etmek 11 ders demek, onerilmiyor.
 
 import random as _random
 
