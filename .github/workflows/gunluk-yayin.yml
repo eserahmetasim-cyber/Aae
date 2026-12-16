@@ -236,7 +236,17 @@ jobs:
             echo "::error::Sistem denetimi CAKISMA buldu — yayin durduruldu."
             exit 1
           fi
-          echo "::notice::Sistem denetimi gecti (kod $KOD)."
+          # 16 Ara: burasi kod ne olursa olsun "gecti" yaziyordu. Yani
+          # uyari varken (kod 1) log'da "Sistem denetimi gecti (kod 1)"
+          # goruluyordu ve uyariyi izleyen taraf bunu "temiz" diye
+          # okuyordu. Onay suruklenmesi tam bu yuzden kimseye
+          # gorunmemisti. Yayini DURDURMUYORUZ (o AAE'nin karari), ama
+          # log artik dogru soyluyor.
+          if [ "$KOD" = "0" ]; then
+            echo "::notice::Sistem denetimi temiz (kod 0)."
+          else
+            echo "::warning::Sistem denetimi UYARI buldu (kod $KOD) — yukaridaki SONUC bolumune bak. Yayin devam ediyor."
+          fi
 
       - name: Videoyu render et
         if: steps.sec.outputs.bos != 'evet'
