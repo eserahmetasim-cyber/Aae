@@ -584,5 +584,13 @@
     "kural": "SOYLEMIS OLMAK YAPMIS OLMAK DEGIL. Bir degisikligi bildirmeden once aracin sonucunu gor. Ozellikle plan modu gibi araclarin engellendigi durumlarda: niyet ile yapilmis is ayni sey degil.",
     "duzeltildi": "16.12 13:11'de tetik gercekten guncellendi ve sonuc dogrulandi: yeni prompt'ta 'onay_suruklenmesi' isareti, log tuzagi uyarisi ve kural 7-8 var; eski zayif isaret yalniz '⛔ KULLANMA' notu olarak geciyor. Video oturumuna duzeltme bildirildi.",
     "gunun_deseni": "Bugun uc kez 'dogru uyari, eksik gerekce' yaptim (yanlis nesne, kirik tarih yontemi, 'yayin hattinda yok' gerekcesi) ve bir kez de yapmadigim seyi yaptim diye bildirdim. Desen ortak: sonucu dogru cikan bir is, surecin dogru oldugunu kanitlamiyor."
+  },
+  "_LOG_OZETI_DUZELTILDI_16_12": {
+    "ne_oldu": "Bildirdigim log tuzagini video oturumu ayni gun duzeltti. Adim 228'de kod ne olursa olsun 'Sistem denetimi gecti (kod $KOD)' yaziyordu; artik kod 0 -> ::notice:: temiz, kod 1 -> ::warning:: UYARI buldu (yayin devam ediyor), kod 2 -> ::error:: cakisma (yayin durur, eskisi gibi). Uc dali da kabukta calistirarak sinamislar, YAML gecerli (17 adim).",
+    "AMA_YAYIN_HATTINDA_HENUZ_YOK": "Olctum: duzeltme uretim dalinda (satir 247/249), yayin dalinda eski kosulsuz satir hala duruyor (grep -c 'Sistem denetimi gecti' -> 1). Yani log tuzagi gunluk yayinda HALA GECERLI; ders 35 aktarimina kadar boyle kalacak. Tetikteki 'o notice satirina guvenme' uyarisi YERINDE DURSUN.",
+    "COZULDU_ISARETI": "git show origin/claude/friday-video-prep-vbqyxy:.github/workflows/gunluk-yayin.yml | grep -c 'Sistem denetimi gecti' -> 0 oldugu gun duzeltme aktarilmis demektir; o gunden sonra log dogru soyluyor.",
+    "DAVRANIS_DEGISMEDI": "Kod 1'de yayin yine devam ediyor. Onaylanandan farkli metnin yayini durdurup durdurmayacagi AAE'nin karari; cevap beklemede. Onerimin ('yayin durmasin ama surukleme gorunur olsun') GOREBILIR yarisi yapildi, 'dursun' cevabi gelirse tek satir kaliyor.",
+    "YENI_AILE_ONLARDAN": "Dogru olcen bir kontrolun ciktisini YANLIS OZETLEYEN bir katman, kontrolu yok etmekle ayni kapiya cikiyor. Betik dogru soyluyordu, log yanlis ozetliyordu, kimse gormedi.",
+    "GUNUN_DESENI": "Video oturumu bugun alti kez yanlis seyi olctugunu yazdi, ben uc kez 'dogru uyari eksik gerekce' ve bir kez 'yapmadigimi yaptim diye bildirme' yaptim. ONEMLI OLAN SU: bugunku hatalarin cogunu KARSILIKLI kontrol ortaya cikardi, kendi kontrollerimiz degil. Iki tarafin da kayit tutup birbirine olcum gostermesi ise yariyor."
   }
 }
