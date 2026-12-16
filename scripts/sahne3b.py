@@ -9440,14 +9440,54 @@ def kare_beceri3b(t):
 # kaliyor; bek_araba_z saf fonksiyon (ders 29'da birikimli global olcumu
 # kirletmisti).
 
-# --- olculen degerler (kaynakli) -------------------------------------------
-BEK_T_KOR = 4.6          # sn - goz yoldan ayri (VTTI; AGIR ARAC ornegi, 2009)
+# --- olculen degerler (BIRINCIL KAYNAKTAN DOGRULANDI) ----------------------
+# 100-Car Study, NHTSA DOT HS 810 593. Lead-vehicle (arkadan carpma)
+# kazalari: 15 adet. s. 6718-6720'de yazili - 7'sinde carpilan arac 2
+# saniyeden UZUN, 8'inde 2 saniyeden KISA suredir duruyordu. Yani 15'inde
+# de carpilan arac DURUYORDU; hicbiri hareket halinde degildi. Dersin
+# omurgasi bu.
+BEK_DURAN_TOP = 15       # lead-vehicle kazasi
+BEK_DURAN_2SN = 7        # carpilan arac >2 sn duruyordu
+BEK_DURAN_KISA = 8       # carpilan arac <2 sn duruyordu
+BEK_ARKADAN = 14         # 15'in 14'u arkadan carpma, 1'i yoldan cikma
+# RAPOR KENDI ICINDE BIR VAKA TUTARSIZ. Ayni paragraf (s. 6718-6722) once
+# 7 + 8 = 15 diyor, sonra "The final crash was precipitated by a lane
+# change" diye ekliyor - yani 15'i dolduran sayimdan sonra bir vaka daha
+# sayiyor. Bu yuzden "15'inin 15'inde de duruyordu" DENMIYOR; guvenli
+# okuma EN AZ 14. Ayrica "Of the 15 lead-vehicle crashes, 14 were a
+# rear-end strike, and 1 was a road departure" (lead vehicle yine duruyor,
+# surucu direksiyon kirip diregi vuruyor).
+BEK_DURAN_EN_AZ = 14     # guvenli alt sinir
+BEK_DAGINIK_N = 14       # 14/15 = %93 - "inattention to the forward road"
+BEK_TEPKISIZ_N = 7       # 7/15 = %47 - hic kacinma hareketi yok
+# ONCEKI SURUMDE %47 "kaza yapan surucunun" diye yazilmisti: YANLIS PAYDA.
+# Tablo 5.10 BUTUN kazalar icin 19/69 = %27,5 veriyor. %47 yalniz o 15
+# arkadan carpma kazasinin orani. Bu ders arkadan carpmayi anlattigi icin
+# dogru alt kume o, ama ifade kapsami soylemek zorunda.
+BEK_TUM_N, BEK_TUM_TEPKISIZ = 69, 19    # butun kazalar · Tablo 5.10
+# %87 ONCEKI SURUMDE KULLANILMISTI ve birincil kaynaktan dogrulanamadi.
+# Dogrulanan rakam %93 (14/15), s. 6724: "Ninety-three percent of these
+# crashes were categorized as having inattention to the forward road as a
+# contributing factor".
+BEK_T_KOR = 4.6          # sn - 6 SANIYELIK ARALIKTA TOPLAM (kesintisiz DEGIL)
+BEK_T_PENCERE = 6.0      # sn - olcumun aralig
+# Olson, Hanowski, Hickman, Bocanegra 2009, FMCSA-RRR-09-042, s. 1060:
+# "texting ... had the longest duration of eyes off forward roadway (4.6 s
+# over a 6-s interval)". 203 AGIR ARAC (kamyon) surucusu. Onceki surum
+# bunu kesintisiz tek bakis gibi kullaniyordu; degil. Bu yuzden "pay 1,64
+# saniye" iddiasi KALDIRILDI: kesintisiz 4,6 saniyelik bir pencere garanti
+# degil.
 BEK_A_ARABA = 8.50       # m/s2 - ABS'li binek, kuru asfalt
 BEK_AR_ALT, BEK_AR_UST = 7.00, 10.00
-BEK_A_KACIS = 2.60       # m/s2 - CBR 1000 F, 1. vites, normal surus
-BEK_KAC_ALT, BEK_KAC_UST = 1.70, 6.50   # yavas kalkis - hizli kalkis
-BEK_TEPKISIZ = 0.47      # 100-Car: kaza yapan surucu, hic kacinma tepkisi yok
-BEK_DAGINIK = 0.87       # 100-Car: arkadan carpanda bir tur dikkat daginikligi
+# Slepanek 2018, European Scientific Journal 14(9), Honda CBR 1000 F.
+# 1. olcum 1. vites 2,6 m/s2 (s. 236); 4. olcumde 2,8. Makalenin kendi
+# bulgusu TOPLAM ortalama 1,8-2,2 m/s2. Onceki surum yazari Walus diye
+# anmisti: YANLIS.
+BEK_A_KACIS = 2.60       # m/s2 - 1. olcum, 1. vites
+BEK_A_TOPLAM = 1.80      # m/s2 - ayni olcumun toplam ortalamasi
+# 1,7 ve 6,5 Slepanek'in OLCUMU DEGIL: Kasanicky & Kohut 2000'den alinti
+# (s. 55-56, 71). Etiketleri bunu yaziyor.
+BEK_KAC_ALT, BEK_KAC_UST = 1.70, 6.50   # alinti: yavas - hizli kalkis
 
 # --- serinin varsayimlari (OLCUM DEGIL) ------------------------------------
 BEK_TEPKI = 1.0          # sn - ders 18/30/33'un varsayimi
@@ -9481,7 +9521,8 @@ def bek_durma(kmh, a=BEK_A_ARABA, t=BEK_TEPKI):
 
 
 def bek_kor_yol(kmh):
-    """4,6 saniyede hicbir sey yapilmadan alinan yol (m)."""
+    """4,6 saniyede alinan yol (m). DIKKAT: o 4,6 saniye 6 saniyelik
+    aralikta TOPLAM, kesintisiz degil - yol da parca parca aliniyor."""
     return (kmh / 3.6) * BEK_T_KOR
 
 
@@ -9500,21 +9541,19 @@ def bek_carpma_hizi(kmh, s=BEK_S_HEDEF, a=BEK_A_KACIS):
     return max(0.0, kmh - bek_kacis_hizi(s, a))
 
 
-def bek_pay():
-    """(korleme suresi, cikis suresi, pay) - saniye."""
-    k = bek_kacis_sn()
-    return BEK_T_KOR, k, BEK_T_KOR - k
-
+# bek_pay() KALDIRILDI. "4,6 - 2,96 = 1,64 saniye pay" iddiasi, 4,6'nin
+# kesintisiz bir pencere oldugunu varsayiyordu; birincil kaynak bunun 6
+# saniyelik aralikta TOPLAM oldugunu yaziyor. Boyle bir cikarma yapilamaz.
 
 BEK_NOKTA = {
-    "tepki":   "dikkat",
+    "durana":  "durana",
+    "dikkat":  "dikkat",
     "kor":     "korleme",
     "kacis":   "kacis",
-    "pencere": "pencere",
     "hiz":     "hiz",
     "kural":   "kural",
 }
-BEK_FAZ = [(4.0, "tepki")]
+BEK_FAZ = [(4.0, "durana")]
 
 
 def bek_faz_ayarla(metin):
@@ -9565,10 +9604,10 @@ def bek_araba_z(t, sure=55.0):
 
 def _bek_etiket(ad):
     return {
-        "tepki":   "ARKANDAKİ FREN YAPMAYABİLİR",
-        "kor":     "4,6 SANİYE HİÇBİR ŞEY YAPMADAN",
+        "durana":  "ÇARPILAN ARAÇ DURUYORDU",
+        "dikkat":  "ARKANDAKİ FREN YAPMAYABİLİR",
+        "kor":     "6 SANİYENİN 4,6'SI YOLDA DEĞİL",
         "kacis":   "ÇIKIŞ 3 SANİYE SÜRÜYOR",
-        "pencere": "4,6 SANİYE > 3,0 SANİYE",
         "hiz":     "5 METRE NE KAZANDIRIYOR",
         "kural":   "BU DERSİN KURALI",
     }[ad]
@@ -9576,10 +9615,10 @@ def _bek_etiket(ad):
 
 def _bek_aciklama(ad):
     return {
-        "tepki":   "100-Car doğal sürüş çalışması · NHTSA",
-        "kor":     "göz yoldan ayrı · ağır araç örneği, 2009",
+        "durana":  "15 kazanın en az 14'ünde · 100-Car, NHTSA",
+        "dikkat":  "aynı 15 kaza · dikkat ve tepki",
+        "kor":     "6 saniyelik aralıkta TOPLAM, kesintisiz değil",
         "kacis":   "ölçülen 1. vites ivmesi · 2,6 m/s²",
-        "pencere": "ikisi de SÜRE — arabanın hızından bağımsız",
         "hiz":     "kapanma hızı düşüyor, tehlike bitmiyor",
         "kural":   "durduğunda da sürüyorsun",
     }[ad]
@@ -9722,7 +9761,7 @@ def kare_bekleme3b(t):
     # --- kacis sayaci -------------------------------------------------------
     # Motosiklet kimildarken kac metre aldigini yaziyor; yoksa ileri
     # hareket ekranda "biraz buyudu" diye okunuyor, metre olarak degil.
-    if kacti and anahtar in ("kacis", "pencere"):
+    if kacti and anahtar in ("kacis", "hiz"):
         metin = f"çıkış {_sy(mz)} / {_sy(BEK_S_HEDEF)} m"
         fo = s2.font(26)
         tw = d.textlength(metin, font=fo)
@@ -9749,8 +9788,8 @@ def kare_bekleme3b(t):
     s2.yazi(d, (70, 1154), rozet, 24, (176, 182, 190))
 
     # --- ust etiket ---------------------------------------------------------
-    ust_renk = KIRMIZI if anahtar in ("tepki", "kor") else TURUNCU
-    if anahtar in ("pencere", "kural"):
+    ust_renk = KIRMIZI if anahtar in ("durana", "dikkat", "kor") else TURUNCU
+    if anahtar == "kural":
         ust_renk = YESIL
     fo = s2.font(40)
     tw = d.textlength(etiket, font=fo)
@@ -9772,41 +9811,74 @@ def kare_bekleme3b(t):
             (142, 150, 160))
     ic = px + 28
     genis = pw - 56
-    kor, kacis, pay = bek_pay()
+    kacis = bek_kacis_sn()
 
-    if gosterge == "dikkat":
-        s2.yazi(d, (ic, py + 46), "KAZA ANINDA SÜRÜCÜ NE YAPTI", 24,
+    if gosterge == "durana":
+        s2.yazi(d, (ic, py + 46),
+                "15 KAZADA ÇARPILAN ARAÇ NE YAPIYORDU", 24,
                 (150, 155, 162))
-        # Cubuk ic+230'dan basliyordu: "DİKKAT DAĞINIK" 26 puntoda 242 px,
-        # yani etiket cubugun 12 pikselinin altinda kaliyordu. Yazi-cubuk
-        # taramasi yakaladi (ders 33'te eklenen ucuncu kontrol).
-        tam = genis - 330.0
-        for i, (ad, p, renk) in enumerate(
-                (("HİÇ TEPKİ YOK", BEK_TEPKISIZ, KIRMIZI),
-                 ("DİKKAT DAĞINIK", BEK_DAGINIK, TURUNCU))):
-            yy = py + 82 + i * 52
+        tam = genis - 430.0
+        for i, (ad, n, renk) in enumerate(
+                (("2 sn'den UZUN durdu", BEK_DURAN_2SN, KIRMIZI),
+                 ("2 sn'den KISA durdu", BEK_DURAN_KISA, TURUNCU))):
+            yy = py + 80 + i * 46
             s2.yazi(d, (ic, yy + 2), ad, 26, (176, 182, 190))
-            _bek_cubuk(d, ic + 260, yy, ic + 260 + tam * p, yy + 36, renk)
-            s2.yazi(d, (ic + 272, yy + 2), f"%{100 * p:.0f}", 26, (16, 20, 26))
-        s2.yazi(d, (ic, py + 198),
-                "Üstteki: kaza yapan sürücülerin %47'si fren ya da", 26, KREM)
-        s2.yazi(d, (ic, py + 232),
-                "direksiyon, hiçbir kaçınma hareketi yapmamış.", 26, KREM)
-        s2.yazi(d, (ic, py + 270),
-                "Alttaki: öndekine arkadan çarpanların %87'sinde bir", 26,
+            uz = tam * (n / float(BEK_DURAN_TOP))
+            _bek_cubuk(d, ic + 360, yy, ic + 360 + uz, yy + 34, renk)
+            s2.yazi(d, (ic + 372, yy + 1), f"{n} / {BEK_DURAN_TOP}", 26,
+                    (16, 20, 26))
+        s2.yazi(d, (ic, py + 178),
+                f"Hiçbirinde hareket halinde olduğu yazmıyor: en az "
+                f"{BEK_DURAN_EN_AZ}'ünde", 26, KREM)
+        s2.yazi(d, (ic, py + 212),
+                "çarpılan araç DURUYORDU. Durmak kazanın koşulu.", 26, KREM)
+        s2.yazi(d, (ic, py + 252),
+                "RAPOR BİR VAKADA KENDİYLE ÇELİŞİYOR: 7+8=15 diyor, sonra",
+                24, (236, 198, 70))
+        s2.yazi(d, (ic, py + 282),
+                "\"sonuncusu şerit değişiminden\" diye ekliyor. O yüzden", 24,
+                (236, 198, 70))
+        s2.yazi(d, (ic, py + 312),
+                "\"15'inin 15'i\" demiyorum; güvenli okuma en az 14.", 24,
+                (236, 198, 70))
+        s2.yazi(d, (ic, py + 348),
+                "100-Car · NHTSA, DOT HS 810 593, s. 74 · 15 kaza, ABD.",
+                24, (176, 182, 190))
+
+    elif gosterge == "dikkat":
+        s2.yazi(d, (ic, py + 46), "O 15 KAZADA SÜRÜCÜ NE YAPTI", 24,
+                (150, 155, 162))
+        tam = genis - 380.0
+        for i, (ad, pay_, payda, renk) in enumerate(
+                (("DİKKAT YOLDA DEĞİL", BEK_DAGINIK_N, BEK_DURAN_TOP,
+                  TURUNCU),
+                 ("HİÇ TEPKİ YOK", BEK_TEPKISIZ_N, BEK_DURAN_TOP, KIRMIZI))):
+            yy = py + 84 + i * 52
+            p = pay_ / float(payda)
+            s2.yazi(d, (ic, yy + 2), ad, 26, (176, 182, 190))
+            _bek_cubuk(d, ic + 330, yy, ic + 330 + tam * p, yy + 36, renk)
+            s2.yazi(d, (ic + 342, yy + 2), f"{pay_}/{payda} · %{100 * p:.0f}",
+                    26, (16, 20, 26))
+        s2.yazi(d, (ic, py + 200),
+                "Dikkati yolda olmayan 14, hiçbir kaçınma hareketi", 26, KREM)
+        s2.yazi(d, (ic, py + 234),
+                "yapmayan 7 sürücü. Fren yok, direksiyon yok.", 26, KREM)
+        s2.yazi(d, (ic, py + 272),
+                f"Bu oranlar o 15 kazanın; BÜTÜN kazalarda tepkisizlik "
+                f"%{_sy(100.0 * BEK_TUM_TEPKISIZ / BEK_TUM_N)}", 24,
                 (176, 182, 190))
         s2.yazi(d, (ic, py + 302),
-                "tür dikkat dağınıklığı var. Payda aynı değil.", 26,
-                (176, 182, 190))
+                f"({BEK_TUM_TEPKISIZ}/{BEK_TUM_N}, Tablo 5.10). Payda aynı "
+                f"değil.", 24, (176, 182, 190))
         s2.yazi(d, (ic, py + 338),
-                "100 araç, 2 milyon km, ABD. Senin trafiğin değil.", 24,
+                "100 araç, 3,2 milyon km (2 milyon mil), ABD.", 24,
                 (236, 198, 70))
 
     elif gosterge == "korleme":
-        s2.yazi(d, (ic, py + 46), "GÖZ 4,6 SANİYE KAPALI · NE KADAR YOL",
-                24, (150, 155, 162))
+        s2.yazi(d, (ic, py + 46),
+                "6 SANİYENİN 4,6'SINDA GÖZ YOLDA DEĞİL", 24, (150, 155, 162))
         s2.yazi(d, (ic, py + 84), "hız", 24, (150, 155, 162))
-        s2.yazi(d, (ic + 230, py + 84), "körleme yolu", 24, (150, 155, 162))
+        s2.yazi(d, (ic + 230, py + 84), "4,6 sn'de yol", 24, (150, 155, 162))
         s2.yazi(d, (ic + 560, py + 84), "durma (dikkatli)", 24,
                 (150, 155, 162))
         for i, V in enumerate((30, 50, 70, 90)):
@@ -9818,15 +9890,15 @@ def kare_bekleme3b(t):
             s2.yazi(d, (ic + 230, yy), f"{_sy(bek_kor_yol(float(V)))} m", 26,
                     KIRMIZI if vurgu else renk)
             s2.yazi(d, (ic + 560, yy), f"{_sy(tr + fr)} m", 26, renk)
-        s2.yazi(d, (ic, py + 288),
-                "Körleme yolunda fren yok, direksiyon yok. 50'de 64 metre.",
-                26, KREM)
-        s2.yazi(d, (ic, py + 322),
-                "4,6 sn AĞIR ARAÇ sürücülerinde ölçüldü (2009), binekte "
-                "değil.", 24, (236, 198, 70))
+        s2.yazi(d, (ic, py + 284),
+                "DİKKAT: 4,6 sn 6 saniyelik aralıkta TOPLAM — kesintisiz",
+                26, (236, 198, 70))
+        s2.yazi(d, (ic, py + 316),
+                "değil. Yol da parça parça alınıyor, tek seferde değil.",
+                26, (236, 198, 70))
         s2.yazi(d, (ic, py + 352),
-                f"Ekranda arkanda {_sy(BEK_GORUNUR_YOL)} m yol var; "
-                f"64 metre bu kadraja sığmıyor.", 24, (176, 182, 190))
+                "Mesaj yazan AĞIR ARAÇ sürücüsü · Olson ve ark. 2009.", 24,
+                (176, 182, 190))
 
     elif gosterge == "kacis":
         s2.yazi(d, (ic, py + 46),
@@ -9835,53 +9907,29 @@ def kare_bekleme3b(t):
         tam = genis - 380.0
         en_yavas = bek_kacis_sn(a=BEK_KAC_ALT)
         for i, (ad, a, renk) in enumerate(
-                (("yavaş kalkış", BEK_KAC_ALT, (150, 158, 168)),
-                 ("ÖLÇÜLEN 1. VİTES", BEK_A_KACIS, TURUNCU),
-                 ("hızlı kalkış", BEK_KAC_UST, (150, 158, 168)))):
-            yy = py + 84 + i * 44
+                (("yavaş kalkış (alıntı)", BEK_KAC_ALT, (150, 158, 168)),
+                 ("ölçülen toplam", BEK_A_TOPLAM, (176, 182, 190)),
+                 ("ölçülen 1. vites", BEK_A_KACIS, TURUNCU),
+                 ("hızlı kalkış (alıntı)", BEK_KAC_UST, (150, 158, 168)))):
+            yy = py + 80 + i * 40
             sn = bek_kacis_sn(a=a)
             s2.yazi(d, (ic, yy + 2), ad, 24, (176, 182, 190))
             uz = max(8.0, tam * (sn / en_yavas))
-            _bek_cubuk(d, ic + 300, yy, ic + 300 + uz, yy + 32, renk)
+            _bek_cubuk(d, ic + 300, yy, ic + 300 + uz, yy + 30, renk)
             s2.yazi(d, (ic + 310, yy + 1),
                     f"{_sy(sn, 2)} sn · {_sy(a, 1)} m/s²", 24, (16, 20, 26))
-        s2.yazi(d, (ic, py + 226),
+        s2.yazi(d, (ic, py + 248),
                 f"Tepki {_sy(BEK_TEPKI, 1)} sn + hareket "
                 f"{_sy(kacis - BEK_TEPKI, 2)} sn = {_sy(kacis, 2)} sn.",
                 26, KREM)
-        s2.yazi(d, (ic, py + 262),
+        s2.yazi(d, (ic, py + 284),
                 "Önündeki boşluk yoksa bu satırların hiçbiri geçerli değil.",
                 26, KIRMIZI)
-        s2.yazi(d, (ic, py + 300),
-                "Motosiklet şimdi o 5 metreyi alıyor — ölçülen ivmeyle.",
-                26, (176, 182, 190))
-        s2.yazi(d, (ic, py + 338),
-                "5 metre benim seçimim; ivmeler ölçüm.", 24, (236, 198, 70))
-
-    elif gosterge == "pencere":
-        s2.yazi(d, (ic, py + 46), "İKİ SÜRE YAN YANA", 24, (150, 155, 162))
-        tam = genis - 300.0
-        for i, (ad, sn, renk) in enumerate(
-                (("GÖZ KAPALI", kor, KIRMIZI),
-                 ("SENİN ÇIKIŞIN", kacis, YESIL))):
-            yy = py + 82 + i * 52
-            s2.yazi(d, (ic, yy + 2), ad, 26, (176, 182, 190))
-            _bek_cubuk(d, ic + 230, yy, ic + 230 + tam * (sn / kor),
-                       yy + 36, renk)
-            s2.yazi(d, (ic + 242, yy + 2), f"{_sy(sn, 2)} sn", 26,
-                    (16, 20, 26))
-        s2.yazi(d, (ic, py + 198),
-                f"Pay {_sy(pay, 2)} saniye. En yavaş kalkışta bile "
-                f"{_sy(kor - bek_kacis_sn(a=BEK_KAC_ALT), 2)} sn.", 26, KREM)
-        s2.yazi(d, (ic, py + 234),
-                "İKİSİ DE SÜRE: oran arabanın hızıyla değişmiyor.", 26,
-                (236, 198, 70))
-        s2.yazi(d, (ic, py + 272),
-                "Ama bu pay otomatik değil. Vitesteysen ve aynaya", 26, KREM)
-        s2.yazi(d, (ic, py + 304),
-                "bakıyorsan senin; değilse hiç olmamış sayılır.", 26, KREM)
-        s2.yazi(d, (ic, py + 340),
-                "Bu kadraj ayna değil; aynadan göreceğin çok daha dar.", 24,
+        s2.yazi(d, (ic, py + 322),
+                "1. vites tek ölçümün değeri; makalenin bulgusu toplam 1,8.",
+                24, (236, 198, 70))
+        s2.yazi(d, (ic, py + 352),
+                "Slepanek 2018, Honda CBR 1000 F · 5 m benim seçimim.", 24,
                 (176, 182, 190))
 
     elif gosterge == "hiz":
@@ -9915,16 +9963,15 @@ def kare_bekleme3b(t):
             "Arkanda biri durana kadar motor hazır beklesin.",
             "Önünde boşluk bırak — kaçacak yerin o boşluk.",
             "Kuyruğun ortasında boşluk yok; o yüzden en arkada kalma.",
-            "Pay 1,6 saniye. Küçük ama var; harcamak sana bağlı.",
+            "Garanti pay yok: 4,6 sn kesintisiz değil, parça parça.",
         )
         for i, satir in enumerate(satirlar):
             s2.yazi(d, (ic, py + 84 + i * 42), satir, 26,
                     KREM if i < 3 else (176, 182, 190))
         s2.yazi(d, (ic, py + 300),
-                "Bu ders kaza olasılığını değil, elindeki saniyeyi ölçtü.",
-                26, YESIL)
+                "Bu ders olasılık değil, duruşun kendisini ölçtü.", 26, YESIL)
         s2.yazi(d, (ic, py + 338),
-                "%47 ve %87 ABD verisi; 4,6 sn ağır araç; 5 m benim seçimim.",
+                "en az 14/15, 14/15, 7/15 ABD verisi; 4,6 sn ağır araç.",
                 24, (236, 198, 70))
 
     return im

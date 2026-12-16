@@ -8,11 +8,22 @@ hesaplar. Iki taraf birbirini tutmuyorsa biri yanlis.
 import math
 
 # --- olculen degerler (kaynakli) -------------------------------------------
-T_KOR = 4.6          # sn - goz yoldan ayri (VTTI; AGIR ARAC ornegi, 2009)
+T_KOR = 4.6          # sn - 6 SANIYELIK ARALIKTA TOPLAM (Olson ve ark. 2009,
+                     # FMCSA-RRR-09-042, 203 AGIR ARAC surucusu). Kesintisiz
+                     # tek bakis DEGIL - bu yuzden "pay = 4,6 - cikis" diye
+                     # bir cikarma YAPILMIYOR (surum 1 yapiyordu, yanlisti).
+T_PENCERE = 6.0      # sn - olcumun araligi
 A_ARABA = 8.50       # m/s2 - ABS'li binek, kuru asfalt (bant 7,0-10,0)
 A_AR_ALT, A_AR_UST = 7.00, 10.00
-A_KACIS = 2.60       # m/s2 - CBR 1000 F, 1. vites, normal surus (olcum)
-A_KAC_ALT, A_KAC_UST = 1.70, 6.50   # yavas kalkis - hizli kalkis bandi
+A_KACIS = 2.60       # m/s2 - Slepanek 2018, CBR 1000 F, 1. OLCUM 1. vites
+A_TOPLAM = 1.80      # m/s2 - ayni olcumun TOPLAM ortalamasi (makalenin bulgusu)
+A_KAC_ALT, A_KAC_UST = 1.70, 6.50   # ALINTI: Kasanicky & Kohut 2000
+
+# --- 100-Car sayimlari (DOT HS 810 593, birincil kaynaktan) ----------------
+DURAN_TOP, DURAN_2SN, DURAN_KISA = 15, 7, 8   # s. 6718-6720
+DAGINIK_N = 14       # s. 6724: %93 - dikkat ileri yolda degil
+TEPKISIZ_N = 7       # s. 6742-6745: %47 - hic kacinma hareketi yok
+TUM_N, TUM_TEPKISIZ = 69, 19   # Tablo 5.10: BUTUN kazalar, %27,5
 
 # --- serinin varsayimlari (OLCUM DEGIL) ------------------------------------
 T_TEPKI = 1.0        # sn - ders 18/30/33'un varsayimi
@@ -57,24 +68,29 @@ for V in (30.0, 50.0, 70.0, 90.0):
 
 print()
 print("=== 2. SENIN CIKIS SUREN (%s m ileri) ===" % _sy(S_HEDEF))
-for ad, a in (("yavas kalkis", A_KAC_ALT), ("olculen 1. vites", A_KACIS),
-              ("hizli kalkis", A_KAC_UST)):
+for ad, a in (("yavas (alinti)", A_KAC_ALT), ("olculen toplam", A_TOPLAM),
+              ("olculen 1. vites", A_KACIS), ("hizli (alinti)", A_KAC_UST)):
     t = kacis_sn(a=a)
     print("  %-18s a = %-5s m/s2  ->  %s sn   (tepki %s + hareket %s)"
           % (ad, _sy(a, 1), _sy(t, 2), _sy(T_TEPKI, 1),
              _sy(t - T_TEPKI, 2)))
 
 print()
-print("=== 3. PENCERE: KORLEME SURESI vs CIKIS SURESI ===")
-t_kacis = kacis_sn()
-print("  goz kapali        : %s sn" % _sy(T_KOR, 1))
-print("  cikis (olculen)   : %s sn" % _sy(t_kacis, 2))
-print("  PAY               : %s sn  (oran %s)"
-      % (_sy(T_KOR - t_kacis, 2), _sy(T_KOR / t_kacis, 2)))
-print("  en kotu kalkista  : %s sn -> pay %s sn"
-      % (_sy(kacis_sn(a=A_KAC_ALT), 2),
-         _sy(T_KOR - kacis_sn(a=A_KAC_ALT), 2)))
-print("  NOT: ikisi de SURE, yani arabanin hizindan bagimsiz.")
+print("=== 3. 100-CAR SAYIMLARI (payda kontrolu) ===")
+assert DURAN_2SN + DURAN_KISA == DURAN_TOP, "duran sayimi tutmuyor"
+print("  carpilan arac >2 sn duruyordu : %d / %d" % (DURAN_2SN, DURAN_TOP))
+print("  carpilan arac <2 sn duruyordu : %d / %d" % (DURAN_KISA, DURAN_TOP))
+print("  hareket halindeydi            : 0 / %d  <- DERSIN OMURGASI"
+      % DURAN_TOP)
+print("  dikkat ileri yolda degil      : %d / %d = %%%.0f"
+      % (DAGINIK_N, DURAN_TOP, 100.0 * DAGINIK_N / DURAN_TOP))
+print("  hic kacinma hareketi yok      : %d / %d = %%%.0f"
+      % (TEPKISIZ_N, DURAN_TOP, 100.0 * TEPKISIZ_N / DURAN_TOP))
+print("  BUTUN kazalarda tepkisizlik   : %d / %d = %%%.1f  <- BASKA PAYDA"
+      % (TUM_TEPKISIZ, TUM_N, 100.0 * TUM_TEPKISIZ / TUM_N))
+print("  PAY HESABI YOK: 4,6 sn %s saniyelik aralikta TOPLAM oldugu icin"
+      % _sy(T_PENCERE, 0))
+print("  kesintisiz bir pencere garanti degil; cikarma yapilamaz.")
 
 print()
 print("=== 4. CARPMA HIZI: 5 METRE NE KAZANDIRIYOR ===")

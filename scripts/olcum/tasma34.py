@@ -25,7 +25,7 @@ s3.GUNDUZ = True
 # FAZ CIZELGESI SART: kare_bekleme3b fazi modul durumundan okuyor. Bunu
 # atlayinca butun ornekler ayni fazi cizer ve tarama "0 bayrak" der -
 # altinin besi hic olculmemis olur.
-FAZLAR = "4:tepki, 12:kor, 20:kacis, 28:pencere, 36:hiz, 45:kural"
+FAZLAR = "4:durana, 12:dikkat, 20:kor, 28:kacis, 36:hiz, 45:kural"
 s3.bek_faz_ayarla(FAZLAR)
 
 SAG = 990           # panel ic sag kenari: px=62, pw=956, ic=90, genis=900
