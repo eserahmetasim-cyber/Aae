@@ -508,6 +508,17 @@
     "sorun": "Video oturumunun kendi kaynak denetimi, ONAYLANMIS ders 34'te ciddi hatalar buldu ve birincil PDF'lerle dogruladi: %47'nin paydasi yanlis kapsamda, %87 dogrulanamadi (dogrusu %93), 'pay 1,64 sn' gecersiz cikarma (4,6 saniye 6 saniyelik aralikta TOPLAM, kesintisiz degil). Ders yeniden yazilip render edildi ama AAE'nin onayini bekliyor.",
     "OLCULDU_16_12": "library/approved/34-bekleme/meta.json -> kaynak_render = output/2026-12-16_ders34_bekleme_v1.mp4 (SURUM 1). Hatali iki iddia metinde duruyor: adim 1 '%47'si hic fren, hic direksiyon yapmamis' ve alt_baslik 'Arkandakinin gozu 4,6 saniye kapali'.",
     "NOBET": "Ders 34 kuyrukta 11. sirada (~27 Aralik). Sirasi GELMEDEN once kontrol: git show origin/claude/friday-video-prep-vbqyxy:library/approved/34-bekleme/meta.json -> kaynak_render '_v1' ile bitiyorsa SURUM 1 hala orada demektir. O halde AAE'ye VE video oturumuna bir kez haber ver: sayilari yanlis dogrulanmis bir ders yayina gidecek. '_v2' ise is tamam, anma.",
-    "benim_isim_degil": "Icerik ve aktarim video oturumunun, onay AAE'nin. Dersi kendim duzeltmem, yayin dalindan cikarmam."
+    "benim_isim_degil": "Icerik ve aktarim video oturumunun, onay AAE'nin. Dersi kendim duzeltmem, yayin dalindan cikarmam.",
+    "DURUM_16_12_OGLEDEN_SONRA": "KAPANDI",
+    "KAPANIS": "Nobet konulduktan ~1 saat sonra, ayni gun 09:14'te surum 2 yayin dalina indi (89c4186 'Ders 34 surum 2 kuyruga'). Olculdu: library/approved/34-bekleme/meta.json -> kaynak_render = output/2026-12-16_ders34_bekleme_v2.mp4, onay_tarihi 2026-12-16T09:14:56+00:00. alt_baslik artik '15 kazanin en az 14'unde carpilan arac duruyordu' (eski '4,6 saniye kapali' gitti); adimlar[0] artik '15 kazanin en az 14'unde carpilan arac DURUYORDU' (eski '%47'si hic fren' gitti).",
+    "GREP_DERSI_TEKRAR": "Yeni surumde grep hala sayiyor: %47 x5, 4,6 saniye x11, %87 x2, 1,64 x2. HICBIRI BULGU DEGIL, baglami okudum: %87 ve 1,64 dosyanin kendi duzeltme basliginda (satir 51-53) ve aciklamadaki acik geri cekme cumlesinde geciyor ('o cikarma gecersiz', 'iddiayi geri cekiyorum'); %47 artik paydasiyla birlikte yaziyor ('Bu oranlar O 15 KAZANIN', 'ilk surumde ... yanlisti'). 14.12'deki ayni tuzak: sayim bulgu degil, baglam okunur.",
+    "KAPI_SINAMASI": "Surum 2'yi acili parantez kapisina karsi olctum: baslik 60 karakter, aciklama 4751 (sinir 4980), ikisinde de < > yok, kontrol karakteri yok. Yarinki koshu icin bu dersten yana risk yok.",
+    "TETIK": "Gunluk tetikteki '~27 Aralik nobeti' bu yuzden kaldirildi; yerine tek satir kaldi: surum 2 indi, anma."
+  },
+  "_DERS_34_SURUM_2_16_12": {
+    "ne_oldu": "Video oturumu ders 34'u yeniden yazip render etti ve AAE'nin onayiyla yayin dalina aldi. Kaynak denetimlerinin buldugu uc hata metinde ACIKCA geri cekilmis durumda, gizlenmemis: (1) %47'nin paydasi artik 'o 15 kazanin' diye yaziyor ve bir onceki surumun yanlis oldugu soyleniyor; (2) %87 cikarildi, birincil kaynaktan teyitli %93 kondu; (3) '1,64 saniye pay' cikarmasi gecersiz ilan edilip geri cekildi ('4,6 saniye TOPLAM, kesintisiz tek bir bakis degil').",
+    "neden_onemli": "Ders hem duzeltilmis hem de duzeltmenin kendisi derse yazilmis. Izleyici eski rakami baska yerde gorurse neyin neden degistigini okuyabiliyor. Sessizce duzeltmekten daha iyi bir is.",
+    "benim_payim": "Benim isim olcmekti, yazmak degil: surumu, iddialari ve kapi uygunlugunu dogruladim; derse dokunmadim.",
+    "sirada": "Kuyrukta 11. sira, ~27 Aralik. Artik izlenecek bir sey yok."
   }
 }
