@@ -9412,6 +9412,524 @@ def kare_beceri3b(t):
 
 
 
+# ===========================================================================
+# DERS 34 · BEKLEME SAHNESI
+# ---------------------------------------------------------------------------
+# Seride 33 ders var ve hicbiri DURDUGUNDA ne oldugunu anlatmiyor. Ders 13
+# gecerken "arkandan yapisan varsa kendi onundeki mesafeni ac" diyor, ama o
+# da HAREKET HALINDE. Bu ders motosiklet dururken arkadan gelen araci
+# anlatiyor.
+#
+# KAMERA GERIYE BAKIYOR. Serinin alisilmis takip kamerasi motosikletin
+# ARKASINDA durup ONE bakar; bu derste tehdit arkada oldugu icin o kamera
+# arabayi kendi arkasinda birakirdi. Bu yuzden kamera motosikletin ONUNE
+# (+z) koyulup GERIYE (-z) bakiyor: motosikleti onden, arkasindan gelen
+# arabayi da ustunde goruyoruz.
+#
+# PORTRE KADRAJ YAN GORUSE IZIN VERMIYOR: 1080x1920'de dar olan eksen YATAY.
+# Yola dik bir yan gorus 16 metreden ancak ~10 metrelik bir z dilimi
+# gosteriyor, yani yaklasan araba kadraja hic girmiyordu. Derinligin ekranda
+# DIKEY eksene dustugu, yani yol boyu bakan bir kamera gerekiyor.
+#
+# MESAFE KARSILASTIRMASI YINE PANELDE (ders 32 ve 33'te konan kural). Tek
+# istisna 5 metrelik CIKIS BANDI: o mesafe motosiklet ile kameranin ARASINDA
+# kaliyor, yani kadrajin on planinda, panelin alti. Bu kameranin durustce
+# gosterebildigi tek mesafe o.
+#
+# CARPISMA GOSTERILMIYOR. Araba yaklasip kisa bir boslukta duruyor ve orada
+# kaliyor; bek_araba_z saf fonksiyon (ders 29'da birikimli global olcumu
+# kirletmisti).
+
+# --- olculen degerler (kaynakli) -------------------------------------------
+BEK_T_KOR = 4.6          # sn - goz yoldan ayri (VTTI; AGIR ARAC ornegi, 2009)
+BEK_A_ARABA = 8.50       # m/s2 - ABS'li binek, kuru asfalt
+BEK_AR_ALT, BEK_AR_UST = 7.00, 10.00
+BEK_A_KACIS = 2.60       # m/s2 - CBR 1000 F, 1. vites, normal surus
+BEK_KAC_ALT, BEK_KAC_UST = 1.70, 6.50   # yavas kalkis - hizli kalkis
+BEK_TEPKISIZ = 0.47      # 100-Car: kaza yapan surucu, hic kacinma tepkisi yok
+BEK_DAGINIK = 0.87       # 100-Car: arkadan carpanda bir tur dikkat daginikligi
+
+# --- serinin varsayimlari (OLCUM DEGIL) ------------------------------------
+BEK_TEPKI = 1.0          # sn - ders 18/30/33'un varsayimi
+BEK_S_HEDEF = 5.0        # m - BENIM sectigim cikis mesafesi
+
+# --- kadraj ----------------------------------------------------------------
+BEK_SERIT = FREN_SERIT   # sag seritte; orta cizgide ASLA
+BEK_X, BEK_H, BEK_D = BEK_SERIT + 1.15, 6.2, 13.5   # kamera: motorun ONUNDE
+BEK_HZ, BEK_FOV = -14.0, 34.0                       # hedef: GERIYE
+BEK_ILERI = 0.0          # motosiklet z = 0'da DURUYOR
+BEK_AR_BAS, BEK_AR_SON = -18.0, -9.5   # arabanin yaklasma araligi
+# Son bosluk -7,2 idi: bu kamerada araba motosikletin tam uzerine
+# oturuyor ve carpmis gibi duruyordu. 9,5 metrede arada gorunur bir
+# bosluk kaliyor.
+BEK_KARSI_V = 50.0       # km/h - karsi seritte akan trafigin hizi
+# ONCE -62, SONRA -30 DENENDI; IKISINDE DE ARABA ILK FAZLARDA YOKTU.
+# Sebep geometrik: ufuk cizgisi ekran y 532'de, yani PANELIN ICINDE
+# (462-846). Kameranin asagi bakis acisi ne olursa olsun ufuk ya panelin
+# icinde ya ustunde kaliyor - yani uzak yol bu kadrajda gorunmuyor.
+# Panelin ALTINDA kalan temiz bant OLCULDU (olcum/tasma34.py): zemin
+# noktalari z = -5,9 ile -19,6 arasinda gorunuyor, yani motosikletin
+# arkasinda YALNIZCA 13,7 METRE yol. Dersin konustugu 64 metre bu
+# kadraja SIGMIYOR ve sigdirilamaz; panel bunu yaziyor.
+BEK_GORUNUR_YOL = 13.7   # m - olculdu, goz karariyla degil
+
+
+def bek_durma(kmh, a=BEK_A_ARABA, t=BEK_TEPKI):
+    """(tepki yolu, fren yolu) - metre."""
+    v = kmh / 3.6
+    return v * t, v * v / (2.0 * a)
+
+
+def bek_kor_yol(kmh):
+    """4,6 saniyede hicbir sey yapilmadan alinan yol (m)."""
+    return (kmh / 3.6) * BEK_T_KOR
+
+
+def bek_kacis_sn(s=BEK_S_HEDEF, a=BEK_A_KACIS):
+    """Duragan motosikletin s metre ileri gitmesi kac saniye surer."""
+    return BEK_TEPKI + math.sqrt(2.0 * s / a)
+
+
+def bek_kacis_hizi(s=BEK_S_HEDEF, a=BEK_A_KACIS):
+    """s metre sonunda ulasilan hiz (km/h)."""
+    return math.sqrt(2.0 * a * s) * 3.6
+
+
+def bek_carpma_hizi(kmh, s=BEK_S_HEDEF, a=BEK_A_KACIS):
+    """Kapanma hizi: arabanin hizi eksi senin ulastigin hiz."""
+    return max(0.0, kmh - bek_kacis_hizi(s, a))
+
+
+def bek_pay():
+    """(korleme suresi, cikis suresi, pay) - saniye."""
+    k = bek_kacis_sn()
+    return BEK_T_KOR, k, BEK_T_KOR - k
+
+
+BEK_NOKTA = {
+    "tepki":   "dikkat",
+    "kor":     "korleme",
+    "kacis":   "kacis",
+    "pencere": "pencere",
+    "hiz":     "hiz",
+    "kural":   "kural",
+}
+BEK_FAZ = [(4.0, "tepki")]
+
+
+def bek_faz_ayarla(metin):
+    """'4:tepki, 12:kor, ...' -> BEK_FAZ"""
+    global BEK_FAZ
+    if not metin:
+        return
+    f = []
+    for parca in metin.split(","):
+        parca = parca.strip()
+        if not parca:
+            continue
+        z, _, ad = parca.partition(":")
+        ad = ad.strip()
+        if ad not in BEK_NOKTA:
+            raise SystemExit(f"HATA: bilinmeyen bekleme noktasi '{ad}'")
+        f.append((float(z), ad))
+    if f:
+        BEK_FAZ = sorted(f)
+
+
+def bek_evre(t):
+    ad, bas = BEK_FAZ[0][1], BEK_FAZ[0][0]
+    for z, a in BEK_FAZ:
+        if t >= z:
+            ad, bas = a, z
+    return ad, bas
+
+
+def bek_faz_sonu(bas):
+    for z, _ in BEK_FAZ:
+        if z > bas:
+            return z
+    return bas + 10.0
+
+
+def bek_araba_z(t, sure=55.0):
+    """Arabanin z'si - SAF fonksiyon, birikimli global yok.
+
+    Yaklasma 'kacis' fazina kadar surer, sonra arabanin yeri sabitlenir:
+    bundan sonra acilan boslugu MOTOSIKLET aciyor, araba degil. Oran
+    0,62 idi - araba butun video boyunca yavasca yaklasiyordu ve kontak
+    sayfasinda sekiz karede de ayni buyuklukte duruyordu, yani kapanma
+    HIC GORUNMUYORDU. Carpisma gosterilmiyor."""
+    p = max(0.0, min(1.0, t / (0.38 * sure)))
+    return BEK_AR_BAS + (BEK_AR_SON - BEK_AR_BAS) * yumusak(p)
+
+
+def _bek_etiket(ad):
+    return {
+        "tepki":   "ARKANDAKİ FREN YAPMAYABİLİR",
+        "kor":     "4,6 SANİYE HİÇBİR ŞEY YAPMADAN",
+        "kacis":   "ÇIKIŞ 3 SANİYE SÜRÜYOR",
+        "pencere": "4,6 SANİYE > 3,0 SANİYE",
+        "hiz":     "5 METRE NE KAZANDIRIYOR",
+        "kural":   "BU DERSİN KURALI",
+    }[ad]
+
+
+def _bek_aciklama(ad):
+    return {
+        "tepki":   "100-Car doğal sürüş çalışması · NHTSA",
+        "kor":     "göz yoldan ayrı · ağır araç örneği, 2009",
+        "kacis":   "ölçülen 1. vites ivmesi · 2,6 m/s²",
+        "pencere": "ikisi de SÜRE — arabanın hızından bağımsız",
+        "hiz":     "kapanma hızı düşüyor, tehlike bitmiyor",
+        "kural":   "durduğunda da sürüyorsun",
+    }[ad]
+
+
+def _bek_cubuk(d, x0, y0, x1, y1, renk):
+    """Panel cubugu. TEK KAPI: olcum/tasma34.py bu fonksiyonu sararak
+    cubuklarin kutusunu ogreniyor. Ders 33'te ogrenildi ki yazi-yazi
+    taramasi cubugun altinda kalan etiketi GOREMIYOR."""
+    d.rounded_rectangle([x0, y0, x1, y1], 6, fill=renk)
+
+
+def bek_kacis_bas():
+    """'kacis' fazi kacinci saniyede basliyor (yoksa None)."""
+    for z, ad in BEK_FAZ:
+        if ad == "kacis":
+            return z
+    return None
+
+
+def bek_moto_z(t):
+    """Motosikletin z'si - SAF fonksiyon.
+
+    YOLA BOYALI BANT DENENDI VE BIRAKILDI. Cikis mesafesi motosikletin
+    ONUNDE, yani kamera ile motosikletin ARASINDA kaliyor; bu kamerada o
+    bolge ekran y 1415-1852'ye dusuyor, yani ADIM YAZISI KUTUSUNUN altina.
+    Kontak sayfasinda bandin yalnizca kesik bir sarI kosesi gorunuyordu.
+    Kameranin onune dusen her mesafe ayni yere duser, yani bu kadrajda
+    ileri mesafe YOLA CIZILEMEZ.
+
+    Bunun yerine mesafeyi motosikletin KENDISI gosteriyor: 'kacis' fazi
+    baslayinca once BEK_TEPKI kadar hic kimildamiyor (varsayilan tepki
+    suresi), sonra OLCULEN ivmeyle (2,6 m/s2) hizlanip 5 metrede duruyor.
+    Yani ekranda akan sey dersin hesabinin ta kendisi."""
+    bas = bek_kacis_bas()
+    if bas is None or t <= bas + BEK_TEPKI:
+        return 0.0
+    dt = t - bas - BEK_TEPKI
+    return min(BEK_S_HEDEF, 0.5 * BEK_A_KACIS * dt * dt)
+
+
+def kare_bekleme3b(t):
+    """Duran motosiklet, arkadan yaklasan araba; sayilar panelde."""
+    anahtar, faz_bas = bek_evre(t)
+    gosterge = BEK_NOKTA[anahtar]
+    etiket = _bek_etiket(anahtar)
+    aciklama = _bek_aciklama(anahtar)
+
+    def _sy(x, n=1):
+        """Turkce ondalik. Yalniz SAYIYA uygulaniyor ki cumle sonundaki
+        nokta virgule donmesin (ders 29'da donmustu)."""
+        return f"{x:.{n}f}".replace(".", ",")
+
+    gok, cim, asfalt = _palet()
+    im = Image.new("RGB", (G, Y), gok)
+    d = ImageDraw.Draw(im, "RGBA")
+    s = Sahne()
+
+    # --- zemin --------------------------------------------------------------
+    # Kamera +z'de ve GERIYE bakiyor, yani zemin z = +20'den -260'a kadar
+    # gerekiyor. Yol DUZ: bu derste viraj yok.
+    z = 20.0
+    while z > -260.0:
+        z2 = z - (4.0 if z > -60 else (18.0 if z > -160 else 50.0))
+        s.yuzey([[-95, 0, z2], [95, 0, z2], [95, 0, z], [-95, 0, z]], cim,
+                katman=0)
+        s.yuzey([[-4.2, 0.01, z2], [4.2, 0.01, z2], [4.2, 0.01, z],
+                 [-4.2, 0.01, z]], asfalt, katman=1)
+        z = z2
+    for yan in (-1, 1):
+        zz = 20.0
+        while zz > -170.0:
+            z2 = zz - 6.0
+            s.yuzey([[yan * 4.0, 0.02, z2], [yan * 3.84, 0.02, z2],
+                     [yan * 3.84, 0.02, zz], [yan * 4.0, 0.02, zz]],
+                    (206, 206, 200), katman=2)
+            zz = z2
+    # Orta cizgi kesikleri SABIT: motosiklet duruyor, yol akmiyor. Serinin
+    # oteki sahnelerinde kayan kesikler hiz duygusu veriyor; burada tam
+    # tersi gerekiyor - durdugumuz okunmali.
+    for i in range(-30, 4):
+        zc = i * 8.0
+        if zc > 20.0:
+            continue
+        s.yuzey([[-0.11, 0.02, zc], [0.11, 0.02, zc],
+                 [0.11, 0.02, zc + 3.6], [-0.11, 0.02, zc + 3.6]],
+                (212, 212, 206), katman=2)
+    for i in range(-9, 2):
+        za = i * 26.0
+        _agac(s, -11.5, za, 5.4, (62, 50, 40), (52, 78, 48))
+        _agac(s, 12.2, za - 13.0, 4.8, (62, 50, 40), (58, 84, 52))
+
+    # --- karsi seritte akan trafik ------------------------------------------
+    # SAHNE BILEREK DURGUN: motosiklet duruyor, yol akmiyor, araba da 21.
+    # saniyede duruyor. Yalniz kamera salinimiyla olcum 23,4 saniyeden
+    # sonra ardisik karelerde 425 piksel fark buluyordu - 1080x440'lik
+    # bandin binde birinden azi, yani pratikte donmus goruntu. Karsi
+    # seritte akan trafik hem gercekci (kuyrukta beklerken karsi yon
+    # akiyor) hem de hareketi UYDURMUYOR: bizim durdugumuz bilgisi
+    # bozulmuyor, cunku akan araclar oteki seritte.
+    for i in range(3):
+        kz = 18.0 - ((BEK_KARSI_V / 3.6 * t + i * 21.0) % 63.0)
+        _araba(s, -BEK_SERIT, kz, (62, 78, 112), yon=-1)
+
+    # --- yaklasan araba -----------------------------------------------------
+    # yon=+1: arabanin onu +z'ye, yani motosiklete bakiyor.
+    arz = bek_araba_z(t)
+    _araba(s, BEK_SERIT, arz, (150, 62, 58), yon=1)
+
+    # --- motosiklet ---------------------------------------------------------
+    # Duruyorken tekerlek acisi SABIT ve fren = 1 (fren tutuluyor).
+    # Stop lambasi modelin ARKASINDA, yani bu kadrajda GORUNMUYOR -
+    # kamera onden bakiyor. Yine de dogru durum: fren tutan bir
+    # motosikletin on catali cokuk durur. 'kacis' fazinda fren
+    # birakiliyor ve tekerlek ALDIGI YOLA gore donuyor.
+    mz = bek_moto_z(t)
+    kacti = mz > 1e-6
+    tek_aci = (mz / adv_motor.ON_R) % (2 * math.pi) if kacti else 0.0
+    model, _, _ = motosiklet(0.0 if kacti else 1.0, tek_aci, 0.0)
+    golge(s, BEK_SERIT, BEK_ILERI + mz, zemin=asfalt, aci=0.0, genis=0.90)
+    s.ekle(model, t=[BEK_SERIT, 0.0, BEK_ILERI + mz])
+
+    # KAMERA MOTOSIKLETLE BIRLIKTE ILERLIYOR. Sabit kamerada motosiklet
+    # 5 metre yaklasinca (13,5 -> 8,5 m) kadraji dolduruyor ve alttan
+    # kirpiliyordu: videonun yarisinda ekranda yalniz kask kaliyordu.
+    # Kamera takip edince motosikletin boyu sabit kaliyor ve arabanin
+    # KUCULMESI aciliyor - yani acilan bosluk goruluyor.
+    # HAFIF SALINIM. Bu sahnede motosiklet duruyor, yol akmiyor, araba da
+    # 21. saniyede duruyor: olcum (olcum/tam34.py) 23,4 saniyeden sonra
+    # 104 ARDISIK KAREYI BIREBIR AYNI buldu, yani videonun son 31 saniyesi
+    # donmus bir fotograf. Serinin oteki sahnelerinde de kullanilan
+    # salinim kadraji canli tutuyor; hareket uydurmuyor, yalnizca kamera
+    # elde tutulmus gibi duruyor.
+    sal_x = 0.20 * math.sin(t * 0.47)
+    sal_y = 0.10 * math.sin(t * 0.31 + 1.1)
+    kamera = Kamera([BEK_X + sal_x, BEK_H + sal_y, BEK_D + mz],
+                    [BEK_SERIT, 0.0, BEK_HZ + mz], G, Y, fov=BEK_FOV)
+    s.ciz(d, kamera, gok)
+
+    # --- kacis sayaci -------------------------------------------------------
+    # Motosiklet kimildarken kac metre aldigini yaziyor; yoksa ileri
+    # hareket ekranda "biraz buyudu" diye okunuyor, metre olarak degil.
+    if kacti and anahtar in ("kacis", "pencere"):
+        metin = f"çıkış {_sy(mz)} / {_sy(BEK_S_HEDEF)} m"
+        fo = s2.font(26)
+        tw = d.textlength(metin, font=fo)
+        d.rounded_rectangle([54, 1092, 54 + tw + 32, 1138], 10,
+                            fill=(0, 0, 0, 216), outline=(236, 198, 70),
+                            width=2)
+        s2.yazi(d, (70, 1096), metin, 26, (236, 198, 70))
+
+    # --- kamera rozeti ------------------------------------------------------
+    # BU DERSTE ZORUNLU: kamera motosikletin ONUNDE, 6 metre yukarida ve
+    # geriye bakiyor. Surucu arkayi boyle gormuyor - aynadan, dar bir
+    # pencereden goruyor. Dersin butun iddiasi "aynaya bakmak" uzerine
+    # kurulu oldugu icin kameranin ayna OLMADIGI yazmali.
+    # ROZET YONU DE SOYLUYOR. Ilk surumde yalniz "aynadan gorunen bu
+    # degil" yaziyordu; kontak sayfasinda kamera geriye baktigi icin
+    # ARKADAKI araba ekranda motosikletin USTUNDE, yani "onunde" gibi
+    # okunuyordu - izleyici kirmizi araca carpmak uzere oldugumuzu
+    # sanabilir. Yon artik yazili.
+    rozet = "kamera geriye bakıyor — kırmızı araç ARKANDA"
+    fo = s2.font(24)
+    rw = d.textlength(rozet, font=fo)
+    d.rounded_rectangle([54, 1150, 54 + rw + 32, 1196], 10,
+                        fill=(0, 0, 0, 206), outline=(120, 130, 140), width=2)
+    s2.yazi(d, (70, 1154), rozet, 24, (176, 182, 190))
+
+    # --- ust etiket ---------------------------------------------------------
+    ust_renk = KIRMIZI if anahtar in ("tepki", "kor") else TURUNCU
+    if anahtar in ("pencere", "kural"):
+        ust_renk = YESIL
+    fo = s2.font(40)
+    tw = d.textlength(etiket, font=fo)
+    d.rounded_rectangle([(G - tw) / 2 - 28, 318, (G + tw) / 2 + 28, 396], 16,
+                        fill=(0, 0, 0, 200), outline=ust_renk, width=5)
+    s2.yazi(d, (G / 2, 330), etiket, 40, ust_renk, ortala=True)
+    tw2 = d.textlength(aciklama, font=s2.font(28))
+    d.rounded_rectangle([(G - tw2) / 2 - 16, 400, (G + tw2) / 2 + 16, 444], 10,
+                        fill=(0, 0, 0, 170))
+    s2.yazi(d, (G / 2, 404), aciklama, 28, KREM, ortala=True)
+
+    # --- panel --------------------------------------------------------------
+    px, py, pw, ph = 62, 462, G - 124, 384
+    d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 238),
+                        outline=(92, 102, 112), width=4)
+    s2.yazi(d, (px + 24, py + 12),
+            f"varsayım: tepki {_sy(BEK_TEPKI, 1)} sn · çıkış "
+            f"{_sy(BEK_S_HEDEF)} m (ikisi de ölçüm değil)", 24,
+            (142, 150, 160))
+    ic = px + 28
+    genis = pw - 56
+    kor, kacis, pay = bek_pay()
+
+    if gosterge == "dikkat":
+        s2.yazi(d, (ic, py + 46), "KAZA ANINDA SÜRÜCÜ NE YAPTI", 24,
+                (150, 155, 162))
+        # Cubuk ic+230'dan basliyordu: "DİKKAT DAĞINIK" 26 puntoda 242 px,
+        # yani etiket cubugun 12 pikselinin altinda kaliyordu. Yazi-cubuk
+        # taramasi yakaladi (ders 33'te eklenen ucuncu kontrol).
+        tam = genis - 330.0
+        for i, (ad, p, renk) in enumerate(
+                (("HİÇ TEPKİ YOK", BEK_TEPKISIZ, KIRMIZI),
+                 ("DİKKAT DAĞINIK", BEK_DAGINIK, TURUNCU))):
+            yy = py + 82 + i * 52
+            s2.yazi(d, (ic, yy + 2), ad, 26, (176, 182, 190))
+            _bek_cubuk(d, ic + 260, yy, ic + 260 + tam * p, yy + 36, renk)
+            s2.yazi(d, (ic + 272, yy + 2), f"%{100 * p:.0f}", 26, (16, 20, 26))
+        s2.yazi(d, (ic, py + 198),
+                "Üstteki: kaza yapan sürücülerin %47'si fren ya da", 26, KREM)
+        s2.yazi(d, (ic, py + 232),
+                "direksiyon, hiçbir kaçınma hareketi yapmamış.", 26, KREM)
+        s2.yazi(d, (ic, py + 270),
+                "Alttaki: öndekine arkadan çarpanların %87'sinde bir", 26,
+                (176, 182, 190))
+        s2.yazi(d, (ic, py + 302),
+                "tür dikkat dağınıklığı var. Payda aynı değil.", 26,
+                (176, 182, 190))
+        s2.yazi(d, (ic, py + 338),
+                "100 araç, 2 milyon km, ABD. Senin trafiğin değil.", 24,
+                (236, 198, 70))
+
+    elif gosterge == "korleme":
+        s2.yazi(d, (ic, py + 46), "GÖZ 4,6 SANİYE KAPALI · NE KADAR YOL",
+                24, (150, 155, 162))
+        s2.yazi(d, (ic, py + 84), "hız", 24, (150, 155, 162))
+        s2.yazi(d, (ic + 230, py + 84), "körleme yolu", 24, (150, 155, 162))
+        s2.yazi(d, (ic + 560, py + 84), "durma (dikkatli)", 24,
+                (150, 155, 162))
+        for i, V in enumerate((30, 50, 70, 90)):
+            yy = py + 118 + i * 38
+            vurgu = (V == 50)
+            renk = KREM if vurgu else (176, 182, 190)
+            tr, fr = bek_durma(float(V))
+            s2.yazi(d, (ic, yy), f"{V} km/h", 26, renk)
+            s2.yazi(d, (ic + 230, yy), f"{_sy(bek_kor_yol(float(V)))} m", 26,
+                    KIRMIZI if vurgu else renk)
+            s2.yazi(d, (ic + 560, yy), f"{_sy(tr + fr)} m", 26, renk)
+        s2.yazi(d, (ic, py + 288),
+                "Körleme yolunda fren yok, direksiyon yok. 50'de 64 metre.",
+                26, KREM)
+        s2.yazi(d, (ic, py + 322),
+                "4,6 sn AĞIR ARAÇ sürücülerinde ölçüldü (2009), binekte "
+                "değil.", 24, (236, 198, 70))
+        s2.yazi(d, (ic, py + 352),
+                f"Ekranda arkanda {_sy(BEK_GORUNUR_YOL)} m yol var; "
+                f"64 metre bu kadraja sığmıyor.", 24, (176, 182, 190))
+
+    elif gosterge == "kacis":
+        s2.yazi(d, (ic, py + 46),
+                f"DURAĞANDAN {_sy(BEK_S_HEDEF)} METRE · KAÇ SANİYE", 24,
+                (150, 155, 162))
+        tam = genis - 380.0
+        en_yavas = bek_kacis_sn(a=BEK_KAC_ALT)
+        for i, (ad, a, renk) in enumerate(
+                (("yavaş kalkış", BEK_KAC_ALT, (150, 158, 168)),
+                 ("ÖLÇÜLEN 1. VİTES", BEK_A_KACIS, TURUNCU),
+                 ("hızlı kalkış", BEK_KAC_UST, (150, 158, 168)))):
+            yy = py + 84 + i * 44
+            sn = bek_kacis_sn(a=a)
+            s2.yazi(d, (ic, yy + 2), ad, 24, (176, 182, 190))
+            uz = max(8.0, tam * (sn / en_yavas))
+            _bek_cubuk(d, ic + 300, yy, ic + 300 + uz, yy + 32, renk)
+            s2.yazi(d, (ic + 310, yy + 1),
+                    f"{_sy(sn, 2)} sn · {_sy(a, 1)} m/s²", 24, (16, 20, 26))
+        s2.yazi(d, (ic, py + 226),
+                f"Tepki {_sy(BEK_TEPKI, 1)} sn + hareket "
+                f"{_sy(kacis - BEK_TEPKI, 2)} sn = {_sy(kacis, 2)} sn.",
+                26, KREM)
+        s2.yazi(d, (ic, py + 262),
+                "Önündeki boşluk yoksa bu satırların hiçbiri geçerli değil.",
+                26, KIRMIZI)
+        s2.yazi(d, (ic, py + 300),
+                "Motosiklet şimdi o 5 metreyi alıyor — ölçülen ivmeyle.",
+                26, (176, 182, 190))
+        s2.yazi(d, (ic, py + 338),
+                "5 metre benim seçimim; ivmeler ölçüm.", 24, (236, 198, 70))
+
+    elif gosterge == "pencere":
+        s2.yazi(d, (ic, py + 46), "İKİ SÜRE YAN YANA", 24, (150, 155, 162))
+        tam = genis - 300.0
+        for i, (ad, sn, renk) in enumerate(
+                (("GÖZ KAPALI", kor, KIRMIZI),
+                 ("SENİN ÇIKIŞIN", kacis, YESIL))):
+            yy = py + 82 + i * 52
+            s2.yazi(d, (ic, yy + 2), ad, 26, (176, 182, 190))
+            _bek_cubuk(d, ic + 230, yy, ic + 230 + tam * (sn / kor),
+                       yy + 36, renk)
+            s2.yazi(d, (ic + 242, yy + 2), f"{_sy(sn, 2)} sn", 26,
+                    (16, 20, 26))
+        s2.yazi(d, (ic, py + 198),
+                f"Pay {_sy(pay, 2)} saniye. En yavaş kalkışta bile "
+                f"{_sy(kor - bek_kacis_sn(a=BEK_KAC_ALT), 2)} sn.", 26, KREM)
+        s2.yazi(d, (ic, py + 234),
+                "İKİSİ DE SÜRE: oran arabanın hızıyla değişmiyor.", 26,
+                (236, 198, 70))
+        s2.yazi(d, (ic, py + 272),
+                "Ama bu pay otomatik değil. Vitesteysen ve aynaya", 26, KREM)
+        s2.yazi(d, (ic, py + 304),
+                "bakıyorsan senin; değilse hiç olmamış sayılır.", 26, KREM)
+        s2.yazi(d, (ic, py + 340),
+                "Bu kadraj ayna değil; aynadan göreceğin çok daha dar.", 24,
+                (176, 182, 190))
+
+    elif gosterge == "hiz":
+        s2.yazi(d, (ic, py + 46), "5 METRE SONUNDA KAPANMA HIZI", 24,
+                (150, 155, 162))
+        vs = bek_kacis_hizi()
+        s2.yazi(d, (ic, py + 80), f"{_sy(vs)}", 72, TURUNCU)
+        s2.yazi(d, (ic + 210, py + 104), "km/h'e çıkmış olursun", 32, KREM)
+        s2.yazi(d, (ic, py + 178), "arabanın hızı", 24, (150, 155, 162))
+        s2.yazi(d, (ic + 300, py + 178), "kapanma", 24, (150, 155, 162))
+        s2.yazi(d, (ic + 560, py + 178), "enerji", 24, (150, 155, 162))
+        for i, V in enumerate((30.0, 50.0, 70.0)):
+            yy = py + 212 + i * 36
+            c = bek_carpma_hizi(V)
+            oran = (c / V) ** 2
+            vurgu = (V == 50.0)
+            renk = KREM if vurgu else (176, 182, 190)
+            s2.yazi(d, (ic, yy), f"{V:.0f} km/h", 26, renk)
+            s2.yazi(d, (ic + 300, yy), f"{_sy(c)} km/h", 26,
+                    TURUNCU if vurgu else renk)
+            s2.yazi(d, (ic + 560, yy), f"%{100 * oran:.0f}", 26, renk)
+        s2.yazi(d, (ic, py + 330),
+                "Kapanma hızı düşüyor, çarpma bitmiyor. 5 metre kurtulmak "
+                "değil.", 24, (236, 198, 70))
+
+    else:   # kural
+        s2.yazi(d, (ic, py + 46), "KURAL · VE NE SÖYLEMEDİĞİ", 24,
+                (150, 155, 162))
+        satirlar = (
+            "Durduğunda sürüş bitmiyor: viteste kal, aynaya bak.",
+            "Arkanda biri durana kadar motor hazır beklesin.",
+            "Önünde boşluk bırak — kaçacak yerin o boşluk.",
+            "Kuyruğun ortasında boşluk yok; o yüzden en arkada kalma.",
+            "Pay 1,6 saniye. Küçük ama var; harcamak sana bağlı.",
+        )
+        for i, satir in enumerate(satirlar):
+            s2.yazi(d, (ic, py + 84 + i * 42), satir, 26,
+                    KREM if i < 3 else (176, 182, 190))
+        s2.yazi(d, (ic, py + 300),
+                "Bu ders kaza olasılığını değil, elindeki saniyeyi ölçtü.",
+                26, YESIL)
+        s2.yazi(d, (ic, py + 338),
+                "%47 ve %87 ABD verisi; 4,6 sn ağır araç; 5 m benim seçimim.",
+                24, (236, 198, 70))
+
+    return im
+
+
 # ---------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser(description="AAE 3 boyutlu sahne uretici")
@@ -9422,7 +9940,7 @@ def main():
                              "sollama", "zemin", "hizli", "durma", "bakis", "egim", "ruzgar", "yuk",
                              "tutus", "basinc", "kamber", "cizgi", "gorus", "grup", "donus",
                              "stabilize", "tepki", "ekipman", "siluet",
-                             "beceri"),
+                             "beceri", "bekleme"),
                     required=True)
     ap.add_argument("--sure", type=float, default=60.0)
     ap.add_argument("--fazlar", default="")
@@ -9499,6 +10017,9 @@ def main():
     elif args.sahne == "beceri":
         bec_faz_ayarla(args.fazlar)
         cizer = kare_beceri3b
+    elif args.sahne == "bekleme":
+        bek_faz_ayarla(args.fazlar)
+        cizer = kare_bekleme3b
     elif args.sahne == "ruzgar":
         ruzgar_faz_ayarla(args.fazlar)
         cizer = kare_ruzgar3b
