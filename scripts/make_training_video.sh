@@ -94,6 +94,17 @@ if [[ -z "${KAYNAK}" && -n "${SAHNE}" ]]; then
           --fazlar "$(j '.ders.sahne_fazlari')" \
           "${EK_SECENEK[@]}" \
           --cikti "${KAYNAK}" >/dev/null
+
+  # KARMA KURGU: ders dosyasinda 'cekimler' varsa gercek klipler
+  # 3B sahnenin arasina giriyor ve kaynak o birlesik video oluyor.
+  # Liste yoksa kurgu.py dosyayi oldugu gibi kopyaliyor, yani bu
+  # satir cekimsiz derslerde davranisi DEGISTIRMIYOR.
+  if python3 -c "import sys,yaml,io; d=yaml.safe_load(io.open(sys.argv[1],encoding='utf-8')); sys.exit(0 if d.get('cekimler') else 1)" "${DERS}"; then
+    KARMA="${TMP}/karma_${SAHNE}.mp4"
+    python3 scripts/kurgu.py "${DERS}" \
+            --sahne-video "${KAYNAK}" --cikti "${KARMA}"
+    KAYNAK="${KARMA}"
+  fi
 fi
 if [[ -z "${KAYNAK}" || ! -f "${KAYNAK}" ]]; then
   echo "HATA: kaynak video bulunamadi: '${KAYNAK}'" >&2
