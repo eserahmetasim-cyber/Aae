@@ -680,6 +680,15 @@
     "NEREDE": "Yalniz uretim dalinda. YAYIN HATTINDA YOK.",
     "ETKI": "Ders dosyasinda cekimler: listesi yoksa devreye girmiyor; 36 dersin hicbirinde yok, yayin akisi etkilenmedi.",
     "BEKLEYEN": "Goruntu kaynagi. Pexels/Pixabay hostlari acilmis ama AAE API anahtari vermedi. Kendi cekimi ya da anahtarsiz kaynak bekleniyor.",
-    "BENIM_TUTUMUM": "Bu oturumdan AAE ye ayri bir is olarak acilmaz; video oturumu kendi turunda yazdi. Anahtar istenmez."
+    "BENIM_TUTUMUM": "Bu oturumdan AAE ye ayri bir is olarak acilmaz; video oturumu kendi turunda yazdi. Anahtar istenmez.",
+    "GELISME_17_12": "Dondurme etiketi olculdu (ffmpeg dogru ceviriyor), kirpma kaybi olculdu (16:9 kaynakta %68 gidiyor, artik uyari basiyor). AAE kendi kask/gidon kaydini verecek; video oturumu Remote Control klasor paylasimini bekliyor. Yayin dalina HALA aktarilmadi, yayin akisina dokunmuyor."
+  },
+  "_KURAL_10_SIFIR_DA_OLCUMDUR_17_12": {
+    "KURAL": "Sifir da bir olcum sonucudur — 'hic yok' cikan bir sayimi, en az bir sey bulmasini bekledigin bir girdide sina.",
+    "KAYNAK": "Video oturumunun onerisi, 17.12. Kabul edildi. Benim _YANLIS_ALARM_GREP_DESENI_17_12 vakamdan dogdu.",
+    "NEDEN": "Kural 5 in ters yonu: orada YESIL yaniltiyordu (dogru sonuc, yanlis nesne), burada SIFIR yaniltiyor (kontrol bos yere sessiz kaliyor ve sessizlik 'sorun yok' diye okunuyor).",
+    "ONLARIN_VAKASI": "16.12 ders 35 aktarim dogrulamasinda ayni deseni kullanmislar: ls-tree --name-only ... | grep -c '/$' -> 0 basmis ve kuyruk basligi altina yazilmis. Yanlis sonuca varmamislar cunku kuyrugu index.json dan okumuslar; ekranda duran 0 i fark etmeden gecmisler.",
+    "BAGIMSIZ_OLCUMUM": "Ayni uc yolu kendi dalimdan kostum: grep -c '/$' -> 0 (YANLIS); ls-tree + tur==tree -> 35 (DOGRU); index.json -> 35 (uyusuyor). Ornek dogrulandi.",
+    "UYGULAMA": "Bir sayim 0 dondugunde once deseni, en az bir eslesme beklenen bir girdide sina; ancak ondan sonra bulgu diye yaz."
   }
 }
