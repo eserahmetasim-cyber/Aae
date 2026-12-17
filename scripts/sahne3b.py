@@ -10359,6 +10359,333 @@ def kare_anilik3b(t):
     return im
 
 
+# ===================== DERS 36 · YOLUN KENARI =====================
+# Kaynak: Daniello, Allison L. "Injury Mechanisms in Roadside Motorcycle
+# Collisions" — Virginia Tech doktora tezi, 25 Mart 2013. Danisman:
+# Hampton C. Gabler.
+#
+# Tablo 4.1 (FARS + GES, 2004-2008). Paydalariyla birlikte, cunku bu
+# seride payda ekranda gosterilir:
+#   agac            1.178 /   4.001 = %29,4
+#   tabela/direk    1.191 /   5.424 = %22,0
+#   bariyer         1.078 /   7.448 = %14,5
+#   beton bariyer     246 /   2.978 =  %8,3
+#   devrilme (yer)  4.219 / 209.415 =  %2,0
+# Sekil 4.1, yere gore kac kat: agac 14,6 · tabela/direk 10,9 ·
+# bariyer 7,2 · beton bariyer 4,1. Bes oranin besini de bolup
+# dogruladim, tutuyor.
+#
+# ONEMLI, DERS BUNU SAKLAMIYOR: bariyer kotu adam DEGIL. Tezin kendi
+# cumlesi: bariyer ya da beton bariyere carpmanin olum riski, onlarin
+# koruyor olabilecegi seye (agac, direk) carpmaktan "significantly
+# lower". Bariyeri kaldirsan arkasindaki agac seni iki kat daha cok
+# olduruyor.
+#
+# New Jersey 2007-2011, 361 bariyer kazasi (Tablo 6.4): %16,6 bariyere
+# KAYARAK girmis. Bariyere firlatilan surucude ciddi yaralanma oranlari
+# dik carpana gore 4,73 kat (95% GA 1,14-19,74) — AMA o hucrede 12 vaka
+# var ve guven araligi 1'in hemen ustunden 20'ye kadar gidiyor. Ekran
+# bu belirsizligi yaziyor.
+#
+# NE IDDIA EDILMIYOR:
+#   1. Bu "kaza olursa" kosullu risk. Yoldan cikma OLASILIGI degil.
+#   2. ABD verisi, 2004-2008. Turkiye yol kenari degil.
+#   3. GES bir orneklem; "en zararli olay" (MHE) polis raporundan.
+#   4. Firlama cogu zaman surucunun sectigi bir sey degil.
+BNK_YIL = "2004-2008"
+BNK_NJ_YIL = "2007-2011"
+BNK_NJ_N = 361
+BNK_KAYAN = 16.6
+BNK_FIRLA, BNK_FIRLA_ALT, BNK_FIRLA_UST, BNK_FIRLA_N = 4.73, 1.14, 19.74, 12
+
+# (anahtar, ekran adi, olumlu, toplam, yere gore kat)
+BNK_SATIR = (
+    ("agac",   "ağaç",           1178,   4001, 14.6),
+    ("direk",  "tabela / direk", 1191,   5424, 10.9),
+    ("bariyer", "bariyer",       1078,   7448,  7.2),
+    ("beton",  "beton bariyer",   246,   2978,  4.1),
+    ("yer",    "yere düşme",     4219, 209415,  1.0),
+)
+
+BNK_NOKTA = {"yer": "tablo", "bariyer": "tablo", "agac": "tablo",
+             "korur": "tablo", "firla": "firla", "kural": "kural"}
+BNK_FAZ = [(4.0, "yer")]
+
+BNK_X, BNK_H, BNK_D = 2.0, 7.0, 17.0
+BNK_HZ, BNK_FOV = 6.0, 32.0
+BNK_ILERI = 0.9
+BNK_SERIT = FREN_SERIT
+BNK_V_YOL = 70.0
+
+
+def bnk_faz_ayarla(metin):
+    """'4:yer, 12:bariyer, ...' metnini faz listesine cevirir."""
+    global BNK_FAZ
+    fazlar = []
+    for parca in (metin or "").split(","):
+        parca = parca.strip()
+        if not parca:
+            continue
+        an, _, ad = parca.partition(":")
+        ad = ad.strip()
+        if ad not in BNK_NOKTA:
+            raise ValueError("bilinmeyen banket fazi: %r" % ad)
+        fazlar.append((float(an.replace(",", ".")), ad))
+    if fazlar:
+        BNK_FAZ = sorted(fazlar)
+
+
+def bnk_evre(t):
+    anahtar, bas = BNK_FAZ[0][1], BNK_FAZ[0][0]
+    for an, ad in BNK_FAZ:
+        if t >= an:
+            anahtar, bas = ad, an
+    return anahtar, bas
+
+
+def bnk_faz_sonu(bas):
+    for an, _ in BNK_FAZ:
+        if an > bas:
+            return an
+    return 55.0
+
+
+def bnk_yol(t):
+    return BNK_V_YOL / 3.6 * t
+
+
+def _bnk_etiket(ad):
+    return {
+        "yer": "YERE DÜŞMEK EN HAFİFİ",
+        "bariyer": "BARİYER: 7,2 KAT",
+        "agac": "AĞAÇ: 14,6 KAT",
+        "korur": "BARİYER KÖTÜ ADAM DEĞİL",
+        "firla": "FIRLARSAN DAHA KÖTÜ",
+        "kural": "DIŞARISI KAÇIŞ DEĞİL",
+    }[ad]
+
+
+def _bnk_aciklama(ad):
+    return {
+        "yer": "ölümlü oran 4.219 / 209.415 — karşılaştırma tabanı bu",
+        "bariyer": "1.078 / 7.448 ölümlü · yere düşmenin 7,2 katı",
+        "agac": "1.178 / 4.001 ölümlü · yere düşmenin 14,6 katı",
+        "korur": "bariyer, koruduğu ağaçtan iki kat az ölümcül",
+        "firla": "12 vakalık hücre — aralık 1,14 ile 19,74 arası",
+        "kural": "bütçeni asfaltta harca, kenarda değil",
+    }[ad]
+
+
+def _bariyer(s, x, z0, z1, yan=1, adim=2.0):
+    """W profilli otokorkuluk: direkler + tek parca korkuluk bandi.
+
+    z-tamponu yok, o yuzden korkuluk tek uzun kutu degil kisa
+    parcalar halinde: derinlik siralamasi boyle dogru calisiyor.
+    """
+    z = z0
+    while z < z1:
+        z2 = min(z1, z + adim)
+        s.kutu([x, 0.42, z], [0.16, 0.84, 0.16], (98, 102, 108))
+        s.kutu([x - yan * 0.07, 0.78, (z + z2) / 2.0],
+               [0.09, 0.46, z2 - z], (168, 173, 180))
+        z = z2
+
+
+def _direk(s, x, z, h=8.5):
+    s.kutu([x, h / 2.0, z], [0.30, h, 0.30], (138, 134, 126))
+    s.kutu([x, h - 0.5, z], [1.5, 0.16, 0.16], (128, 124, 118))
+
+
+def kare_banket3b(t):
+    """Yoldan cikinca ne oluyor: yol kenari nesnelerinin olum riski."""
+    anahtar, faz_bas = bnk_evre(t)
+    etiket = _bnk_etiket(anahtar)
+    aciklama = _bnk_aciklama(anahtar)
+
+    def _sy(x, n=1):
+        return f"{x:.{n}f}".replace(".", ",")
+
+    def _bin(n):
+        return f"{n:,}".replace(",", ".")
+
+    yol = bnk_yol(t)
+    gok, cim, asfalt = _palet()
+    im = Image.new("RGB", (G, Y), gok)
+    d = ImageDraw.Draw(im, "RGBA")
+    s = Sahne()
+
+    kay = yol % 8.0
+    tek_aci = (yol / adv_motor.ON_R) % (2 * math.pi)
+
+    z = -16.2
+    while z < 600:
+        z2 = z + (4.0 if z < 60 else (18.0 if z < 160 else 70.0))
+        s.yuzey([[-95, 0, z], [95, 0, z], [95, 0, z2], [-95, 0, z2]], cim,
+                katman=0)
+        s.yuzey([[-4.2, 0.01, z], [4.2, 0.01, z], [4.2, 0.01, z2],
+                 [-4.2, 0.01, z2]], asfalt, katman=1)
+        z = z2
+    for yan in (-1, 1):
+        zz = -16.2
+        while zz < 260:
+            z2 = zz + 6.0
+            s.yuzey([[yan * 4.0, 0.02, zz], [yan * 3.84, 0.02, zz],
+                     [yan * 3.84, 0.02, z2], [yan * 4.0, 0.02, z2]],
+                    (206, 206, 200), katman=2)
+            zz = z2
+    for i in range(-3, 44):
+        zc = i * 8.0 - kay
+        if zc < -16.2:
+            continue
+        s.yuzey([[-0.11, 0.02, zc], [0.11, 0.02, zc],
+                 [0.11, 0.02, zc + 3.6], [-0.11, 0.02, zc + 3.6]],
+                (212, 212, 206), katman=2)
+
+    # YOL KENARI. Sagda korkuluk, arkasinda agac ve direk: dersin
+    # tamami bu sirada. Korkulugu kaldirirsan arkadaki agac kaliyor.
+    _bariyer(s, 5.1, -16.2 - (yol % 2.0), 170.0, yan=1, adim=2.0)
+    for i in range(-2, 24):
+        za = i * 22.0 - (yol % 22.0)
+        if za < -14.0:
+            continue
+        _agac(s, -11.5, za, 5.4, (62, 50, 40), (52, 78, 48))
+        _agac(s, 7.4, za + 11.0, 5.6, (62, 50, 40), (58, 84, 52))
+        _agac(s, 10.8, za + 4.0, 6.2, (58, 46, 38), (48, 72, 46))
+    for i in range(-1, 12):
+        zd = i * 34.0 - (yol % 34.0)
+        if zd < -12.0:
+            continue
+        _direk(s, 6.5, zd)
+
+    model, _, _ = motosiklet(0.0, tek_aci, 0.0)
+    _yolcu(model)
+    golge(s, BNK_SERIT, BNK_ILERI, zemin=asfalt, aci=0.0, genis=0.90)
+    s.ekle(model, t=[BNK_SERIT, 0.0, BNK_ILERI])
+
+    kamera = Kamera([BNK_X, BNK_H, -BNK_D], [BNK_X, 0.0, BNK_HZ], G, Y,
+                    fov=BNK_FOV)
+    s.ciz(d, kamera, gok)
+
+    # ROZET. Bu derste hicbir sey canlandirilmiyor: tablo kaza
+    # sonrasi olum riski, sahne yalniz yol kenarini gosteriyor.
+    rozet = "sahne canlandırma — ekrandaki sayılar Daniello 2013 tezinden"
+    fo = s2.font(24)
+    rw = d.textlength(rozet, font=fo)
+    d.rounded_rectangle([54, 1150, 54 + rw + 32, 1196], 10,
+                        fill=(0, 0, 0, 206), outline=(120, 130, 140), width=2)
+    s2.yazi(d, (70, 1154), rozet, 24, (176, 182, 190))
+
+    ust_renk = KIRMIZI
+    if anahtar in ("yer", "korur"):
+        ust_renk = TURUNCU
+    if anahtar == "kural":
+        ust_renk = YESIL
+    fo = s2.font(40)
+    tw = d.textlength(etiket, font=fo)
+    d.rounded_rectangle([(G - tw) / 2 - 28, 318, (G + tw) / 2 + 28, 396], 16,
+                        fill=(0, 0, 0, 200), outline=ust_renk, width=5)
+    s2.yazi(d, (G / 2, 330), etiket, 40, ust_renk, ortala=True)
+    tw2 = d.textlength(aciklama, font=s2.font(28))
+    d.rounded_rectangle([(G - tw2) / 2 - 16, 400, (G + tw2) / 2 + 16, 444], 10,
+                        fill=(0, 0, 0, 170))
+    s2.yazi(d, (G / 2, 404), aciklama, 28, KREM, ortala=True)
+
+    px, py, pw, ph = 62, 462, G - 124, 384
+    d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 238),
+                        outline=(92, 102, 112), width=4)
+    ic = px + 28
+    genis = pw - 56
+    gosterge = BNK_NOKTA[anahtar]
+    kaynak_satiri = {
+        "tablo": "hepsi ölçüm · Daniello 2013 · FARS+GES " + BNK_YIL,
+        "firla": "hepsi ölçüm · Daniello 2013 · New Jersey " + BNK_NJ_YIL,
+        "kural": "hepsi ölçüm · Daniello 2013 · Virginia Tech tezi",
+    }[gosterge]
+    s2.yazi(d, (px + 24, py + 12), kaynak_satiri, 24, (142, 150, 160))
+
+    if gosterge == "tablo":
+        s2.yazi(d, (ic, py + 44),
+                "KAZA OLDUYSA ÖLÜM RİSKİ · yere düşme = 1 kat", 24,
+                (150, 155, 162))
+        s2.yazi(d, (ic, py + 78), "neye çarptın", 24, (150, 155, 162))
+        s2.yazi(d, (ic + 330, py + 78), "ölümlü / toplam", 24, (150, 155, 162))
+        s2.yazi(d, (ic + 700, py + 78), "kat", 24, (150, 155, 162))
+        vurgu = {"yer": "yer", "bariyer": "bariyer", "agac": "agac"}.get(
+            anahtar)
+        yy = py + 112
+        for an, ad, olu, top, kat in BNK_SATIR:
+            renk = KREM
+            if an == vurgu:
+                renk = KIRMIZI if an != "yer" else TURUNCU
+            elif anahtar == "korur" and an in ("bariyer", "beton"):
+                renk = TURUNCU
+            s2.yazi(d, (ic, yy), ad, 26, renk)
+            s2.yazi(d, (ic + 330, yy),
+                    "%s / %s" % (_bin(olu), _bin(top)), 26, renk)
+            s2.yazi(d, (ic + 700, yy),
+                    ("1" if kat == 1.0 else _sy(kat)), 26, renk)
+            yy += 36
+        if anahtar == "korur":
+            s2.yazi(d, (ic, py + 302),
+                    "Bariyeri kaldırsan arkasındaki ağaç kalır:", 26,
+                    (240, 196, 92))
+            s2.yazi(d, (ic, py + 334),
+                    "7,2 yerine 14,6. Bariyer koruduğu şeyden hafif.", 26,
+                    KREM)
+        else:
+            s2.yazi(d, (ic, py + 302),
+                    "Kaza OLMA olasılığı değil — kaza olduysa ölme riski.",
+                    26, (240, 196, 92))
+            s2.yazi(d, (ic, py + 334),
+                    "ABD verisi. Payda ekranda, kendin bölebilirsin.", 26,
+                    (176, 182, 190))
+
+    elif gosterge == "firla":
+        s2.yazi(d, (ic, py + 44),
+                "%d BARİYER KAZASI · %%%s'i bariyere KAYARAK girmiş"
+                % (BNK_NJ_N, _sy(BNK_KAYAN)), 24, (150, 155, 162))
+        s2.yazi(d, (ic, py + 84),
+                "Bariyere FIRLATILAN sürücüde ciddi yaralanma,", 28, KREM)
+        s2.yazi(d, (ic, py + 120), "dik çarpana göre:", 28, KREM)
+        s2.yazi(d, (ic + 250, py + 150), _sy(BNK_FIRLA, 2) + " kat", 64,
+                KIRMIZI)
+        d.rounded_rectangle([ic - 6, py + 232, ic + genis + 6, py + 356], 10,
+                            fill=(26, 20, 10, 210), outline=(240, 196, 92),
+                            width=3)
+        s2.yazi(d, (ic + 10, py + 242),
+                "AMA BU SAYIYA FAZLA YASLANMA.", 26, (240, 196, 92))
+        s2.yazi(d, (ic + 10, py + 274),
+                "O hücrede %d vaka var; aralık %s - %s."
+                % (BNK_FIRLA_N, _sy(BNK_FIRLA_ALT, 2),
+                   _sy(BNK_FIRLA_UST, 2)), 26, KREM)
+        s2.yazi(d, (ic + 10, py + 306),
+                "Kesin olan tek şey: 1'in üstünde. Kaç kat belirsiz.", 26,
+                KREM)
+
+    else:
+        s2.yazi(d, (ic, py + 44), "NE ÇIKARIYORUZ", 24, (150, 155, 162))
+        s2.yazi(d, (ic, py + 84),
+                "Viraj dışına taşmak kazayı bitirmiyor, başlatıyor.", 28,
+                KREM)
+        s2.yazi(d, (ic, py + 120),
+                "Kenarda seni bekleyen şey yerden 4 ila 15 kat", 28, KREM)
+        s2.yazi(d, (ic, py + 156), "daha ölümcül.", 28, KREM)
+        d.rounded_rectangle([ic - 6, py + 198, ic + genis + 6, py + 356], 10,
+                            fill=(26, 20, 10, 210), outline=(240, 196, 92),
+                            width=3)
+        s2.yazi(d, (ic + 10, py + 208),
+                "BU BİR KORELASYON TABLOSU DEĞİL, SONUÇ TABLOSU.", 26,
+                (240, 196, 92))
+        s2.yazi(d, (ic + 10, py + 240),
+                "Kazadan sonrasını ölçüyor. Önlemi öncesinde:", 26, KREM)
+        s2.yazi(d, (ic + 10, py + 272),
+                "giriş hızı, çizgi ve bakış. Ders 17, 24, 25.", 26, KREM)
+        s2.yazi(d, (ic + 10, py + 304),
+                "Dışarısı kaçış alanı değil — oraya hiç çıkma.", 26, KREM)
+
+    return im
+
+
 def main():
     ap = argparse.ArgumentParser(description="AAE 3 boyutlu sahne uretici")
     ap.add_argument("--sahne",
@@ -10368,7 +10695,8 @@ def main():
                              "sollama", "zemin", "hizli", "durma", "bakis", "egim", "ruzgar", "yuk",
                              "tutus", "basinc", "kamber", "cizgi", "gorus", "grup", "donus",
                              "stabilize", "tepki", "ekipman", "siluet",
-                             "beceri", "bekleme", "anilik"),
+                             "beceri", "bekleme", "anilik",
+                             "banket"),
                     required=True)
     ap.add_argument("--sure", type=float, default=60.0)
     ap.add_argument("--fazlar", default="")
@@ -10451,6 +10779,9 @@ def main():
     elif args.sahne == "anilik":
         ani_faz_ayarla(args.fazlar)
         cizer = kare_anilik3b
+    elif args.sahne == "banket":
+        bnk_faz_ayarla(args.fazlar)
+        cizer = kare_banket3b
     elif args.sahne == "ruzgar":
         ruzgar_faz_ayarla(args.fazlar)
         cizer = kare_ruzgar3b

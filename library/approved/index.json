@@ -1,5 +1,5 @@
 {
-  "guncelleme": "2026-12-16T16:06:16+00:00",
+  "guncelleme": "2026-12-17T11:18:33+00:00",
   "dersler": [
     {
       "klasor": "01-acil-fren",
@@ -314,6 +314,15 @@
       "video": "library/approved/35-anilik/35-anilik.mp4",
       "meta": "library/approved/35-anilik/meta.json",
       "onay_tarihi": "2026-12-16T16:06:16+00:00",
+      "durum": "onaylandi"
+    },
+    {
+      "klasor": "36-banket",
+      "ders_no": 36,
+      "baslik": "Kenarda Ne Var",
+      "video": "library/approved/36-banket/36-banket.mp4",
+      "meta": "library/approved/36-banket/meta.json",
+      "onay_tarihi": "2026-12-17T11:18:33+00:00",
       "durum": "onaylandi"
     }
   ]
