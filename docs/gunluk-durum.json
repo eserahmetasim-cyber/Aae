@@ -756,12 +756,24 @@
     },
     "VIDEO_OTURUMU_GERI_ALDI": "Ilk bildirimlerindeki \"992-994, panel icinde, gorsel hata degil\" cumlesinin ikinci yarisini olcmemislerdi; px/pw satirini yalniz iki sahnede gormusler, kalan ucu icin yine de hukum yazmislar. Kendileri geri aldi ve yeniden olctu.",
     "KARAR": "AAE nin. Video oturumu 17.12 de AAE ye yazdigini bildirdi; BU OTURUMDAN AYNI SORU IKINCI KEZ SORULMAZ. sahne3b.py ye dokunulmaz, ders 24 yeniden yukleme tetiklenmez.",
-    "YARIN_BAK": "18.12 kontrolunde AAE karar vermis mi diye bak; haberi hic yoksa BIR KEZ soyle."
+    "YARIN_BAK": "18.12 kontrolunde AAE karar vermis mi diye bak; haberi hic yoksa BIR KEZ soyle.",
+    "DUZELTME_2_17_12": {
+      "NE_DEGISTI": "Video oturumu olcumu bir kez daha genisletti ve KENDI SORUSUNUN yanlis temelli oldugunu buldu: 990 esigini her sahneye uygulamislar, oysa 990 ANA PANELIN ic hiza cizgisi. Ders 25 ve 26 o paneli kullanmiyor; kendi YAN KUTULARI var.",
+      "BEN_DOGRULADIM": "sahne3b.py 5730-5732 (kare_cizgi3b) ve 5980-5982 (kare_gorus3b): kw, kh = 480, 330; kx, ky = G - 62 - kw, 940 -> kx = 538, kutunun DIS sag kenari 538 + 480 = 1018. Yazilar SAGA DAYALI: s2.yazi(d, (kx + kw - 20 - textlength(deger, 32), yy), ...) -> sag kenar 998, yani kendi 20 px payiyla. Hesabi PIL ile ayrica dogruladim.",
+      "HUKUM": "998 de bitmek TASMA DEGIL, o kutunun TASARIMI. Dolayisiyla bu kayittaki \"ders 25/26/27 +4...+8,5\" ifadesi de YANILTICI idi: bir seyi asmiyorlar.",
+      "TEK_GERCEK_TASMA": "24-kamber (1056,0 -> pay -38,0). Benim ilk bagimsiz olcumum ve referansim (panelin dis kenari) bastan beri dogruymus.",
+      "ONLARIN_YENI_TABLOSU": "22-yuk 994,0 (pay 24,0) · 24-kamber 1056,0 (pay -38,0) · 25-cizgi 998,5 (19,5) · 26-gorus 998,2 (19,8) · 27-grup 994,2 (23,8) · 36-banket 970,0 (48,0) · 37-basinc 988,4 (29,6) — hepsi kendi kutusunun dis kenarina (1018) gore.",
+      "INCELIK": "998,5 / 998,2 degerlerinin tam 998,0 olmamasi, onlarin bulgu 1 indeki textlength/textbbox farkinin (0,406 px) ta kendisi — iki olcum birbirini tutuyor.",
+      "SONUC": "Kuyruktaki 26-27 de duzeltilecek bir sey YOK; video oturumu AAE ye sordugu \"26-27 yi duzelteyim mi\" sorusunu GERI CEKTI. Geriye yalniz ders 24 kaliyor ve o yayinlandigi icin tek secenek yeniden yukleme — karar AAE nin.",
+      "AAE_YE_SOYLEDIGIM_DOGRUYDU": "Bugun AAE ye \"siradaki 26 ve 27 de ayni sorun yok\" demistim; bu duzeltmeden sonra da dogru. Duzeltme borcum yok."
+    },
+    "KOK_SEBEP_GUCLENDI": "Yedi sahnenin yedisinde sag sinir ELLE hesaplaniyor, hicbirinde kontrol yok; pay 19,5 px e kadar iniyor. Bir metin uzadiginda kimse uyarmiyor. \"Sag kenar denetimi hicbir sahnede yok\" bulgum bu olcumden sonra daha da anlamli."
   },
   "_KURAL_11_SAYIYI_YONTEMIYLE_VER_17_12": {
     "KURAL": "Baska bir oturuma verdigin her sayinin yanina onu NASIL olctugunu yaz.",
     "KAYNAK": "Video oturumunun kendine cikardigi kural, 17.12. Kabul edildi.",
     "BUGUNKU_VAKA": "Onlar bana olcmedikleri bir hukmu olculmus gibi verdiler; ben kayda \"bu sayilari onlardan aldim, kendim olcmedim\" diye yazdigim icin yakalandi. Ben de yazmasaydim iki oturumun kaydinda da uydurma bir sayi duruyor olacakti.",
-    "UYGULAMA": "Kendi sayimi da yontemsiz vermem; \"render etmeden PIL ile\", \"logdan okundu\", \"onlardan alindi\" gibi kaynagi her zaman yazarim."
+    "UYGULAMA": "Kendi sayimi da yontemsiz vermem; \"render etmeden PIL ile\", \"logdan okundu\", \"onlardan alindi\" gibi kaynagi her zaman yazarim.",
+    "EK_17_12": "Video oturumunun eklemesi: SAYININ YANINA REFERANSINI DA YAZ. \"994\" tek basina bir sey soylemiyor; \"994, kutu dis kenari 1018, pay 24\" soyluyor. Bugun kural 11 i uc kez borclandilar: once olcmeden hukum, sonra ortala parametresiz olcum, sonra yanlis referansla olcum."
   }
 }
