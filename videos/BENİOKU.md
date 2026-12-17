@@ -37,6 +37,43 @@ Listede olmayan her an 3B sahneden gelir. `scripts/kurgu.py` bunu
 tek bir kaynak videoda birleştirir, `make_training_video.sh`
 kaplamaları onun üstüne basar.
 
+## AAE'nin seçtiği düzen: giriş + kapanış (17 Aralık)
+
+Gerçek çekim **yalnız girişte ve kapanışta**, ölçümlü kısım 3B
+kalıyor. Sebep: hiçbir gerçek kare bir iddiaya kanıt gibi
+durmasın. Atmosferi gerçek görüntü verir, sayıyı 3B taşır.
+
+55 saniyelik bir derste fazlar 4, 12, 20, 28, 36, 45'te başlıyor.
+Buna göre standart yerleşim:
+
+```yaml
+cekimler:
+  - { t: 0,  sure: 4, dosya: videos/giris.mp4,   basla: 0,  kunye: "..." }
+  - { t: 50, sure: 5, dosya: videos/kapanis.mp4, basla: 0,  kunye: "..." }
+```
+
+Neden tam bu iki aralık:
+
+- **0-4 sn**: başlık kartının olduğu yer. Henüz hiçbir faz
+  etiketi yok, yani hiçbir sayı gerçek görüntünün üstüne binmiyor.
+- **50-55 sn**: son faz 45'te başlıyor, kural paneli 5 saniye
+  okunuyor, sonra son 5 saniye gerçek yola çıkıyor. Adım yazısı
+  kaplama aşamasında basıldığı için kural **gerçek görüntünün
+  üstünde okunmaya devam ediyor**; kaybolan yalnız 3B panel.
+
+Toplam 9 / 55 saniye, yani %16 gerçek çekim.
+
+## DİKKAT: onaylanmış bir derse çekim eklemek
+
+`cekimler` eklemek ders dosyasını değiştirir, dolayısıyla
+`meta.json`'daki `yml_sha256` ile uyuşmaz ve **onay sürüklenmesi
+kontrolü uyarı verir** (sözleşme madde 6). Bu doğru davranış:
+onayladığın videodan farklı bir video yayına çıkıyor demektir.
+
+Doğrusu: onaylanmış dersi değiştirmek yerine yeni sürüm olarak
+üretip tekrar onaya sunmak, ya da çekimleri **yeni** derslerden
+itibaren kullanmak.
+
 ## Değişmeyen üç kural
 
 1. **Ses her zaman 3B sahneden gelir.** Klibin kendi sesi
