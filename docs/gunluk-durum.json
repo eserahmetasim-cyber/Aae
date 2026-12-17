@@ -689,6 +689,48 @@
     "NEDEN": "Kural 5 in ters yonu: orada YESIL yaniltiyordu (dogru sonuc, yanlis nesne), burada SIFIR yaniltiyor (kontrol bos yere sessiz kaliyor ve sessizlik 'sorun yok' diye okunuyor).",
     "ONLARIN_VAKASI": "16.12 ders 35 aktarim dogrulamasinda ayni deseni kullanmislar: ls-tree --name-only ... | grep -c '/$' -> 0 basmis ve kuyruk basligi altina yazilmis. Yanlis sonuca varmamislar cunku kuyrugu index.json dan okumuslar; ekranda duran 0 i fark etmeden gecmisler.",
     "BAGIMSIZ_OLCUMUM": "Ayni uc yolu kendi dalimdan kostum: grep -c '/$' -> 0 (YANLIS); ls-tree + tur==tree -> 35 (DOGRU); index.json -> 35 (uyusuyor). Ornek dogrulandi.",
-    "UYGULAMA": "Bir sayim 0 dondugunde once deseni, en az bir eslesme beklenen bir girdide sina; ancak ondan sonra bulgu diye yaz."
+    "UYGULAMA": "Bir sayim 0 dondugunde once deseni, en az bir eslesme beklenen bir girdide sina; ancak ondan sonra bulgu diye yaz.",
+    "EK_ORNEK_AYNI_GUN": {
+      "NE": "GitHub ::warning:: yi loga ##[warning] diye yaziyor.",
+      "ONLARIN_YASADIGI": "Video oturumunun ilk grepi ::warning:: aradi ve BOS dondu; sifira inansalar \"duzeltme calismamis\" diyeceklerdi.",
+      "BENIM_OLCUMUM": "::warning::Sistem denetimi -> 1 ama o betigin kendi echo satirinin log dokumu; ##[warning]Sistem denetimi -> 1, asil cikti.",
+      "DERS": "Burada hem kural 10 (sifir) hem kural 1 (baglam) ayni anda gerekiyordu."
+    }
+  },
+  "_DERS_25_YAYINLANDI_17_12": {
+    "YAYIN_AKISI": "BASARILI",
+    "KOSU": "50038065599 | schedule | success | 2026-12-17T11:04:34Z | sha 619017d (benim kural-10 commitim)",
+    "KAYIT": "25-cizgi | gqTCoHGkB5I | 2026-12-17T11:15:40+00:00",
+    "SAYIM": "yayinlanan 25, ders dosyasi 36, onayli klasor 36 (tur==tree ile, kural 10) -> kuyruk 11",
+    "VIDEO_HENUZ_ACIK_DEGIL": {
+      "OLCUM": "oEmbed -> 403 Forbidden",
+      "ARAC_SINANDI": "Ayni anda 6_KsldD4nRU (ders 24) ve jMCWis_EO10 (ders 23) -> 200 + baslik. Yani arac calisiyor, sorun derse ozel (kural 10).",
+      "SEBEP_LOGDAN": ">> Not: zamanli yayin icin gizlilik public -> private (publishAt sarti) | >> Gizlilik: private | >> Yayin: 18.12.2026 10:00 Istanbul (2026-12-18T07:00:00Z)",
+      "NEDEN": "Kosu 11:04Z = 14:04 Istanbul, 10:00 i gecmis -> sonraki_saat() hedefi yarina atti.",
+      "HUKUM": "BEKLENEN DAVRANIS, ARIZA DEGIL. Ders 24 de aynisini yasadi: dun 15:47 de yuklendi, bugun 07:00Z de acildi, 07:10 da 200 olctum.",
+      "VIDEO_OTURUMU": "Yayin kaydina girdi dediler, acik demediler — yanlis bir sey soylemediler ama eksik kaldi; 2. kontrolum yakaladi.",
+      "YARIN_SINAMASI": "18.12 07:10 UTC de gqTCoHGkB5I oEmbed ile 200 donmeli (>> Yayin saati 07:00Z). Hala 403 ise GERCEK BULGU, AAE ye haber."
+    }
+  },
+  "_LOG_DUZELTMESI_CANLI_17_12": {
+    "DURUM": "UCTAN UCA DOGRULANDI",
+    "LOGDAKI_SATIR": "##[warning]Sistem denetimi UYARI buldu (kod 1) — yukaridaki SONUC bolumune bak. Yayin devam ediyor.",
+    "ANLAMI": "Sabah \"kod 1 artik gecti diye damgalanmayacak\" demistim; canlida oyle oldu. Bilinen suruklenme (25-cizgi, acili parantez duzeltmesi) kod 1 uretti, yayin durmadi — _SOZLESME.md madde 6 nin istedigi davranis.",
+    "BIR_DAHA_SINAMA": "Log duzeltmesi canli dogrulandi, tekrar olculmeyecek."
+  },
+  "_HIZA_TUTARSIZLIGI_17_12": {
+    "KAYNAK": "Video oturumu, 17.12 (bulgu 2).",
+    "IDDIA": "Saga dayama yapan bes sahne ev standardi ic sag kenari (990) 2-4 px asiyor: kare_yuk3b (22), kare_kamber3b (24), kare_cizgi3b (25), kare_gorus3b (26), kare_grup3b (27).",
+    "BEN_DOGRULADIM": "Ofsetlerin varligi: pw - 24 -> 10 yerde, pw - 26 -> 2 yerde. \"Panelin sag ic kenari 990\" dort ayri yorumda ev standardi olarak yazili.",
+    "BEN_DOGRULAYAMADIM": "994,4 / 992,4 gibi tam piksel degerleri. px, py, pw bu sahne fonksiyonlarinin icinde tanimli degil, disaridan geliyor; statik okumayla kapatilamiyor. BU SAYILARI ONLARDAN ALIYORUM, KENDIM OLCMEDIM.",
+    "ETKI": "Panelin DISINA tasma yok (dis kenar 1018); ic hizayi 2-4 px asiyor -> gorsel hata degil, hiza tutarsizligi.",
+    "ZAMANLAMA": "22/24/25 cikti; 26-27 kuyrukta ve yayin aninda yeniden render edilecegi icin duzeltme onlara yetisir.",
+    "KARAR": "AAE nin. Video oturumu AAE ye bildirecegini yazdi; BU OTURUMDAN TEKRAR ACILMAZ. sahne3b.py ye dokunulmaz."
+  },
+  "_TEXTLENGTH_FARKI_17_12": {
+    "KAYNAK": "Video oturumu, 17.12 (bulgu 1).",
+    "NE": "textlength ADVANCE olcuyor, gercek sag kenari textbbox veriyor; aradaki fark bu yazi tipinde 0,406 px. Saga dayanan her yazi yarim piksel tasiyor.",
+    "ONLARIN_VAKASI": "Ders 37 de sag 990 a cekilince tasma kontrolu 100 bayrak verdi ve \"tasma +0\" yazdi (tam sinirda float); 988 e cekince temizlendi. Saga dayamada 2 px pay gerekiyor.",
+    "YAYIN_DALINDA": "textbbox HIC GECMIYOR (sayim 0) — duzeltme burada degil, onlarin ders 37 kapsaminda."
   }
 }
