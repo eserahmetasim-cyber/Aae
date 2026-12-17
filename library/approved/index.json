@@ -1,5 +1,5 @@
 {
-  "guncelleme": "2026-12-17T11:18:33+00:00",
+  "guncelleme": "2026-12-17T20:07:54+00:00",
   "dersler": [
     {
       "klasor": "01-acil-fren",
@@ -323,6 +323,15 @@
       "video": "library/approved/36-banket/36-banket.mp4",
       "meta": "library/approved/36-banket/meta.json",
       "onay_tarihi": "2026-12-17T11:18:33+00:00",
+      "durum": "onaylandi"
+    },
+    {
+      "klasor": "37-basinc",
+      "ders_no": 37,
+      "baslik": "İki Kredi Kartı",
+      "video": "library/approved/37-basinc/37-basinc.mp4",
+      "meta": "library/approved/37-basinc/meta.json",
+      "onay_tarihi": "2026-12-17T20:07:54+00:00",
       "durum": "onaylandi"
     }
   ]

@@ -147,6 +147,15 @@ def main() -> None:
     if not ikili:
         print("  temiz.")
 
+    # CIKIS KODU. Bu satir yoktu: betik konu cakismasini bulup ekrana
+    # "!" ile basiyor ama her zaman 0 donuyordu. Ders 37'de tam bu
+    # yuzden yanildim - cikti uzundu, "tail" ile baktim, "!" satiri
+    # gorunmedi, cikis koduna guvenip "cakisma yok" dedim. Oysa
+    # sistem_kontrol.py ayni veriden kod 2 uretiyordu.
+    # Yalniz KONU cakismasi (!) durduruyor; "~" deginme ve dersler
+    # arasi "?" baslik benzerligi uyari olarak kaliyor.
+    return 2 if sorun else 0
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
