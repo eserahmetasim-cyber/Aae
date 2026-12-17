@@ -5157,6 +5157,17 @@ def kare_basinc3b(t):
     s2.yazi(d, (G / 2, 330), etiket, 40, ust_renk, ortala=True)
     s2.yazi(d, (G / 2, 404), aciklama, 28, (176, 182, 190), ortala=True)
 
+    # ROZET. Ders 35 ve 36'da var, burada yoktu - oysa bu derste daha
+    # da gerekli: sahne bir canlandirma, ekrandaki hicbir sayi bir
+    # calismadan gelmiyor, hepsi iki satir fizikten cikiyor. Rozet
+    # bunu soyluyor ki izleyici "bir yerden alinti" sanmasin.
+    rozet = "sahne canlandırma — dış kaynak yok, hepsi hesap"
+    fo = s2.font(24)
+    rw = d.textlength(rozet, font=fo)
+    d.rounded_rectangle([54, 1150, 54 + rw + 32, 1196], 10,
+                        fill=(0, 0, 0, 206), outline=(120, 130, 140), width=2)
+    s2.yazi(d, (70, 1154), rozet, 24, (176, 182, 190))
+
     # Yerlesim: sayilar USTTE iki satir, cizim ALTTA kadraj boyu. Ilk
     # denemede baslik ile varsayim satiri ayni satirdaydi ve ust uste
     # biniyordu; cizim de dar bir kutuya sikisip okunmuyordu.
