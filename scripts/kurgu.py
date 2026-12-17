@@ -89,6 +89,34 @@ def kacis(metin):
     return metin
 
 
+def en_boy(yol):
+    """Klibin GOSTERILEN en ve boyu (donme etiketi uygulanmis hali).
+
+    ffprobe'un width/height'i saklanan olcu; donme etiketi varsa
+    gosterilen olcu bunun tersi oluyor. Kirpma kaybini saklanan
+    olcuyle hesaplamak yanlis sonuc verir.
+    """
+    c = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0",
+         "-show_entries", "stream=width,height:side_data=rotation",
+         "-of", "default=nw=1", yol],
+        capture_output=True, text=True).stdout
+    d = {}
+    for satir in c.strip().splitlines():
+        if "=" in satir:
+            k, v = satir.split("=", 1)
+            d.setdefault(k, v)
+    try:
+        w, h = int(d["width"]), int(d["height"])
+    except (KeyError, ValueError):
+        return 0, 0
+    try:
+        don = abs(int(float(d.get("rotation", 0)))) % 180
+    except ValueError:
+        don = 0
+    return (h, w) if don == 90 else (w, h)
+
+
 def klip_hazirla(cekim, hedef, font):
     """Bir gercek klibi dersin bicimine getirir.
 
@@ -105,6 +133,26 @@ def klip_hazirla(cekim, hedef, font):
         raise SystemExit(
             "HATA: %s klibi %.1f sn, ama %.1f + %.1f isteniyor."
             % (dosya, sure_olc(dosya), basla, sur))
+
+    # DONDURME: telefon ve aksiyon kamerasi kayitlari cogu zaman
+    # yatay saklanip 90 derece donme etiketiyle dikey gosteriliyor.
+    # ffmpeg bunu kendisi uyguluyor (olculdu: 1920x1080 + rotation=90
+    # kaynak, ciktida icerik donmus ve HIC kirpilmamis). Elle duzeltme
+    # eklemek bu dosyalari TERS cevirirdi, o yuzden eklenmiyor.
+    #
+    # KIRPMA KAYBI: hedef 9:16. Yatay bir cekimde kaybedilen alan
+    # kucuk degil, olculdu: 16:9 kaynakta %68, 4:3'te %58, karede %44
+    # gidiyor. Dikey kaynakta kayip yok. Esigi gecince uyariyor,
+    # cunku bu sessizce yutulacak bir sey degil.
+    ew, eh = en_boy(dosya)
+    if ew and eh:
+        olcek = max(G / float(ew), Y / float(eh))
+        kalan = (G / (ew * olcek)) * (Y / (eh * olcek))
+        if kalan < 0.75:
+            print("   ! %s: %dx%d -> 9:16 kirpmasinda karenin %%%.0f'i "
+                  "atiliyor (kirp: %s)"
+                  % (os.path.basename(dosya), ew, eh,
+                     100 * (1 - kalan), cekim.get("kirp", "merkez")))
 
     kirp = str(cekim.get("kirp", "merkez"))
     y_kaydir = {"merkez": "(ih-oh)/2", "ust": "0", "alt": "ih-oh"}.get(kirp)

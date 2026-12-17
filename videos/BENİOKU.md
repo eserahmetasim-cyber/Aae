@@ -97,9 +97,30 @@ anlarında aynı mı (kesmeler zaman çizgisini kaydırmamış), ses 3B
 sahneden mi geliyor, ölçüler doğru mu. Her kontrolün yanında
 "bu kontrol bozuk girdide ötüyor mu" sınaması var.
 
-## Biçim
+## Biçim — DİKEY ÇEK
 
-Ne olursa olsun çalışır — kurgu.py 1080x1920 / 30 fps'e kendisi
-çevirir. Ama kırpma kaybı için: dikey (9:16) çekim en iyisi,
-yatay (16:9) çekimde kenarlar gider. Kask kamerası ve gidon
-kamerası iyi sonuç veriyor.
+Ne olursa olsun çalışır: kurgu.py her şeyi 1080x1920 / 30 fps'e
+çevirir, 24 fps'i de düzeltir. **Döndürme etiketi sorun değil** —
+telefon ve aksiyon kamerası kayıtları çoğu zaman yatay saklanıp
+90° etiketiyle dikey gösterilir; ölçtüm, doğru çıkıyor ve hiç
+kırpılmıyor.
+
+Asıl mesele kırpma kaybı. Hedef 9:16 olduğu için yatay çekimin
+büyük kısmı çöpe gidiyor (hesaplandı):
+
+| kaynak | ölçek | atılan alan |
+|---|---|---|
+| dikey 9:16 (1080x1920) | 1,00 | **%0** |
+| dikey 4:5 (1080x1350) | 1,42 | %30 |
+| kare 1:1 | 1,78 | %44 |
+| yatay 4:3 (1440x1080) | 1,78 | %58 |
+| yatay 16:9 (1920x1080) | 1,78 | **%68** |
+
+Yani 16:9 çektiysen karenin üçte ikisi gidiyor; motor kadrajın
+ortasında değilse kaybolabilir. kurgu.py kayıp %25'i geçince
+uyarı basıyor, sessizce yutmuyor.
+
+**Öneri:** telefonu dik tut, ya da aksiyon kamerasını dikey moda
+al. Kask kamerası ve gidon kamerası iyi sonuç veriyor. Yatay
+çekmek zorundaysan `kirp: ust|merkez|alt` ile hangi şeridin
+kalacağını seçebilirsin.
