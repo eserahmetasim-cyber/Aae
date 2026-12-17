@@ -4982,7 +4982,12 @@ BAS_NOKTA = {
     # yani kaynagi olmayan bir sayiydi. Kredi karti zaten ekranda
     # cizili ve olculu: 2,5 barda on+arka 98,1 cm2 = 2,12 kart.
     "avuc":  ("İKİ KREDİ KARTI KADAR YER", "alan = yük / basınç", None,
-              "ön + arka toplam 98 cm² · kart 46 cm²"),
+              # "2,5 barda" SART: bu fazda basinc 1,65 ile 2,88 arasinda
+              # salinarak alanin nasil buyuyup kuculdugunu gosteriyor,
+              # yani ekrandaki anlik toplam 85 ile 148 cm2 arasi. Sabit
+              # "98 cm2" notu hangi basinca ait oldugunu soylemeden
+              # yazilinca ekrandaki sayiyla celisiyordu.
+              "2,5 barda ön + arka 98 cm² · kart 46 cm²"),
     "dusuk": ("2,5 YERİNE 2,0 BAR", "alan tam %25 büyüyor", 2.0,
               "basınç %20 düştü · alan %25 büyüdü"),
     "sicak": ("SICAK LASTİK YÜKSEK GÖSTERİR", "5°C'de 2,5 → 45°C'de 3,00",
