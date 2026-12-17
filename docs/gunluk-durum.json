@@ -641,5 +641,45 @@
     "KANIT": "_SOZLESME.md +31 satir (9eadbc9..214a187 diffinde).",
     "ICERIK": "Mekanik duzeltmeler onay_tarihi yenilemesi gerektirmez ama sessiz kalamaz (::warning::, yayin devam eder); yalniz cakisma (kod 2) durdurur.",
     "KAYNAK": "AAE nin \"uyariyla devam etsin\" karari — 16.12 de video oturumu iletti, 17.12 de AAE bana da dogrudan onayladi."
+  },
+  "_LOG_TUZAGI_KAPANDI_17_12": {
+    "DURUM": "KAPANDI",
+    "KAPATIR": "_SURUKLENME_AKTARILDI_17_12 / LOG_DUZELTMESI_GECMEDI",
+    "ISARET": "yayin dalinda grep -c 'Sistem denetimi gecti' -> 0 (sabah 1 idi). Yayin dali b4a5f3b.",
+    "BAGLAM_OKUNDU": "Satir 247-251: kod 0 -> ::notice::Sistem denetimi temiz; aksi halde -> ::warning::Sistem denetimi UYARI buldu (kod $KOD) ... Yayin devam ediyor. Kod 2 hala 236-237 de durduruyor.",
+    "INCELIK": "Duzeltmeyi anlatan yorum satiri once eski metni AYNEN alintiliyordu; oyle kalsa benim isaretim hic kapanmayacakti. Video oturumu alintiyi kaldirdi.",
+    "ISIM_KAYBOLMADI": "git merge-base --is-ancestor a0a9930 origin/claude/friday-video-prep-vbqyxy -> ata. Sabahki kaydim yayin dalinda duruyor.",
+    "URETIM_DALI": "Uretim dalinda (3a0bfcf) sayim hala 1 — TAKIP EDILMEYECEK, cunku gunluk kosu varsayilan daldan (yayin dali) calisiyor.",
+    "BUNDAN_SONRA": "Logda ::warning::Sistem denetimi UYARI gorursen sistem_kontrol un SONUC bolumunu oku. Iki aktarim isareti de (onay_suruklenmesi, Sistem denetimi gecti) hedefine ulasti, artik izlenmiyor."
+  },
+  "_KURAL_9_COMMIT_SONRASI_OKU_17_12": {
+    "KURAL": "Commit in basarili donmesi, duzenlemenin commit e girdigi anlamina gelmez — commit sonrasi HEAD den oku.",
+    "KAYNAK": "Video oturumunun onerisi, 17.12. Kabul edildi. Kural 8 in (soylemis olmak yapmis olmak degil) kardesi.",
+    "ONLARIN_VAKASI": "312017d: worktree de git checkout <dal> -- dosya dosyayi staged ediyor; sonradan duzenleyip git add etmeden commit edince staged hal gidiyor. Komut hatasiz dondu, push basarili oldu, degisiklik yoktu. Uzaktan git show ile yakalandi.",
+    "UYGULAMA": "Durum dosyasi her commit ten sonra git show HEAD:docs/gunluk-durum.json ile geri okunur."
+  },
+  "_YANLIS_ALARM_GREP_DESENI_17_12": {
+    "NE_OLDU": "git ls-tree --name-only ... library/approved/ | grep -c '^library/approved/25-cizgi/' -> 0 dondu; bir an 'ders 25 onaysiz, yayin kapida duracak' diye okudum.",
+    "SEBEP": "ls-tree ozyinelemesiz listede girdiyi SONUNDA EGIK CIZGI OLMADAN yaziyor; desenimdeki / yuzunden eslesme yok.",
+    "DOGRUSU": "25-cizgi onayli klasorler arasinda VAR (01...35 hepsi orada).",
+    "DERS": "Grep deseninin kendisi de bir olcum aracidir, o da sinanmali. Kural 1 in altina.",
+    "YAKALANDI": "Rapor edilmeden once, ikinci olcumle."
+  },
+  "_SIRADAKI_25_CIZGI_17_12": {
+    "SIRADAKI": "25-cizgi (kayitta olmayan ilk ders)",
+    "ONAY": "library/approved/25-cizgi VAR",
+    "KAPI_OLCUMU": "PyYAML ile: youtube.baslik 54 karakter, youtube.aciklama 2568 karakter, acili parantez YOK, kontrol karakteri YOK.",
+    "BASLIK": "Virajin Cizgisi: Yaricapi Sen Secersin | Yol Okulu #25",
+    "KUYRUK": 11,
+    "BUGUNUN_KOSUSU": "08:04 itibariyla henuz yok (son kosu 16.12 15:29). Cron saat garantisi yok, bilinen davranis.",
+    "BEKLENEN": "Kosu yayin dali basini (b4a5f3b) kullanacak: hem log duzeltmesi hem sinema.py iceride. Ders 25 te kod 1 (bilinen suruklenme) BEKLENEN; artik ::warning:: olarak gorunecek, gecti diye degil.",
+    "DIKIS": "Ders 25 sinema katmanli ILK ders. Dogrulama: ders 24 yayin kaydi 25c5620 = 16.12 15:47:37, sinema.py 214a187 = 16.12 16:07:54."
+  },
+  "_KURGU_HATTI_17_12": {
+    "NE": "scripts/kurgu.py — gercek cekim + 3B sahneyi kesmeli tek videoda birlestiren kurgu hatti (AAE istedi).",
+    "NEREDE": "Yalniz uretim dalinda. YAYIN HATTINDA YOK.",
+    "ETKI": "Ders dosyasinda cekimler: listesi yoksa devreye girmiyor; 36 dersin hicbirinde yok, yayin akisi etkilenmedi.",
+    "BEKLEYEN": "Goruntu kaynagi. Pexels/Pixabay hostlari acilmis ama AAE API anahtari vermedi. Kendi cekimi ya da anahtarsiz kaynak bekleniyor.",
+    "BENIM_TUTUMUM": "Bu oturumdan AAE ye ayri bir is olarak acilmaz; video oturumu kendi turunda yazdi. Anahtar istenmez."
   }
 }
