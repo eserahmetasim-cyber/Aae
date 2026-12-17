@@ -604,5 +604,42 @@
     "olculenler": "yayinlanan 23; siradaki content/dersler/24-kamber.yml; library/approved/24-kamber/ VAR; kuyruk 11 ders; scripts/lesson.py kapisi yayin dalinda duruyor (invalidDescription x2); son kosular: 16.12 schedule FAILURE (bugunku ariza, kok nedeni bulundu ve duzeltildi), 14.12 success, 13.12 success.",
     "DERS_24_ACILI_PARANTEZ_KONTROLU": "Dosya genelinde grep '<' '>' buluyor AMA BULGU DEGIL - kural 1, baglami okudum: satir 9-10 YAML YORUMU, satir 161-162 ise instagram caption'i (satir 153 'instagram:' altinda). Kapinin baktigi alanlar TEMIZ: youtube.baslik 42 karakter, youtube.aciklama 2316 karakter, ikisinde de acili parantez YOK. Instagram caption'i zaten hic yayinlanmiyor (iki kilit, _INSTAGRAM_ACILI_PARANTEZ_16_12). Yani yarinki kosu bu yuzden dusmez.",
     "beklenen": "17.12 07:10 UTC tetigi: yayinlanan 24 (24-kamber) ve kosu success olmali. Log yine 'Sistem denetimi gecti (kod N)' diyecek - duzeltme ders 35 aktarimini bekliyor, beklenen bu, bulgu degil."
+  },
+  "_DERS_24_YAYINLANDI_17_12": {
+    "DURUM": "DOGRULANDI",
+    "SOZ": "AAE ye 16.12 aksami \"yarin sabah 24. dersin yayinlandigini dogrulayacagim\" demistim.",
+    "KOSU": "49833202161 | schedule | success | 2026-12-16T15:29:01Z | sha 9eadbc9",
+    "KAYIT": "24-kamber | video 6_KsldD4nRU | 2026-12-16T15:47:37+00:00",
+    "OEMBED": "http 200, baslik \"Kamber: Virajin Yana Egimi | Yol Okulu #24 #Shorts\" -> herkese acik",
+    "NOT": "16.12 00:32 kosusu invalidDescription ile dusmustu; ayni gunun ikinci slotu gecti. Cron saat garantisi yok, bilinen davranis."
+  },
+  "_SURUKLENME_AKTARILDI_17_12": {
+    "DURUM": "MEKANIZMA YAYIN HATTINDA",
+    "ISARET": "git show origin/claude/friday-video-prep-vbqyxy:scripts/sistem_kontrol.py | grep -c \"onay_suruklenmesi\" -> 3 (16.12 de 0 idi, esik 2)",
+    "ANLAMI": "Bugunku kosudan itibaren onay suruklenmesi gunluk yayinda olculuyor.",
+    "LOG_DUZELTMESI_GECMEDI": {
+      "YAYIN_DALI": "gunluk-yayin.yml satir 239 HALA kosulsuz: echo \"::notice::Sistem denetimi gecti (kod $KOD).\"",
+      "URETIM_DALI": "e4990dd, satir 239-244 te koda gore notice/warning/error duzeltmesi var",
+      "KANIT": "Is akisi dosyasi 9eadbc9..214a187 diffinde hic yok.",
+      "SONUC": "Kontrol geldi, raporlamasi kalmis. Kod 1 (suruklenme) uretildiginde log onu \"gecti\" diye damgalar — 16.12 de bulunan tuzagin ta kendisi. Artik etkisi var, cunku kontrol calisiyor.",
+      "COZUM_ISARETI": "grep -c 'Sistem denetimi gecti' yayin dalinda 0 olunca kapanir.",
+      "BILDIRILDI": "Video oturumuna 17.12 de tek not gonderildi. Is akisi onlarin, bu oturumdan degistirilmez."
+    },
+    "BILINEN_IKI_SURUKLENME": "24-kamber ve 25-cizgi (acili parantez duzeltmesi). Bugun ders 25 yayinlanirken kod 1 BEKLENEN davranistir, bulgu degil."
+  },
+  "_GORUNUM_DIKISI_BUGUN_17_12": {
+    "DUZELTIR": "_GORUNUM_DEGISIKLIGI_16_12",
+    "YANLIS_SOYLEDIGIM": "16.12 de AAE ye \"dikis ~28 Aralik, ders 35\" dedim. Yanlis cikti.",
+    "DOGRUSU": "scripts/sinema.py artik YAYIN DALINDA (214a187). sahne3b.py 10519-10544 (main icinde) katmani ders adina bakmadan render dongusune uyguluyor.",
+    "KODUN_KENDI_NOTU": "\"35 sahnenin hepsi bu dongunun icinden geciyor; gorunus degisikligi buraya konunca butun seriye birden uygulaniyor.\"",
+    "NEDEN_BUGUN": "Yayin akisi videoyu yayin aninda YENIDEN RENDER ediyor (adim 241), kutuphanedeki mp4 yuklenmiyor. Yani dikis bugunku ders 25 te dusuyor; 1-24 eski duz gorunumde kaldi.",
+    "KAPATMA_ANAHTARI": "SINEMA=0 — var ama bu oturumdan konmaz.",
+    "NEDEN_KACIRDIM": "Olcumum 16.12 de dogruydu (sinema.py yayin dalinda yoktu) ama ertesi aksam aktarim indi. Kural 2: dogru bir olcumun bile son kullanma tarihi var."
+  },
+  "_SOZLESME_MADDE_6_AKTARILDI_17_12": {
+    "DURUM": "YAYIN DALINDA",
+    "KANIT": "_SOZLESME.md +31 satir (9eadbc9..214a187 diffinde).",
+    "ICERIK": "Mekanik duzeltmeler onay_tarihi yenilemesi gerektirmez ama sessiz kalamaz (::warning::, yayin devam eder); yalniz cakisma (kod 2) durdurur.",
+    "KAYNAK": "AAE nin \"uyariyla devam etsin\" karari — 16.12 de video oturumu iletti, 17.12 de AAE bana da dogrudan onayladi."
   }
 }
