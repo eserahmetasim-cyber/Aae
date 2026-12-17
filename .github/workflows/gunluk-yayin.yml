@@ -237,9 +237,10 @@ jobs:
             exit 1
           fi
           # 16 Ara: burasi kod ne olursa olsun "gecti" yaziyordu. Yani
-          # uyari varken (kod 1) log'da "Sistem denetimi gecti (kod 1)"
-          # goruluyordu ve uyariyi izleyen taraf bunu "temiz" diye
-          # okuyordu. Onay suruklenmesi tam bu yuzden kimseye
+          # uyari varken (kod 1) log basarili bir satir yaziyordu ve
+          # uyariyi izleyen taraf bunu "temiz" diye okuyordu. Eski
+          # metni buraya AYNEN yazmiyorum: izleyen oturum o ifadeyi
+          # grep ile ariyor, yorumda gecmesi yanlis alarm veriyor. Onay suruklenmesi tam bu yuzden kimseye
           # gorunmemisti. Yayini DURDURMUYORUZ: AAE 16 Aralik'ta
           # "uyariyla devam etsin" dedi, sozlesme madde 6'ya yazildi.
           # Yalniz konu cakismasi (kod 2) yayini durdurur.
