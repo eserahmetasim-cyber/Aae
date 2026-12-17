@@ -1,0 +1,13 @@
+⛔ ÖNCE BU: Bu oturumda inceleme isteği GÖNDERMEYECEKSİN. "İnceleme iste" / "İnceleme sürecini başlat" / "Request review" düğmelerinin hiçbirine basma, isteği hazırlama, onay kutusunu işaretleme. 22.11'de bir red geldi, ardından gerekçe okunmadan istek gönderildi ve 04.12'de ikinci red geldi. Tek görevin okumak ve getirmek.
+
+GÖREV: AdSense'te (adsense.google.com, hesap eserahmetasim@gmail.com, yayıncı pub-7223494011776010) sol menüden POLİTİKA MERKEZİ'ne gir — "Siteler" sayfasına değil.
+
+1. saemuhendislik.com satırında "İşlem" sütunundaki "Düzelt"e bas. Açılan "Sorun ayrıntıları" sayfasındaki metni harfi harfine yaz: politikanın adı, etkilenen sayfa adresleri, tarih.
+
+2. "Sorunu göster" sütunundaki simgeye bas — Google ihlalin yerini işaretlediği ekran görüntülerini veriyor. Ne gördüğünü anlat.
+
+3. "Durum" sütununda ne yazıyor? ("İnceleniyor" da bir cevaptır.)
+
+4. Politika merkezi boşsa "bulamadım" deme, "Politika merkezi boş" diye yaz — o da bir cevap.
+
+Hiçbir ayarı değiştirme, hiçbir düğmeye basma. Yalnız yaz.
