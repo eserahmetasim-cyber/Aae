@@ -5157,17 +5157,15 @@ def kare_basinc3b(t):
     s2.yazi(d, (G / 2, 330), etiket, 40, ust_renk, ortala=True)
     s2.yazi(d, (G / 2, 404), aciklama, 28, (176, 182, 190), ortala=True)
 
-    # ROZET. Ders 35 ve 36'da var, burada yoktu - oysa bu derste daha
-    # da gerekli: sahne bir canlandirma, ekrandaki hicbir sayi bir
-    # calismadan gelmiyor, hepsi iki satir fizikten cikiyor. Rozet
-    # bunu soyluyor ki izleyici "bir yerden alinti" sanmasin.
-    rozet = "sahne canlandırma — dış kaynak yok, hepsi hesap"
-    fo = s2.font(24)
-    rw = d.textlength(rozet, font=fo)
-    d.rounded_rectangle([54, 1150, 54 + rw + 32, 1196], 10,
-                        fill=(0, 0, 0, 206), outline=(120, 130, 140), width=2)
-    s2.yazi(d, (70, 1154), rozet, 24, (176, 182, 190))
-
+    # KAYNAK BILGISI PANEL BASLIGINDA, ROZET BANDINDA DEGIL.
+    # Once ders 35/36 gibi rozet bandina (y 1150-1196) koydum ve
+    # kareye bakinca gordum: o bant bu sahnede BOS DEGIL, motosiklet
+    # tam oradan geciyor, rozet govdenin ustunu kesiyordu. Olctum,
+    # baska temiz yer de yok: panel 806'da bitiyor, motor 840-1300
+    # arasini dolduruyor, 1300 sonrasi alt serit.
+    # Cozum: bilgiyi panel basligina aldim. "· HEPSİ HESAP" ile
+    # baslik 697 px'te bitiyor, bar sayisi 762'de basliyor - 65 px
+    # bosluk kaliyor, cakismiyor.
     # Yerlesim: sayilar USTTE iki satir, cizim ALTTA kadraj boyu. Ilk
     # denemede baslik ile varsayim satiri ayni satirdaydi ve ust uste
     # biniyordu; cizim de dar bir kutuya sikisip okunmuyordu.
@@ -5182,7 +5180,8 @@ def kare_basinc3b(t):
     # saga textlength ile dayanan her yazi yarim piksel tasiyor. 30 ile
     # 2 px pay birakildi; gozle fark edilmiyor, kontrol temiz geciyor.
     sag = px + pw - 30
-    s2.yazi(d, (px + 26, py + 14), "YERE DEĞEN YER · GERÇEK ÖLÇEK", 22,
+    s2.yazi(d, (px + 26, py + 14),
+            "YERE DEĞEN YER · GERÇEK ÖLÇEK · HEPSİ HESAP", 22,
             (150, 155, 162))
     metin = f"{bar:.2f}".replace(".", ",") + " bar"
     s2.yazi(d, (sag - d.textlength(metin, font=s2.font(48)), py + 6), metin,
