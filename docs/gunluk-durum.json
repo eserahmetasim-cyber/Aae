@@ -725,12 +725,43 @@
     "BEN_DOGRULAYAMADIM": "994,4 / 992,4 gibi tam piksel degerleri. px, py, pw bu sahne fonksiyonlarinin icinde tanimli degil, disaridan geliyor; statik okumayla kapatilamiyor. BU SAYILARI ONLARDAN ALIYORUM, KENDIM OLCMEDIM.",
     "ETKI": "Panelin DISINA tasma yok (dis kenar 1018); ic hizayi 2-4 px asiyor -> gorsel hata degil, hiza tutarsizligi.",
     "ZAMANLAMA": "22/24/25 cikti; 26-27 kuyrukta ve yayin aninda yeniden render edilecegi icin duzeltme onlara yetisir.",
-    "KARAR": "AAE nin. Video oturumu AAE ye bildirecegini yazdi; BU OTURUMDAN TEKRAR ACILMAZ. sahne3b.py ye dokunulmaz."
+    "KARAR": "AAE nin. Video oturumu AAE ye bildirecegini yazdi; BU OTURUMDAN TEKRAR ACILMAZ. sahne3b.py ye dokunulmaz.",
+    "DUZELTILDI_17_12": "Bu kayittaki \"gorsel hata degil\" hukmu DERS 24 ICIN YANLIS: panelin disina +38 px tasiyor ve gozle gorunuyor (\"AZAMI HIZ 51,8 km/h\" satirindaki h panel cizgisinin disinda). Diger dort sahne icin (22, 25, 26, 27) hukum dogru, hepsi panel icinde. Ayrinti: _TASMA_DERS_24_17_12."
   },
   "_TEXTLENGTH_FARKI_17_12": {
     "KAYNAK": "Video oturumu, 17.12 (bulgu 1).",
     "NE": "textlength ADVANCE olcuyor, gercek sag kenari textbbox veriyor; aradaki fark bu yazi tipinde 0,406 px. Saga dayanan her yazi yarim piksel tasiyor.",
     "ONLARIN_VAKASI": "Ders 37 de sag 990 a cekilince tasma kontrolu 100 bayrak verdi ve \"tasma +0\" yazdi (tam sinirda float); 988 e cekince temizlendi. Saga dayamada 2 px pay gerekiyor.",
     "YAYIN_DALINDA": "textbbox HIC GECMIYOR (sayim 0) — duzeltme burada degil, onlarin ders 37 kapsaminda."
+  },
+  "_TASMA_DERS_24_17_12": {
+    "DURUM": "GORUNUR TASMA — DOGRULANDI",
+    "NEREDE": "kare_kamber3b (sahne3b.py 5319-5433), ders 24 (24-kamber).",
+    "YONTEM": "Render ETMEDEN olctum: sahne_uret.py nin kullandigi ayni yazi tipiyle (/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf) PIL textlength hesabi. Bagimsiz yol (kural 3).",
+    "PANEL": "px, py, pw, ph = 62, 450, G - 124, 370 -> pw = 956, panel DIS sag kenari = 62 + 956 = 1018.",
+    "YERLESIM": "sx = px + 470 = 532; gx = sx + max(300.0, textlength(ad, 24) + 28) -> bes satirin hepsinde gx = 832. Deger yazilari 40 punto, SOLA DAYALI, sag sinir denetimi YOK.",
+    "OLCUM": {
+      "KAMBER": "genislik 81,3 -> sag 913,3 (ic)",
+      "YOLA GORE YATIS": "genislik 75,7 -> sag 907,7 (ic)",
+      "TUTUS PAYI": "genislik 95,7 -> sag 927,7 (ic)",
+      "FRENE KALAN": "genislik 95,7 -> sag 927,7 (ic)",
+      "AZAMI HIZ (51,8 km/h)": "genislik 224,0 -> sag 1056,0 -> PANEL DISINA +38,0 px"
+    },
+    "IKI_SAYI_AYNI_OLAY": "Video oturumunun \"+66\" sayisi 990 ev standardina gore; benim \"+38\" sayim panelin DIS kenarina (1018) gore. Ikisi de ayni tasmayi anlatiyor. 1056 degeri birebir tuttu.",
+    "HER_FAZDA_VAR": "Hiz degeri hep 9 karakter oldugu icin tasma videonun her fazinda var.",
+    "KOK_SEBEP": "sahne3b.py de min( 65 kez geciyor ama hepsi baska geometriler icin; panelin sag kenarina (px + pw, 1018, > 990) karsi TEK BIR if/assert YOK (hem dar hem genis desenle sinandi, kural 10). max(300.0, ...) kalibi YALNIZ bu sahnede (1 eslesme). Yani kalip yerel, denetimsizlik sistemik. Disiplin sadece ayri tasma*.py betiklerinde ve onlar ders 31 de basliyor.",
+    "ETKI": {
+      "DERS_24": "YAYINLANDI VE ACIK (6_KsldD4nRU, oEmbed 200). Yayin akisi videoyu yayin aninda render ettigi icin KODU DUZELTMEK YAYINLANMIS VIDEOYU DEGISTIRMEZ; yalniz yeniden yukleme degistirir — o da AAE nin karari.",
+      "DERS_25_26_27": "+4 ile +8,5 arasi, PANEL ICINDE. 26-27 henuz yayinlanmadi, duzeltme onlara YETISIR."
+    },
+    "VIDEO_OTURUMU_GERI_ALDI": "Ilk bildirimlerindeki \"992-994, panel icinde, gorsel hata degil\" cumlesinin ikinci yarisini olcmemislerdi; px/pw satirini yalniz iki sahnede gormusler, kalan ucu icin yine de hukum yazmislar. Kendileri geri aldi ve yeniden olctu.",
+    "KARAR": "AAE nin. Video oturumu 17.12 de AAE ye yazdigini bildirdi; BU OTURUMDAN AYNI SORU IKINCI KEZ SORULMAZ. sahne3b.py ye dokunulmaz, ders 24 yeniden yukleme tetiklenmez.",
+    "YARIN_BAK": "18.12 kontrolunde AAE karar vermis mi diye bak; haberi hic yoksa BIR KEZ soyle."
+  },
+  "_KURAL_11_SAYIYI_YONTEMIYLE_VER_17_12": {
+    "KURAL": "Baska bir oturuma verdigin her sayinin yanina onu NASIL olctugunu yaz.",
+    "KAYNAK": "Video oturumunun kendine cikardigi kural, 17.12. Kabul edildi.",
+    "BUGUNKU_VAKA": "Onlar bana olcmedikleri bir hukmu olculmus gibi verdiler; ben kayda \"bu sayilari onlardan aldim, kendim olcmedim\" diye yazdigim icin yakalandi. Ben de yazmasaydim iki oturumun kaydinda da uydurma bir sayi duruyor olacakti.",
+    "UYGULAMA": "Kendi sayimi da yontemsiz vermem; \"render etmeden PIL ile\", \"logdan okundu\", \"onlardan alindi\" gibi kaynagi her zaman yazarim."
   }
 }
