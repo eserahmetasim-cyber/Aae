@@ -4978,7 +4978,11 @@ def bas_donustur(bar, t1, t2):
 
 
 BAS_NOKTA = {
-    "avuc":  ("İKİ AVUÇ KADAR YER", "alan = yük / basınç", None, ""),
+    # "iki avuc kadar" diye yazmistim: avuc ici alanini HIC OLCMEDIM,
+    # yani kaynagi olmayan bir sayiydi. Kredi karti zaten ekranda
+    # cizili ve olculu: 2,5 barda on+arka 98,1 cm2 = 2,12 kart.
+    "avuc":  ("İKİ KREDİ KARTI KADAR YER", "alan = yük / basınç", None,
+              "ön + arka toplam 98 cm² · kart 46 cm²"),
     "dusuk": ("2,5 YERİNE 2,0 BAR", "alan tam %25 büyüyor", 2.0,
               "basınç %20 düştü · alan %25 büyüdü"),
     "sicak": ("SICAK LASTİK YÜKSEK GÖSTERİR", "5°C'de 2,5 → 45°C'de 3,00",
@@ -5159,7 +5163,14 @@ def kare_basinc3b(t):
     px, py, pw, ph = 62, 450, G - 124, 356
     d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 212),
                         outline=(92, 102, 112), width=4)
-    sag = px + pw - 26
+    # 992 idi: saga dayali iki yazi panelin ic sag kenarini (ev
+    # standardi 990) asiyordu ve tasma37.py bunu 200 ornekte yakaladi.
+    # Bu sahne hic yayinlanmadigi icin hic olculmemisti.
+    # 28 de yetmedi: textlength ADVANCE olcer, textbbox ise son glifin
+    # gercek sag kenarini — aradaki fark bu yazi tipinde 0,406 px, yani
+    # saga textlength ile dayanan her yazi yarim piksel tasiyor. 30 ile
+    # 2 px pay birakildi; gozle fark edilmiyor, kontrol temiz geciyor.
+    sag = px + pw - 30
     s2.yazi(d, (px + 26, py + 14), "YERE DEĞEN YER · GERÇEK ÖLÇEK", 22,
             (150, 155, 162))
     metin = f"{bar:.2f}".replace(".", ",") + " bar"

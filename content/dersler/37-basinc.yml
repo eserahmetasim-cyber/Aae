@@ -1,0 +1,227 @@
+# Ders 37 · Lastik basıncı
+#
+# BU DERSTE DIŞ KAYNAK YOK — VE BU KASITLI.
+# Önceki derslerin çoğu bir çalışmanın sayısına dayanıyordu (VTTI,
+# Daniello, FARS/GES). Bu ders hiçbirine dayanmıyor, çünkü ihtiyacı
+# yok: ekrandaki her sayı iki satır fizikten ve KENDİ 3B modelimizden
+# ölçülen lastik genişliklerinden çıkıyor. Kendin de hesaplayabilirsin,
+# formüller ekranda.
+#
+# FORMÜL 1 — temas alanı:
+#     alan = yük / basınç          (ilk mertebe yaklaşımı)
+#   Lastik bir balon gibi davranır: içerideki basınç sabitse, yeri
+#   taşıyan tek şey temas alanıdır. Yük değişmiyorsa basınç düştükçe
+#   alan büyür. Kod: scripts/sahne3b.py · bas_alan()
+#
+# FORMÜL 2 — sıcaklıkla basınç (ideal gaz, sabit hacim):
+#     (P2 + 1,0) / (P1 + 1,0) = (T2 + 273,15) / (T1 + 273,15)
+#   Atmosfer 1,0 bar varsayıldı; manometre MUTLAK değil GÖREL okur,
+#   o yüzden +1,0 şart. Kod: bas_donustur()
+#
+# EKRANDAKİ HER SAYI, HESAPLA BİRLİKTE (hepsi doğrulandı):
+#   2,5 bar → aks başına 49,0 cm²   (125 kg × 9,81 / 2,5e5 × 1e4)
+#   ön + arka toplam .............. 98,1 cm² = 2,12 kredi kartı
+#   kredi kartı ................... 8,56 × 5,398 = 46,2 cm² (ISO/IEC 7810)
+#   2,0 bar → 61,3 cm²; basınç %20 düştü, alan tam %25 büyüdü
+#       (1/0,8 = 1,25 — tesadüf değil, formülün kendisi)
+#   5 °C'de 2,5 bar → 45 °C'de 3,003 bar  (ekranda 3,00)
+#   45 °C'de 2,5 bar → 5 °C'de 2,060 bar  (ekranda 2,06)
+#       hedefin 0,440 bar altı · alan %21,4 fazla
+#   25 °C'de 2,5 bar → 0 °C'de 2,207 bar  (ekranda 2,21)
+#       sen hiçbir şey yapmadan 0,293 bar gitti
+#   Doğrulama betiği: scripts/olcum/tasma37.py
+#
+# DÜZELTTİĞİM BİR ŞEY: sahne ilk yazıldığında birinci faz "İKİ AVUÇ
+# KADAR YER" diyordu. Avuç içi alanını hiç ölçmedim; kaynağı olmayan
+# bir sayıydı. Kredi kartı zaten ekranda çizili ve ölçülü (ISO
+# standardı), öyle değiştirdim: 98,1 / 46,2 = 2,12 kart.
+#
+# NE İDDİA ETMİYORUM:
+#   1. "2,5 bar doğru basınçtır" DEMİYORUM. 2,5 yalnız bu dersin
+#      referans sayısı; doğru değer motosikletinin el kitabında ve
+#      yüke göre değişir (ders 22). Ekranda da varsayım diye yazıyor.
+#   2. 250 kg ve 50/50 ağırlık dağılımı VARSAYIM. İkisi de ekranda.
+#      Senin motorunda farklıdır; oranlar yine aynı yönde çalışır.
+#   3. "alan = yük / basınç" ilk mertebe bir yaklaşım. Lastik karkası
+#      da yük taşır, yani gerçek alan bundan biraz küçüktür. Dersin
+#      söylediği şey mutlak cm² değil, DEĞİŞİMİN YÖNÜ ve ORANI.
+#   4. Düşük basıncın kaza riskini kaç kat artırdığına dair bir sayı
+#      SÖYLEMİYORUM. Elimde o ölçüm yok. Ders yalnız fiziği gösteriyor.
+#   5. Sıcaklık hesabı havanın kuru ve hacmin sabit olduğunu varsayar.
+#
+# ÖNCEKİ DERSLERLE İLİŞKİSİ:
+#   Ders 09 (T-CLOCS) binmeden önceki kontrol listesini veriyor,
+#   lastiği de anıyor ama basıncı ölçmüyor. Ders 22 (yük) ağırlık
+#   dağılımını, ders 23 (tutuş dairesi) sürtünme bütçesini anlatıyor.
+#   Bu ders o bütçenin ZEMİNİNİ ölçüyor: bütçe ne kadar alandan
+#   geçiyor ve o alan sen fark etmeden nasıl değişiyor.
+#   "Lastik basıncı" bugüne kadar hiçbir derste geçmedi.
+
+ders_no: 37
+slug: basinc
+baslik: "İki Kredi Kartı"
+alt_baslik: "Bütün sürüşün bu kadar yere değiyor"
+seri: "MOTOSİKLET YOL OKULU"
+surum: 1
+
+# NOT: asagidaki bos "kaynak" HAM VIDEO YOLUDUR, bibliyografya degil.
+# Bu dersin kaynagi yukaridaki yorum blogunda; sahne cizimle uretiliyor.
+kaynak: ""
+
+# GERCEK CEKIM: bu ders cekimli yayinlanacak. Cekim dosyasi geldiginde
+# asagidaki 'cekimler' listesi acilacak (videos/BENIOKU.md'deki yerlesim:
+# giris 0-4 sn, kapanis 50-55 sn). Dosya olmadan render cekimsiz calisir,
+# davranis degismez — scripts/make_training_video.sh kancasi 'cekimler'
+# yoksa kurgu adimini atliyor.
+# cekimler:
+#   - t: 0
+#     sure: 4
+#     dosya: videos/<giris>.mp4
+#     kunye: "çekim: AAE"
+#   - t: 50
+#     sure: 5
+#     dosya: videos/<kapanis>.mp4
+#     kunye: "çekim: AAE"
+
+sahne: basinc
+boyut: 3
+kamera: takip
+gunduz: true
+baslangic: 0
+sure: 55
+kaynak_ses: 0.012
+muzik: assets/muzik/aae_yol.mp3
+muzik_ses: 0.36
+sahne_fazlari: "4:avuc, 12:dusuk, 20:sicak, 28:tuzak, 36:kis, 45:kural"
+kapanis: "Soğukken ölç"
+
+adimlar:
+  - t: 4
+    sure: 8
+    metin: "1 · Yere değen yer: ön + arka 98 cm² — iki kredi kartı"
+  - t: 12
+    sure: 8
+    metin: "2 · 2,5 yerine 2,0 bar: basınç %20 düştü, alan %25 büyüdü"
+  - t: 20
+    sure: 8
+    metin: "3 · Sıcak lastik yüksek gösterir: 5°C'de 2,5 → 45°C'de 3,00"
+  - t: 28
+    sure: 8
+    metin: "4 · Sıcakken ayarlarsan soğuyunca 2,06 kalırsın"
+  - t: 36
+    sure: 9
+    metin: "5 · Kış sabahı 0,29 bar alır — sen hiçbir şey yapmadan"
+  - t: 45
+    sure: 10
+    metin: "6 · Soğukken ölç, el kitabındaki değere ayarla"
+
+youtube:
+  baslik: "İki Kredi Kartı: Lastik Basıncı Neyi Değiştirir | Yol Okulu #37"
+  aciklama: |
+    Frenin, viraj tutuşun, kaçınma manevran — hepsi yere değen iki
+    küçük lekeden geçiyor. Bu ders o lekenin ne kadar olduğunu ve sen
+    fark etmeden nasıl değiştiğini ölçüyor.
+
+    BU DERSTE DIŞ KAYNAK YOK, VE BU KASITLI. Önceki derslerin çoğu
+    bir çalışmanın verisine dayanıyordu. Bu ders iki satır fiziğe
+    dayanıyor; kendin de hesaplayabilirsin, formüller ekranda.
+
+    FORMÜL 1 — temas alanı:
+    alan = yük / basınç
+    Lastik balon gibi davranır. Yük değişmiyorsa, basınç düştükçe
+    yere değen alan büyür.
+
+    FORMÜL 2 — sıcaklıkla basınç (ideal gaz, sabit hacim):
+    (P2 + 1,0) / (P1 + 1,0) = (T2 + 273,15) / (T1 + 273,15)
+    Artı 1,0 şart, çünkü manometre mutlak değil görel okur.
+
+    EKRANDAKİ SAYILAR (varsayım: 250 kg, 50/50, atmosfer 1,0 bar):
+    · 2,5 bar ... aks başına 49,0 cm²
+    · ön + arka toplam ... 98,1 cm² — bir kredi kartı 46,2 cm²,
+      yani 2,12 kart. Bütün sürüşün bu kadar yere değiyor.
+    · 2,0 bar ... 61,3 cm². Basınç yüzde 20 düştü, alan tam yüzde 25
+      büyüdü. Tesadüf değil: 1 bölü 0,8 eşittir 1,25.
+    · 5 derecede 2,5 bar, 45 derecede 3,00 bar gösterir. Aynı hava,
+      sadece ısındı.
+    · Sıcakken 2,5'e ayarlarsan, soğuyunca 2,06 kalırsın: hedefin
+      0,44 bar altı, alan yüzde 21 fazla.
+    · 25 derecede 2,5 bar, 0 derecelik kış sabahında 2,21 gösterir.
+      Sen hiçbir şey yapmadan 0,29 bar gitti.
+
+    BİR DÜZELTME: bu sahnenin ilk hâlinde birinci faz "iki avuç kadar
+    yer" diyordu. Avuç içi alanını hiç ölçmedim, yani kaynağı olmayan
+    bir sayıydı. Kredi kartı zaten ekranda çizili ve ölçüsü standart
+    (ISO/IEC 7810: 8,56 x 5,398 cm), öyle değiştirdim.
+
+    NE İDDİA ETMİYORUM:
+    · "2,5 bar doğru basınçtır" demiyorum. 2,5 bu dersin referans
+      sayısı. Doğru değer el kitabında yazar ve yüke göre değişir.
+    · 250 kg ve 50/50 dağılım varsayım; ikisi de ekranda yazıyor.
+    · alan = yük / basınç ilk mertebe bir yaklaşım. Lastik karkası da
+      yük taşır, gerçek alan biraz daha küçüktür. Dersin söylediği
+      mutlak santimetrekare değil, değişimin yönü ve oranı.
+    · Düşük basıncın kaza riskini kaç kat artırdığına dair bir sayı
+      söylemiyorum. Elimde o ölçüm yok.
+
+    NE YAPACAKSIN: soğukken ölç. Sürdükten sonra değil, sabah
+    çıkmadan. El kitabındaki değere ayarla; yüklüyken arkayı artır
+    (ders 22). Kış girerken bir daha bak, çünkü hava soğudukça
+    manometre sen hiçbir şey yapmadan düşer.
+
+    İLGİLİ DERSLER: ders 09 binmeden önceki kontrol (T-CLOCS),
+    ders 22 motosikleti yüklemek, ders 23 tutuş dairesi. Bu ders o
+    tutuş bütçesinin zeminini ölçüyor.
+
+    Bu seri rakam uydurmaz. Formülü ekranda gösterir, varsayımını
+    yazar, elinde olmayan ölçümü varmış gibi sunmaz.
+
+    #motosiklet #motosikletsurusu #trafikguvenligi #lastik
+  etiketler:
+    - motosiklet
+    - motosikletsurusu
+    - trafikguvenligi
+    - lastik
+    - lastikbasinci
+    - surusteknikleri
+    - motosikletegitimi
+    - yololkulu
+    - yolguvenligi
+
+instagram:
+  caption: |
+    İKİ KREDİ KARTI
+
+    Frenin, viraj tutuşun, kaçınman — hepsi yere değen iki küçük
+    lekeden geçiyor. O leke ne kadar?
+
+    Varsayım: 250 kg, 50/50 dağılım, atmosfer 1,0 bar. Formül:
+    alan = yük / basınç.
+
+    2,5 bar → aks başına 49,0 cm²
+    ön + arka toplam → 98,1 cm²
+    kredi kartı → 46,2 cm²
+    yani 2,12 kart. Bütün sürüşün bu kadar yere değiyor.
+
+    2,5 yerine 2,0 bar olursa: basınç %20 düştü, alan tam %25 büyüdü.
+    1 / 0,8 = 1,25. Tesadüf değil, formülün kendisi.
+
+    SICAKLIK SENİ KANDIRIR. İdeal gaz, sabit hacim:
+    5°C'de 2,5 bar → 45°C'de 3,00 gösterir. Aynı hava, sadece ısındı.
+    Sıcakken 2,5'e ayarlarsan → soğuyunca 2,06 kalırsın. Hedefin
+    0,44 bar altı, alan %21 fazla.
+    25°C'de 2,5 bar → 0°C kış sabahında 2,21. Sen hiçbir şey
+    yapmadan 0,29 bar gitti.
+
+    BİR DÜZELTME: bu sahnenin ilk hâli "iki avuç kadar" diyordu.
+    Avuç içi alanını hiç ölçmedim — kaynağı olmayan bir sayıydı.
+    Kredi kartı ölçüsü standart (ISO 7810), öyle değiştirdim.
+
+    Ne iddia etmiyorum: "2,5 bar doğrudur" demiyorum, doğru değer el
+    kitabında. Düşük basıncın kaza riskini kaç kat artırdığına dair
+    bir sayım da yok.
+
+    Soğukken ölç.
+
+    #motosiklet #motosikletsurusu #trafikguvenligi #lastik
+    #lastikbasinci #surusteknikleri #motosikletegitimi #yololkulu
+    #yolguvenligi #motosikletguvenligi #motorcycle #ridesafe
