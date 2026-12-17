@@ -1,0 +1,215 @@
+# Ders 36 · Kenarda ne var
+#
+# TEK BİRİNCİL KAYNAK — tam metin indirildi (150 sayfa) ve okundu:
+#   Daniello, Allison Louise — "Injury Mechanisms in Roadside Motorcycle
+#   Collisions". Virginia Tech doktora tezi, 25 Mart 2013.
+#   Danışman: Hampton C. Gabler.
+#   https://vtechworks.lib.vt.edu/items/c7b13626-7b7c-4ad8-ade2-1f3a05ca2141
+#
+# TABLO 4.1 (FARS + GES, 2004-2008) — ekrandaki her satır buradan,
+# paydasıyla birlikte:
+#     ağaç             1.178 /   4.001 = %29,4
+#     tabela / direk   1.191 /   5.424 = %22,0
+#     bariyer          1.078 /   7.448 = %14,5
+#     beton bariyer      246 /   2.978 =  %8,3
+#     devrilme (yer)   4.219 / 209.415 =  %2,0
+#   Şekil 4.1, yere göre kaç kat: ağaç 14,6 · tabela/direk 10,9 ·
+#   bariyer 7,2 · beton bariyer 4,1.
+#   BEŞ ORANIN BEŞİNİ DE KENDİ PAYDASINDAN BÖLÜP DOĞRULADIM, tutuyor.
+#   Ölçüm betiği: scripts/olcum/tasma36.py yanında sahnede de kontrol
+#   var; uyuşmayan satır 0.
+#
+# TEZİN KENDİ CÜMLELERİ:
+#   "More motorcyclists are fatally injured each year in guardrail
+#    crashes than passengers of any other vehicle, while only
+#    accounting for three percent of the vehicle fleet."
+#   "Based on the most harmful event, collisions with guardrail were
+#    7 times more likely to be fatal than collisions with the ground."
+#   "the fatality risk of colliding with a guardrail or concrete
+#    barrier was significantly lower than that of a collision with the
+#    object they may be protecting, such as a tree or utility pole."
+#   → BARİYER KÖTÜ ADAM DEĞİL. Ders bunu saklamıyor, 4. fazda söylüyor.
+#
+# NEW JERSEY 2007-2011, 361 bariyer kazası (Tablo 6.4):
+#   %16,6 bariyere KAYARAK girmiş.
+#   Bariyere FIRLATILAN sürücüde ciddi yaralanma, dik çarpana göre
+#   4,73 kat (%95 GA 1,14 - 19,74).
+#   DİKKAT: o hücrede 12 vaka var ve aralık 1'in hemen üstünden 20'ye
+#   kadar gidiyor. Ekran bu belirsizliği YAZIYOR; "4,73 kat" diye
+#   kesin bir şey söylemiyor.
+#   Genel "fırlama vs dik" oranı tezde yalnız grafikte (Şekil 6.3),
+#   metinde sayı yok → ekranda da yok, uydurmadım.
+#
+# NE İDDİA ETMİYORUM:
+#   1. Bu "kaza olduysa ölme" riski. Yoldan ÇIKMA olasılığı değil.
+#      Tablo kazadan sonrasını ölçüyor.
+#   2. ABD verisi, 2004-2008. Türkiye yol kenarı değil.
+#   3. GES bir örneklem; sınıflandırma polis raporundaki "en zararlı
+#      olay" (most harmful event) alanına dayanıyor.
+#   4. Fırlamak çoğu zaman sürücünün seçtiği bir şey değil. Ders
+#      "fırlama" diye bir teknik öğretmiyor.
+#   5. "Bariyerler kaldırılsın" demiyorum — tez tam tersini söylüyor.
+#
+# ÖNCEKİ DERSLERLE İLİŞKİSİ (tekrar değil, tamamlayıcı):
+#   Ders 17 viraja fazla hızlı girmeyi, 24 kamberi, 25 çizgiyi,
+#   26 kör virajda görüşü anlatıyor — hepsi ASFALTTA KALMAYI.
+#   Bu ders kalmazsan ne olduğunu anlatıyor. "Bariyer" bugüne kadar
+#   yalnız 02, 17 ve 26'da geçerken anıldı (bakışını takma, görüşü
+#   kapatıyor); hiçbir ders yol kenarının bedelini ölçmedi.
+#   Ders 29 "Asfalt Bitince" tutuş bütçesini anlatıyor — zemin
+#   değişimi; bu ders nesneleri anlatıyor.
+
+ders_no: 36
+slug: banket
+baslik: "Kenarda Ne Var"
+alt_baslik: "Yoldan çıkmak kazayı bitirmiyor, başlatıyor"
+seri: "MOTOSİKLET YOL OKULU"
+surum: 1
+
+# NOT: asagidaki bos "kaynak" HAM VIDEO YOLUDUR, bibliyografya degil.
+# Bu dersin kaynagi yukaridaki yorum blogunda; sahne cizimle uretiliyor.
+kaynak: ""
+
+sahne: banket
+boyut: 3
+kamera: takip
+gunduz: true
+baslangic: 0
+sure: 55
+kaynak_ses: 0.012
+muzik: assets/muzik/aae_yol.mp3
+muzik_ses: 0.36
+sahne_fazlari: "4:yer, 12:bariyer, 20:agac, 28:korur, 36:firla, 45:kural"
+kapanis: "Bütçeni asfaltta harca"
+
+adimlar:
+  - t: 4
+    sure: 8
+    metin: "1 · Yere düşmek en hafifi: 4.219 / 209.415 ölümlü"
+  - t: 12
+    sure: 8
+    metin: "2 · Bariyer yere düşmenin 7,2 katı: 1.078 / 7.448"
+  - t: 20
+    sure: 8
+    metin: "3 · Ağaç 14,6 katı: 1.178 / 4.001 — en ölümcülü"
+  - t: 28
+    sure: 8
+    metin: "4 · Bariyer kötü adam değil: koruduğu ağaç iki kat beter"
+  - t: 36
+    sure: 9
+    metin: "5 · Bariyere fırlarsan daha kötü — ama o sayı belirsiz"
+  - t: 45
+    sure: 10
+    metin: "6 · Dışarısı kaçış alanı değil: bütçeni asfaltta harca"
+
+youtube:
+  baslik: "Kenarda Ne Var: Yol Kenarı Ne Kadar Affeder | Yol Okulu #36"
+  aciklama: |
+    Viraja fazla hızlı girdiğinde içten içe bir hesap yaparsın:
+    "taşarsam banket var, çimene girerim, olur biter." Bu dersin tek
+    işi o hesabı sayılarla bozmak.
+
+    TEK KAYNAK: Allison Daniello'nun Virginia Tech doktora tezi,
+    "Injury Mechanisms in Roadside Motorcycle Collisions", 2013.
+    Tablo 4.1, FARS ve GES verisi, 2004-2008.
+
+    KAZA OLDUYSA ÖLÜM RİSKİ (ölümlü / toplam, paydalar ekranda):
+    · yere düşme (devrilme) ... 4.219 / 209.415 ... yüzde 2,0
+    · beton bariyer .......... 246 / 2.978 ..... yüzde 8,3
+    · bariyer ................ 1.078 / 7.448 ... yüzde 14,5
+    · tabela / direk ......... 1.191 / 5.424 ... yüzde 22,0
+    · ağaç ................... 1.178 / 4.001 ... yüzde 29,4
+
+    Yere düşmeyi 1 kabul edersen: beton bariyer 4,1 · bariyer 7,2 ·
+    tabela ve direk 10,9 · ağaç 14,6 kat. Beş oranı da kendi
+    paydasından bölüp doğruladım; tutuyor. Kendin de bölebilirsin,
+    paydaları bunun için ekrana koyuyorum.
+
+    BARİYER KÖTÜ ADAM DEĞİL. Bu sayıları görünce ilk akla gelen şey
+    yanlış. Tezin kendi ifadesi: bariyere ya da beton bariyere
+    çarpmanın ölüm riski, onların koruyor olabileceği şeye — ağaca,
+    direğe — çarpmaktan belirgin biçimde DÜŞÜK. Bariyeri kaldırsan
+    arkasındaki ağaç kalıyor, 7,2 yerine 14,6 oluyor. Bu ders
+    "bariyerler kalksın" demiyor; tez tam tersini söylüyor.
+
+    FIRLAMAK DAHA KÖTÜ, AMA SAYISI BELİRSİZ. New Jersey'de 2007-2011
+    arası 361 bariyer kazasına bakılmış. Sürücülerin yüzde 16,6'sı
+    bariyere kayarak girmiş. Bariyere fırlatılanlarda ciddi yaralanma,
+    dik çarpanlara göre 4,73 kat çıkmış — ama o hücrede yalnız 12 vaka
+    var ve güven aralığı 1,14 ile 19,74 arasında. Yani kesin olan tek
+    şey 1'in üstünde olduğu; kaç kat olduğu belirsiz. Ekranda da
+    böyle yazıyor. Ayrıca fırlamak çoğu zaman senin seçtiğin bir şey
+    değil, bu yüzden bu derste "fırlama tekniği" diye bir şey yok.
+
+    NE İDDİA ETMİYORUM:
+    · Bu tablo kazadan SONRASINI ölçüyor. Yoldan çıkma olasılığını
+      değil, çıktıktan sonra ölme riskini.
+    · ABD verisi, 2004-2008. Türkiye'nin yol kenarı değil.
+    · GES bir örneklem; sınıflandırma polis raporundaki "en zararlı
+      olay" alanına dayanıyor.
+
+    PEKİ NE YAPACAKSIN: bu dersin önlemi bu derste değil. Asfaltta
+    kalmayı anlatan dersler: viraja fazla hızlı girdiysen ne olur
+    (ders 17), virajın yana eğimi (24), virajın çizgisi (25), kör
+    virajda görüş (26). Bu ders yalnız şunu ekliyor: o derslerde
+    "taşarsan" dediğim şeyin bedeli yerden 4 ila 15 kat ağır.
+    Dışarısı kaçış alanı değil.
+
+    KAYNAK:
+    Daniello, A. L. "Injury Mechanisms in Roadside Motorcycle
+    Collisions." Virginia Polytechnic Institute and State University,
+    25 Mart 2013.
+    https://vtechworks.lib.vt.edu/items/c7b13626-7b7c-4ad8-ade2-1f3a05ca2141
+
+    Bu seri rakam uydurmaz. Paydayı ekranda gösterir, kaynağın
+    söylemediğini söylemez, belirsiz sayıyı kesinmiş gibi sunmaz.
+
+    #motosiklet #motosikletsurusu #trafikguvenligi #viraj
+  etiketler:
+    - motosiklet
+    - motosikletsurusu
+    - trafikguvenligi
+    - viraj
+    - surusteknikleri
+    - motosikletegitimi
+    - yololkulu
+    - yolguvenligi
+
+instagram:
+  caption: |
+    KENARDA NE VAR
+
+    Viraja fazla hızlı girince içinden bir hesap geçer: "taşarsam
+    banket var, olur biter." Bu ders o hesabı sayılarla bozuyor.
+
+    Kaza olduysa ölüm riski (ölümlü / toplam — payda ekranda):
+    yere düşme 4.219 / 209.415 ... %2,0
+    beton bariyer 246 / 2.978 ... %8,3
+    bariyer 1.078 / 7.448 ... %14,5
+    tabela ve direk 1.191 / 5.424 ... %22,0
+    ağaç 1.178 / 4.001 ... %29,4
+
+    Yere düşmeyi 1 sayarsan: beton 4,1 · bariyer 7,2 · direk 10,9 ·
+    ağaç 14,6 kat.
+
+    AMA BARİYER KÖTÜ ADAM DEĞİL. Tezin kendi ifadesi: bariyere
+    çarpmanın ölüm riski, onun koruduğu ağaca ya da direğe
+    çarpmaktan belirgin biçimde düşük. Bariyeri kaldırsan arkasındaki
+    ağaç kalır: 7,2 yerine 14,6.
+
+    Fırlamak daha kötü ama sayısı belirsiz: New Jersey'de 361 bariyer
+    kazasında, bariyere fırlatılanlarda ciddi yaralanma 4,73 kat
+    çıkmış — o hücrede 12 vaka var, aralık 1,14 ile 19,74 arası.
+    Kesin olan tek şey 1'in üstünde olduğu.
+
+    Ne iddia etmiyorum: bu tablo kazadan sonrasını ölçüyor, yoldan
+    çıkma olasılığını değil. ABD verisi, 2004-2008.
+
+    Önlem bu derste değil: ders 17, 24, 25, 26 asfaltta kalmayı
+    anlatıyor. Bu ders yalnız bedelini koyuyor.
+
+    Kaynak: Daniello, Virginia Tech doktora tezi, 2013.
+
+    #motosiklet #motosikletsurusu #trafikguvenligi #viraj
+    #surusteknikleri #motosikletegitimi #yololkulu #yolguvenligi
+    #motosikletguvenligi #bariyer #motorcycle #ridesafe
