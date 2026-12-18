@@ -47,7 +47,24 @@ jobs:
     env:
       YT_VAR: ${{ secrets.YT_REFRESH_TOKEN != '' }}
       IG_VAR: ${{ secrets.IG_ACCESS_TOKEN != '' }}
-      YAYIN: ${{ inputs.yayin || 'youtube' }}
+      # 'youtube' IDI VE HER PUSH'TA KANALA VIDEO YUKLUYORDU.
+      # push olayinda inputs.yayin BOS gelir, yani varsayilan devreye
+      # girer; 'youtube' olunca 97. satirdaki yukleme adimi calisiyor,
+      # 73. satirdaki DERS de bos oldugu icin lesson.py --ilk hep ders
+      # 01'i seciyor. publish_youtube.py'de mukerrer korumasi yok, yani
+      # her push YENI bir private kopya aciyor. Olculdu: egitim-videosu
+      # kosularinin 100'u de push, 18.12 05:27 kosusunda adim 9
+      # "YouTube'a yukle" success ve logda yeni video var.
+      # Dosyanin basindaki yorum Instagram icin "ASLA kendiliginden
+      # calismaz" diyor; YouTube icin ayni cumle yazilmamis ve
+      # varsayilan onu kendiliginden calistiriyordu. Niyet ile
+      # varsayilan celisiyordu.
+      # 'yok' zaten enum'da (satir 25). Render ve artifact adimlari
+      # calismaya devam ediyor, yani "push'ta render alip gorme"
+      # kaybolmuyor; yalnizca YUKLEME bilincli secime baglandi.
+      # workflow_dispatch'te inputs.yayin varsayilani 'youtube' olarak
+      # dolu gelir, yani elle calistirma etkilenmiyor.
+      YAYIN: ${{ inputs.yayin || 'yok' }}
       IG_YOLU: ${{ inputs.ig_yolu || 'resumable' }}
     steps:
       - name: Depoyu indir
