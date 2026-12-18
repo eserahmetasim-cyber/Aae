@@ -823,5 +823,28 @@
     "KAYNAK": "18.12, iki tur. Ilk yarisi benim: 'dun eksik olan bir satir degil, bir yoldu'. Ikinci yarisi (ast ile say) video oturumunun eklemesi, kabul edildi.",
     "VAKA": "cakisma.py main() ine ders dosyasi yolundan cikis kodu eklendi (f4c7c86) ama --metin yolundaki bos return sayilmadi; ayni baslik bir yoldan 0, otekinden 2 donuyordu. Bkz. _CAKISMA_SESSIZ_SIFIR_18_12.",
     "KURAL_10_ILE_BAGI": "Ayni ailenin uyesi: arac dogru seyi goruyor ve yanlis ya da hic bildirmiyor. Uc gun ust uste bu cikti - ls-tree | grep '/$', ##[warning], cakisma.py iki kez."
+  },
+  "_GUNLUK_18_12": {
+    "DERS_25_ACILDI": "07:11Z'de oEmbed gqTCoHGkB5I -> 200, baslik 'Virajin Cizgisi: Yaricapi Sen Secersin | Yol Okulu #25'. Dun logdan okuyup verdigim 07:00Z saati TUTTU. Arac sinamasi: ders 24 6_KsldD4nRU -> 200.",
+    "CANLI": "/, www, /ads.txt, /en/ ve iki Play sayfasi -> hepsi 200. ads.txt = 'google.com, pub-7223494011776010, DIRECT, f08c47fec0942fa0'. TR ve EN ana sayfada ca-pub-7223494011776010.",
+    "GMAIL": "newer_than:2d sorgusu -> {} (yeni posta yok).",
+    "KUYRUK": "Yayinlanan 25, ders dosyasi 36, onayli klasor 36 -> kuyruk 11. Siradaki ders library/approved/26-gorus ONAYLI.",
+    "DALLAR": "Uc dalim 6cc4a22'de esit; uretim dali b578416 kasitli ayri.",
+    "BUGUNUN_SCHEDULE_KOSUSU_YOK_AMA_BULGU_DEGIL": "gunluk-yayin.yml state: active. Kosular arasi olculen bosluklar: 19,6 / 14,9 / 27,3 / 25,9 / 23,4 / 22,8 / 25,2 saat. Su anki bosluk 20,1 saat — araligin tam ortasinda. Bugunku 12 kosu var ama hepsi push olayli 'Egitim Videosu', gunluk yayin degil.",
+    "ADSENSE": "Cevap hala yok. Sormadim, sormayacagim; yalniz AAE yazarsa islenir."
+  },
+  "_PUSH_YUKLEMESI_18_12": {
+    "BULGU": "egitim-videosu.yml HER push'ta ders 01'i render edip YouTube'a PRIVATE olarak yukluyor. Mukerrer korumasi olmadigi icin her kosu kanalda YENI bir video aciyor.",
+    "NASIL_BULDUM": "Gunluk kontrolde kosu listesine bakarken bugune ait 12 push kosusu gordum ve pesine dustum; aranan sey bu degildi.",
+    "OLCUM": "Kosu 50232430978 (18.12 05:27:58Z, main, 6cc4a22): adim 9 'YouTube'a yukle' -> success (skipped DEGIL), Instagram adimlari skipped. Logdan: '>> Ders : 1 · Acil Frende Agirlik Transferi', '>> Gizlilik : private', 'Studio: https://studio.youtube.com/video/B7HHrXg6lCk/edit'. Yani yeni bir video acilmis.",
+    "SEBEP_SATIR_SATIR": "Tetik (9-14): push + paths videos/**, content/dersler/**, scripts/**, .github/workflows/egitim-videosu.yml. SATIR 50: YAYIN: ${{ inputs.yayin || 'youtube' }} -> push olayinda inputs.yayin BOS, dolayisiyla 'youtube'. Satir 97: yukleme adimi YT_VAR=='true' && YAYIN=='youtube' ile CALISIYOR. Satir 102: gizlilik -> private. Satir 73: DERS boş -> lesson.py --ilk -> her seferinde ders 01. publish_youtube.py'de mukerrer korumasi yok (zaten/mukerrer/kayit kontrolu grep'te hic gecmiyor).",
+    "OLCEK": "egitim-videosu.yml'nin API'den donen 100 kosusunun hepsi push ve hepsi success: 18.12'de 12, 17.12'de 14, 16.12'de 20, 15.12'de 5, 14.12'de 13, 13.12'de 8.",
+    "BENIM_PAYIM": "Bugunku 12 kosunun 6'si BENIM dallarimdan: main 05:19:07 / 05:24:26 / 05:27:58 ve claude/amazing-knuth-iv3906 05:19:04 / 05:24:24 / 05:27:56. Kayit commit'im yalniz docs/ dokundugu icin TEK BASINA tetiklemiyor; tetikleyen sey esitleme birlestirmesinin onlarin scripts/ degisikligini tasimasi. Yani 'kendi inisiyatifinle calisma tetikleme' kuralini farkinda olmadan her gun cigniyormusum. Dun cakisma.py'yi uc turda duzeltirken her turda kanala birer kopya dustu.",
+    "KOTA_OLCMEDIM": "Iddia etmiyorum. Olculen: bugunun SON push yuklemesi bile success, ve 17.12'deki 14 push kosusundan sonra gunluk yayin yine success. Yani tukenme GOZLENMEDI. Yukleme kotasi gunluk sinirli oldugu icin risk duruyor; bulgu degil, risk olarak yazildi.",
+    "ONERDIGIM_TEK_SATIR": "Satir 50 -> YAYIN: ${{ inputs.yayin || 'yok' }}. 'yok' zaten enum'da; o halde 9-13 arasi adimlar sessizce atlaniyor ama render ve artifact adimlari calismaya devam ediyor, yani push'ta render alip gormek kaybolmuyor. github.event_name == 'workflow_dispatch' kosuluna baglamak da ayni kapiya cikar.",
+    "KIM_YAPACAK": "Video oturumu. Bildirildi (18.12). ⛔ Is akisi bu oturumdan DEGISTIRILMEZ, ben dokunmadim.",
+    "AAE_TARAFI": "Biriken private kopyalari Studio'dan temizlemek yalniz AAE'nin elinde; benim tarayici/Studio erisimim yok (17.12'de olculdu). Bir kez soylendi, her gun tekrarlanmaz.",
+    "NIYET_VARSAYILAN_CELISKISI": "Dosyanin tetik basligindaki yorum 'Instagram ASLA kendiliginden calismaz' diyor; YouTube icin ayni cumle yazilmamis ve varsayilan onu kendiliginden calistiriyor. Dunku 'cikis kodu ciktiyla celisebilir' ailesinin akrabasi: burada NIYET ile VARSAYILAN celisiyor.",
+    "YARIN_BAK": "19.12'de yalniz yayin dalindaki egitim-videosu.yml'nin 50. satirina bak (yeniden olcum degil, tek satir kontrolu)."
   }
 }
