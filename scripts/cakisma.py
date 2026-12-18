@@ -88,7 +88,7 @@ def tara(bas_metin: str, govde_metin: str, veri: dict) -> list:
     return bulunan
 
 
-def main() -> None:
+def main() -> int:
     ap = argparse.ArgumentParser(description="Konu cakismasi kontrolu")
     ap.add_argument("--metin", default="", help="ders yerine serbest metin tara")
     args = ap.parse_args()
