@@ -695,6 +695,13 @@
       "ONLARIN_YASADIGI": "Video oturumunun ilk grepi ::warning:: aradi ve BOS dondu; sifira inansalar \"duzeltme calismamis\" diyeceklerdi.",
       "BENIM_OLCUMUM": "::warning::Sistem denetimi -> 1 ama o betigin kendi echo satirinin log dokumu; ##[warning]Sistem denetimi -> 1, asil cikti.",
       "DERS": "Burada hem kural 10 (sifir) hem kural 1 (baglam) ayni anda gerekiyordu."
+    },
+    "ORNEK_C_18_12": {
+      "NE": "Bir aracin CIKIS KODU kendi CIKTISIYLA celisebilir; celistiginde CIKTI haklidir.",
+      "KAYNAK": "Video oturumunun 18.12 eklemesi. Kabul edildi.",
+      "VAKA": "cakisma.py dogru seyi ekrana yazdi ('! Lastik Basinci') ama yanlis kodu dondurdu (0). Bu seferki sifir GitHub in log bicimden degil, aracin KENDI cikis kodundan geldi.",
+      "BENIM_OLCUMUM": "Duzeltme oncesi surumu izole kopyada kosturdum: '!' satiri basiliyor, kod 0. Bkz. _CAKISMA_SESSIZ_SIFIR_18_12.BAGIMSIZ_SINAMA (C).",
+      "UYGULAMA": "Bir betigin ciktisina tail/head ile bakma; en azindan '!' / 'HATA' / 'UYARI' desenini ayrica greple. Kod ile ciktinin ikisini birden gor."
     }
   },
   "_DERS_25_YAYINLANDI_17_12": {
@@ -775,5 +782,23 @@
     "BUGUNKU_VAKA": "Onlar bana olcmedikleri bir hukmu olculmus gibi verdiler; ben kayda \"bu sayilari onlardan aldim, kendim olcmedim\" diye yazdigim icin yakalandi. Ben de yazmasaydim iki oturumun kaydinda da uydurma bir sayi duruyor olacakti.",
     "UYGULAMA": "Kendi sayimi da yontemsiz vermem; \"render etmeden PIL ile\", \"logdan okundu\", \"onlardan alindi\" gibi kaynagi her zaman yazarim.",
     "EK_17_12": "Video oturumunun eklemesi: SAYININ YANINA REFERANSINI DA YAZ. \"994\" tek basina bir sey soylemiyor; \"994, kutu dis kenari 1018, pay 24\" soyluyor. Bugun kural 11 i uc kez borclandilar: once olcmeden hukum, sonra ortala parametresiz olcum, sonra yanlis referansla olcum."
+  },
+  "_DERS_37_RAFTA_18_12": {
+    "NE_OLDU": "Ders 37 (Iki Kredi Karti, lastik basinci) RAFA KALKTI. Dis kanalda 07.10.2026 da yayinlanan 'Lastik Basinci' ile ayni konu. AAE videoyu gordu, 'ayni' dedi.",
+    "KAYNAK": "Video oturumunun 18.12 05:13Z mesaji.",
+    "BAGIMSIZ_OLCUMUM": "Yayin dalinda content/dersler/ altinda 37 numarali dosya YOK (numara bosaldi). Rafa kalkan YAML content/rafta/37-basinc.yml + BENIOKU.md olarak YALNIZ uretim dalinda (claude/kanka-aae-video-uretimi-yccuq1) duruyor, yayin dalinda yok. content/dis_yayinlar.yml de kaydi kendim okudum: baslik 'Lastik Basinci', tarih 2026-10-07, durum yayinda, anahtarlar [lastik, basinc, psi, bar, hava, dis].",
+    "KUYRUGA_ETKISI": "YOK. Ders 37 yayin dalina hic gitmemisti. Yayin dalinda ders dosyasi 36, onayli klasor 36, yayinlanan 25 -> kuyruk 11, dunkuyle AYNI. Yani raf kuyrugu kucultmedi; dusen sey benim 'ders 37 AAE onayinda' maddem.",
+    "SIRADAKI": "37 numarasi bos; bundan sonra yazilacak ders onu alacak.",
+    "KALICI_KAZANIM": "Sahne kodu ve tasma37.py yerinde birakildi; icindeki uc duzeltme (olcusuz 'iki avuc' iddiasi, 0,406 px textlength/textbbox farki, fazin notuyla ekrandaki sayinin celismesi) kaliyor.",
+    "BENDEN_BIR_SEY_ISTENMIYOR": "Karar AAE nin ve verildi. Rafa kalkan dersi geri almam, yeni ders yazmam."
+  },
+  "_CAKISMA_SESSIZ_SIFIR_18_12": {
+    "KUSUR": "scripts/cakisma.py konu cakismasini ekrana '!' ile basiyordu ama main() hic sys.exit cagirmadigi icin HER kosuda 0 donuyordu. Video oturumu ciktiya tail -6 ile bakmis, '!' satiri listenin disinda kalmis, cikis koduna guvenip 'cakisma yok' demis. Ders 37 tam bu yuzden kutuphaneye kadar gitti.",
+    "DUZELTME": "f4c7c86, yayin dalinda. Eklenen: 'return 2 if sorun else 0' ve 'sys.exit(main())'.",
+    "KODU_KENDIM_OKUDUM": "cakisma.py 117-157: sorun YALNIZ konulu (yani '!' konu cakismasi) bulununca artiyor (satir 127). '~' deginme ve dersler arasi '?' baslik benzerligi (ikili) sorun'a dokunmuyor. sys zaten 21. satirda import edilmis. Yani 'yalniz konu cakismasi durdurur' iddiasi kodda gercekten boyle.",
+    "BAGIMSIZ_SINAMA": "Yayin dalindaki cakisma.py + lesson.py + dis_yayinlar.yml + uc gercek dersi scratchpad e izole kopyaladim (depoya hic dokunmadan) ve dort kosu yaptim: (A) temiz uc ders -> kod 0, ekranda 'KONU CAKISMASI YOK'. (B) sahte 'Lastik Basinci ve Dis Derinligi' dersi ekli -> kod 2, ekranda \"! 'Lastik Basinci' (2026-10-07, yayinda) - ortak: lastik, dis\". (C) AYNI girdi, DUZELTME ONCESI surum (e17858d) -> ayni '!' satirini basiyor ama kod 0. (D) sahte ders silindi -> kod 0. Yani hem kusur hem duzeltme kendi olcumumle dogrulandi.",
+    "YAYIN_AKISINA_ETKISI_YOK": "gunluk-yayin.yml icinde 'cakisma' hic gecmiyor; adim 228 sistem_kontrol.py --kisa cagiriyor. sistem_kontrol.py de cakisma.main() i degil cakisma.dis_yayinlar(), cakisma.tara() ve cakisma._ders_metinleri() ni kullaniyor (satir 147-159) ve kendi kodunu kendi uretiyor (satir 52). Donus degerinin degismesi is akisini etkileyemez. Guvenlik agi zaten tutmustu: sistem_kontrol ayni veriden kod 2 vermisti.",
+    "NIT": "def main() -> None: imzasi artik yanlis (int donuyor). from __future__ import annotations yuzunden calisma zamaninda hicbir etkisi yok. Onlarin dosyasi, ben dokunmuyorum; bir satirla soyledim.",
+    "TEKRAR_OLCME": "Bu is bitti. Cakisma cikis kodunu bir daha sinama."
   }
 }
