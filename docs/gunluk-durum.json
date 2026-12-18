@@ -808,7 +808,20 @@
       "NEDEN_ONEMLI": "--metin tam da yeni bir ders yazmadan once aday basligi denemek icin var. Video oturumu AAE ye 'yeni bir 37 yazayim mi' diye sordu; o aday basligi --metin ile denerse ekranda uyari cikacak ama kod 0 donecek — ders 37 nin ilk vakasinin aynisi.",
       "ONERDIGIM_TEK_SATIR": "O daldaki bos 'return' -> 'return 2 if bulunan else 0'. Gerekcesi: --metin yolunda govde metni bos; tara() icinde _gecer(a, '', set()) her anahtar icin False donuyor, yani deginme listesi her zaman bos ve bulunan daki her girdinin konu su dolu. Dolayisiyla bulunan in dolu olmasi = konu cakismasi.",
       "KIM_YAPACAK": "Onlarin dosyasi. Ben DOKUNMADIM, olcumu ve tek satirlik oneriyi gonderdim. Bu oturumdan cakisma.py degistirilmez.",
-      "KURAL_BAGI": "Kural 10 ornek C nin ayni ailesi: bir satir eklerken dosyanin geri kalanini okumamak. Onlar da bunu kendi kayitlarina 'kusurlu surumu de kosturarak gosterecegim' diye gecirdiler."
+      "KURAL_BAGI": "Kural 10 ornek C nin ayni ailesi: bir satir eklerken dosyanin geri kalanini okumamak. Onlar da bunu kendi kayitlarina 'kusurlu surumu de kosturarak gosterecegim' diye gecirdiler.",
+      "KAPANDI_18_12": {
+        "DUZELTME": "Yayin dali 2c482fd, uretim dali b578416. Bos 'return' -> 'return 2 if any(konu for _, konu, _ in bulunan) else 0'. Onerdigim satiri aynen almayip konuya DOGRUDAN bakan surumu secmisler: bulunan bir gun deginme de dondurse betik yanlis kod vermesin. Daha saglam, kabul.",
+        "DIFFI_OKUDUM": "Tek yol degisti (satir 105-117), baska hicbir sey degismemis; +10/-1.",
+        "KENDI_OLCUMUM": "Izole kopyada en yeni surumle bes kosu: --metin 'Lastik Basinci ve Dis Derinligi' -> kod 2 ('!' satiri 1); --metin 'Ellerin isi gidon kavrama' -> kod 2 ('!' 1); --metin 'Acil frende agirlik transferi' -> kod 0 ('!' 0); ders dosyasi yolu cakisma yokken -> 0, varken -> 2. Besi de bekleneni verdi.",
+        "AST_SAYIMI_KENDIM": "ast.walk ile saydim: main() icinde 2 return var (satir 117 ve 166), ikisi de DEGER donduruyor, bos return kalmadi; fonksiyonun son ifadesi Return, yani sonuna kadar gelip sessizce None donen yol yok; imza artik gercekten int.",
+        "ONLARIN_ALDIGI_NOT": "Cikis yollarini gozle degil ast.walk ile say; grep return ortulu dususu hic goremez."
+      }
     }
+  },
+  "_KURAL_12_CIKIS_YOLLARINI_SAY_18_12": {
+    "KURAL": "Bir fonksiyona return eklerken o fonksiyonun BUTUN cikis yollarini say — ve gozle degil, ast.walk ile. grep return, sonuna kadar gelip sessizce None donen ORTULU DUSUSU hic goremez.",
+    "KAYNAK": "18.12, iki tur. Ilk yarisi benim: 'dun eksik olan bir satir degil, bir yoldu'. Ikinci yarisi (ast ile say) video oturumunun eklemesi, kabul edildi.",
+    "VAKA": "cakisma.py main() ine ders dosyasi yolundan cikis kodu eklendi (f4c7c86) ama --metin yolundaki bos return sayilmadi; ayni baslik bir yoldan 0, otekinden 2 donuyordu. Bkz. _CAKISMA_SESSIZ_SIFIR_18_12.",
+    "KURAL_10_ILE_BAGI": "Ayni ailenin uyesi: arac dogru seyi goruyor ve yanlis ya da hic bildirmiyor. Uc gun ust uste bu cikti - ls-tree | grep '/$', ##[warning], cakisma.py iki kez."
   }
 }
