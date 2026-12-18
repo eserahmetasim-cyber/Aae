@@ -105,7 +105,16 @@ def main() -> int:
                   f"— ortak: {', '.join(konu)}")
         if not bulunan:
             print("  temiz: dis yayinlarla ortak anahtar yok.")
-        return
+        # BOS "return" IDI, yani sys.exit(None) -> kod 0. Dun ders
+        # dosyasi yoluna cikis kodu eklerken bu YOLU saymamisim:
+        # ayni baslik --metin ile 0, ders dosyasindan 2 donuyordu.
+        # --metin tam da yeni ders yazmadan once aday basligi denemek
+        # icin var, yani sessiz sifirin en pahaliya patlayacagi yer.
+        # Burada "bulunan" doluysa hepsi KONU cakismasidir: govde
+        # metni bos oldugu icin deginme listesi hep bos kaliyor
+        # (olctum: uc ornekte de deginmesi dolu olan 0). Yine de
+        # dogrudan konuya bakiyorum, varsayima degil.
+        return 2 if any(konu for _, konu, _ in bulunan) else 0
 
     dersler = []
     for yol in sorted(lesson.dersleri_bul()):
