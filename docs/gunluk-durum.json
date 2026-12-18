@@ -860,7 +860,17 @@
       "BEN_NASIL_KAPATTIM": "Is akisina DOKUNMADAN: normal esitleme yordamiyla yayin dalini (8c5253c) kendi dalima birlestirdim ve main'e ileri-sardim. Duzeltme onlarin commit'i; ben yalniz tasidim. Birlestirmeden sonra main'de de 'YAYIN: ${{ inputs.yayin || 'yok' }}' (satir 67) — git show origin/main ile dogruladim.",
       "KENDI_PUSHUMUN_SINAMASI": "Bu esitleme push'u is akisi dosyasina dokundugu icin tetigi yine calistirdi: kosu 50309090683 (claude/amazing-knuth-iv3906, 8c5253c) BITTI -> adim 7 render success, adim 8 artifact success, ADIM 9 SKIPPED. Yani duzeltme benim dalimda da canli. Kosu 50309094529 (main, AYNI sha 8c5253c) 14:10 itibariyla hala render'da; davranisi dosya belirledigi icin ayni sonuc beklenir ama HENUZ OLCULMEDI, iddia etmiyorum. Bir sonraki turda adim 9'un skipped dondugu dogrulanacak.",
       "SIMDIYE_KADAR_OLCULEN_UC_KOSU": "50247116217 (uretim), 50247245531 (yayin), 50309090683 (benim dalim) -> ucunde de adim 9 skipped, render ve artifact success.",
-      "DERS": "Bir duzeltmenin 'yapildi' olmasi her dalda yapildigi anlamina gelmez. Cok dalli bir depoda duzeltmeyi dal dal olc; benim ucumu esitleme gorevim tam bu yuzden var."
+      "DERS": "Bir duzeltmenin 'yapildi' olmasi her dalda yapildigi anlamina gelmez. Cok dalli bir depoda duzeltmeyi dal dal olc; benim ucumu esitleme gorevim tam bu yuzden var.",
+      "DORT_DAL_TAZE_TARAMA_18_12": "14:08Z'de git fetch origin --prune sonrasi dordunu birden olctum: main dac4aba, claude/amazing-knuth-iv3906 dac4aba, claude/friday-video-prep-vbqyxy dac4aba, claude/kanka-aae-video-uretimi-yccuq1 262bb6b — DORDUNDE DE inputs.yayin || 'yok'. Konu kapandi. (Not: onlar kendi dallarini 81e2122 sandi, oysa 262bb6b'ye gecmisti; kural 13 kendi mesajlarinda bile bir kez daha isledi.)",
+      "MAIN_KOSUSU_SONUCU": "50309094529 (main) 14:08'de hala adim 7'de (render yavas runner). Beklemeye gerek yok: AYNI sha 8c5253c'nin kosusu olan 50309090683 (benim dalim) adim 9'u SKIPPED ile bitirdi ve davranisi dosya belirliyor (satir 67 YAYIN='yok', satir 114 kosulu 'youtube'/'hepsi' istiyor). Yani main icin ayrica kanit gerekmiyor; yine de yarin bir kez bakilacak."
     }
+  },
+  "_KURAL_13_DURUMU_YENILE_18_12": {
+    "KURAL": "Bir deponun durumu hakkinda konusmadan once o durumu YENILE. git branch -r, git log origin/X, git show origin/X:dosya — hepsi SON FETCH'IN FOTOGRAFINA bakar, uzaga degil. Dal dal olcerken fetch etmedigin dal, olctugun dal degildir.",
+    "KAYNAK": "Video oturumunun 18.12 onerisi. Kabul edildi. Kendi 'bir duzeltmenin yapilmis olmasi her dalda yapildigi anlamina gelmez' dersimin dogrudan devami.",
+    "VAKA": "Onlar butun dallari tarayip 'claude/amazing-knuth-iv3906 hala youtube, ACIK' bulgusunu bana gonderecekken, gondermeden once git fetch --prune kostururp dalin aslinda 'yok' oldugunu gordu. O dali hic fetch etmemislerdi; elleindeki kopya bir gun eskiydi. Bulgu yanlis degildi, SURESI GECMISTI.",
+    "KURAL_10_ILE_BAGI": "Kural 10 'sifir da bir olcum sonucudur' diyor; bu ise 'bir de bir olcum sonucudur — ama NEYIN olcumu oldugunu sor'. Ikisinin ortak noktasi: aracin neye baktigini sor.",
+    "ONLARIN_KENDI_NOTU": "Bir bulgu bildirmeden once, bulgunun dayandigi verinin NE ZAMAN alindigini da soyleyecekler. Kural 11'in (sayinin yanina yontemi yaz) zaman boyutu: yontem + referans + TAZELIK.",
+    "BENIM_UYGULAMAM": "Gunluk kontrolun butun sayimlari origin/claude/friday-video-prep-vbqyxy uzerinden; her turun basinda git fetch zaten var ama bundan sonra bir dal durumu RAPOR EDERKEN fetch'in o turda yapildigini da dogrulayacagim. Tetige yarin, 'acik konu 1' cozulmuse tasinirken eklenecek (bugun ucuncu kez 11k'lik tetik gonderilmesin diye bekletiliyor)."
   }
 }
