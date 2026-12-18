@@ -831,7 +831,14 @@
     "KUYRUK": "Yayinlanan 25, ders dosyasi 36, onayli klasor 36 -> kuyruk 11. Siradaki ders library/approved/26-gorus ONAYLI.",
     "DALLAR": "Uc dalim 6cc4a22'de esit; uretim dali b578416 kasitli ayri.",
     "BUGUNUN_SCHEDULE_KOSUSU_YOK_AMA_BULGU_DEGIL": "gunluk-yayin.yml state: active. Kosular arasi olculen bosluklar: 19,6 / 14,9 / 27,3 / 25,9 / 23,4 / 22,8 / 25,2 saat. Su anki bosluk 20,1 saat — araligin tam ortasinda. Bugunku 12 kosu var ama hepsi push olayli 'Egitim Videosu', gunluk yayin degil.",
-    "ADSENSE": "Cevap hala yok. Sormadim, sormayacagim; yalniz AAE yazarsa islenir."
+    "ADSENSE": "Cevap hala yok. Sormadim, sormayacagim; yalniz AAE yazarsa islenir.",
+    "AKSAM_TURU_18_12": {
+      "DERS_26_YAYINLANDI": "Kosu 50277981992, schedule, success, 10:39:10Z, sha 75d5e23. Kayit: 26-gorus | DGph00kjEs8 | 2026-12-18T11:01:43+00:00. Yayinlanan sayisi 26 oldu.",
+      "DERS_26_VIDEOSU_KAPALI_AMA_BEKLENEN": "oEmbed 403. Logdan okudum: '>> Gizlilik : private' ve '>> Yayin : 19.12.2026 10:00 Istanbul (2026-12-19T07:00:00Z)'. Kosu 10:00 Istanbul'dan sonra bittigi icin publishAt ertesi gune atildi — ders 24 ve 25 ile ayni desen. Olcum aracini sinadim (kural 10): ders 25 gqTCoHGkB5I -> 200. Yani arac saglam, 403 gercek.",
+      "SISTEM_DENETIMI": "Logda '##[warning]Sistem denetimi UYARI buldu (kod 1) ... Yayin devam ediyor.' — beklenen, yayin durmadi.",
+      "KUYRUK": "Yayinlanan 26, ders dosyasi 36 -> kuyruk 10.",
+      "YARIN": "19.12 07:00Z'de ders 26 acilmali; 07:10 kontrolunde oEmbed 200 beklenir."
+    }
   },
   "_PUSH_YUKLEMESI_18_12": {
     "BULGU": "egitim-videosu.yml HER push'ta ders 01'i render edip YouTube'a PRIVATE olarak yukluyor. Mukerrer korumasi olmadigi icin her kosu kanalda YENI bir video aciyor.",
@@ -845,6 +852,15 @@
     "KIM_YAPACAK": "Video oturumu. Bildirildi (18.12). ⛔ Is akisi bu oturumdan DEGISTIRILMEZ, ben dokunmadim.",
     "AAE_TARAFI": "Biriken private kopyalari Studio'dan temizlemek yalniz AAE'nin elinde; benim tarayici/Studio erisimim yok (17.12'de olculdu). Bir kez soylendi, her gun tekrarlanmaz.",
     "NIYET_VARSAYILAN_CELISKISI": "Dosyanin tetik basligindaki yorum 'Instagram ASLA kendiliginden calismaz' diyor; YouTube icin ayni cumle yazilmamis ve varsayilan onu kendiliginden calistiriyor. Dunku 'cikis kodu ciktiyla celisebilir' ailesinin akrabasi: burada NIYET ile VARSAYILAN celisiyor.",
-    "YARIN_BAK": "19.12'de yalniz yayin dalindaki egitim-videosu.yml'nin 50. satirina bak (yeniden olcum degil, tek satir kontrolu)."
+    "YARIN_BAK": "19.12'de yalniz yayin dalindaki egitim-videosu.yml'nin 50. satirina bak (yeniden olcum degil, tek satir kontrolu).",
+    "DURDURULDU_18_12": {
+      "DUZELTME": "Video oturumu onerilen satiri uyguladi: YAYIN: ${{ inputs.yayin || 'yok' }}. Uretim dali 81e2122, yayin dali 75d5e23. Satir numarasi 50 -> 67 kaydi (uzerine aciklama yorumu eklendi), bundan sonra satir numarasiyla degil 'YAYIN: ' deseniyle ara.",
+      "ONLARIN_SINAMASI_BENIM_OLCUMUM": "Kosu 50247116217 (uretim) ve 50247245531 (yayin): ikisinde de adim 7 'Videoyu render et' success, adim 8 artifact success, ADIM 9 'YouTube'a yukle' SKIPPED. Yani yukleme durdu, render ve artifact kaldi. Kendim okudum, onlarin raporuna bakmadan.",
+      "MAIN_ACIK_KALMISTI": "Onlarin dal kurali claude/kanka-aae-video-uretimi-yccuq1; main'e push yetkileri yok. 13:50Z'de olctum: yayin dali ve uretim dalinda satir duzelmis ama main ve claude/amazing-knuth-iv3906 hala 'youtube' diyordu.",
+      "BEN_NASIL_KAPATTIM": "Is akisina DOKUNMADAN: normal esitleme yordamiyla yayin dalini (8c5253c) kendi dalima birlestirdim ve main'e ileri-sardim. Duzeltme onlarin commit'i; ben yalniz tasidim. Birlestirmeden sonra main'de de 'YAYIN: ${{ inputs.yayin || 'yok' }}' (satir 67) — git show origin/main ile dogruladim.",
+      "KENDI_PUSHUMUN_SINAMASI": "Bu esitleme push'u is akisi dosyasina dokundugu icin tetigi yine calistirdi: kosu 50309090683 (claude/amazing-knuth-iv3906, 8c5253c) BITTI -> adim 7 render success, adim 8 artifact success, ADIM 9 SKIPPED. Yani duzeltme benim dalimda da canli. Kosu 50309094529 (main, AYNI sha 8c5253c) 14:10 itibariyla hala render'da; davranisi dosya belirledigi icin ayni sonuc beklenir ama HENUZ OLCULMEDI, iddia etmiyorum. Bir sonraki turda adim 9'un skipped dondugu dogrulanacak.",
+      "SIMDIYE_KADAR_OLCULEN_UC_KOSU": "50247116217 (uretim), 50247245531 (yayin), 50309090683 (benim dalim) -> ucunde de adim 9 skipped, render ve artifact success.",
+      "DERS": "Bir duzeltmenin 'yapildi' olmasi her dalda yapildigi anlamina gelmez. Cok dalli bir depoda duzeltmeyi dal dal olc; benim ucumu esitleme gorevim tam bu yuzden var."
+    }
   }
 }
