@@ -1,0 +1,52 @@
+# Rafta bekleyen dersler
+
+Buradaki YAML'lar **yazıldı, render edildi, ama yayınlanmayacak**.
+`content/dersler/` dışında duruyorlar, yani:
+
+- `lesson.py` onları görmüyor
+- `cakisma.py` ve `sistem_kontrol.py` onları saymıyor
+- günlük yayın akışı onlara hiç bakmıyor
+
+Silmek yerine burada tutuluyorlar, çünkü içlerindeki ölçüm, kaynak
+araştırması ve sahne düzeltmeleri bir sonraki derste işe yarayabilir.
+
+## Nasıl geri alınır
+
+Dosyayı `content/dersler/` altına taşımak yeterli — ama önce
+`python3 scripts/cakisma.py` koş ve **çıkış kodunu değil, çıktının
+kendisini** oku. Rafa kalkma sebebi genelde bir çakışmadır ve o sebep
+hâlâ duruyor olabilir.
+
+Ders numarası boşalır; yeni ders o numarayı alır. Geri alınan ders
+yeni bir numarayla döner, eskisiyle değil.
+
+---
+
+## 37-basinc.yml · "İki Kredi Kartı" (lastik basıncı)
+
+**Rafa kalkma tarihi:** 18 Aralık 2026
+**Sebep:** dış kanalda 7 Ekim 2026'da yayınlanan **"Lastik Basıncı"**
+ile aynı konu. AAE videoyu gördü ve "aynı" dedi; raf kararı onun.
+
+Ders onaylanmış, kütüphaneye alınmış ve sonra geri çıkarılmıştı.
+Yayın dalına hiç gitmedi.
+
+**İçinde kalan değerli şeyler** (sahne kodu `scripts/sahne3b.py`
+içinde duruyor, silinmedi):
+
+- `kare_basinc3b` sahnesi ve altı fazı çalışır durumda
+- Yedi sayının yedisi de kendi formülünden doğrulandı:
+  `alan = yük / basınç` ve ideal gaz denklemi
+- `scripts/olcum/tasma37.py` — dört kontrol, hepsi sınanıyor
+- Üç sahne hatası bulundu ve düzeltildi:
+  1. "iki avuç kadar" → ölçülmemiş iddiaydı, "2,12 kredi kartı" oldu
+  2. panel sağ kenarı 992 → 988 (`textlength` advance ölçer,
+     `textbbox` gerçek kenarı; fark 0,406 px)
+  3. birinci fazın notu ekrandaki sayıyla çelişiyordu — o fazda
+     basınç 1,65-2,88 arası salınıyor, not artık "2,5 barda" diyor
+
+**Bir daha lastik konusuna girilecekse:** bu dosyadaki fizik ve
+sahne hazır, ama konunun kendisi dış kanalda işlendi. Farklı bir
+açı (diş derinliği, yaşlanma, yanak hasarı) ayrı bir çakışma
+kontrolü ister — `content/dis_yayinlar.yml` anahtarlarında
+`diş` de var.
