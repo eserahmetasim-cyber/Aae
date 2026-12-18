@@ -916,5 +916,18 @@
     "kural": "Bir kusurun var olmasi zarar verdigi anlamina gelmez — ta ki kosulu olusana kadar. Tersi de dogru: bir akisin zararsiz gorunmesi bugunku secret durumuna bagliysa, zararsiz DEGILDIR.",
     "ornek": "egitim-videosu.yml her push'ta YouTube'a yukluyordu; YT_VAR secret'i gelene kadar adim sessizce atlaniyordu, yani kusur aylarca 'zararsiz' gorundu.",
     "kaynak": "video oturumuyla 18.12 turunda birlikte cikarildi"
+  },
+  "_KURAL_15_OLCUTU_UYGULAYANIN_ELINE_GECEN_HALI_18_12": {
+    "kural": "Bir insana olcut teslim ederken, olcutun DOGRU olmasi yetmez — onu uygulayanin eline gececek halini de sina. Fazladan karakter, ortak onek/kuyruk, kopyalanamayan isaret: her biri senin olcmedigin bir hata kapisi.",
+    "kaynak": "video oturumunun onerisi (18.12 14:22Z), ben kabul ettim",
+    "dogus_hikayesi": "Studio temizlik olcutu. Onlarin olcutu ('private + zamanlamasiz') dogru kumeyi veriyordu ama ders 26'yi da listeye aliyordu. Benim olcutum ('basligi X olan gizli satirlar') ders 26'yi hic listelemiyordu. Ama BENIM olcutum de bir kapi aciyordu: basligin kuyrugu (| Yol Okulu #<n> #Shorts) butun derslerde ortak, yani kisi 'Yol Okulu' diye aratirsa ders 26 geri geliyor. Yani her iki olcut de dogruydu; fark, uygulayanin eline gececek halindeydi.",
+    "kural_12_ILE_ILISKISI": "Kural 12 bir fonksiyonun cikis yollarini saymakti. Kural 15 ayni iseligin insana uygulanmisi: olcutu uygulayacak kisinin YANLIS uygulama yollarini say. Kod icin ast.walk, insan icin 'bu metni eline alsa ne yapar'.",
+    "pratik_karsiligi": [
+      "Arama metni verirken: benzersiz olani ver, ortak olani degil (bas kisim, kuyruk degil).",
+      "Elle yazdirilacak metinde —, |, tirnak gibi isaretlerden kacin; yazdirilacaksa kisa tut.",
+      "Tam hali dogrulama olcutu olarak ver ('cikan satirlarin basligi bu olmali'), arama metni olarak degil.",
+      "Sayi degil olcut ver: sayi tutmazsa kisi hangisinin fazla oldugunu bilemez."
+    ],
+    "video_oturumu_teslimati": "AAE'ye arama metnini tek basina kod blogunda ve yalniz bas kisim olarak verecek; tam basligi dogrulama olcutu olarak yazacak."
   }
 }
