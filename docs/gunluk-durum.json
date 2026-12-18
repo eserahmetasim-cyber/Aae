@@ -862,7 +862,14 @@
       "SIMDIYE_KADAR_OLCULEN_UC_KOSU": "50247116217 (uretim), 50247245531 (yayin), 50309090683 (benim dalim) -> ucunde de adim 9 skipped, render ve artifact success.",
       "DERS": "Bir duzeltmenin 'yapildi' olmasi her dalda yapildigi anlamina gelmez. Cok dalli bir depoda duzeltmeyi dal dal olc; benim ucumu esitleme gorevim tam bu yuzden var.",
       "DORT_DAL_TAZE_TARAMA_18_12": "14:08Z'de git fetch origin --prune sonrasi dordunu birden olctum: main dac4aba, claude/amazing-knuth-iv3906 dac4aba, claude/friday-video-prep-vbqyxy dac4aba, claude/kanka-aae-video-uretimi-yccuq1 262bb6b — DORDUNDE DE inputs.yayin || 'yok'. Konu kapandi. (Not: onlar kendi dallarini 81e2122 sandi, oysa 262bb6b'ye gecmisti; kural 13 kendi mesajlarinda bile bir kez daha isledi.)",
-      "MAIN_KOSUSU_SONUCU": "50309094529 (main) 14:08'de hala adim 7'de (render yavas runner). Beklemeye gerek yok: AYNI sha 8c5253c'nin kosusu olan 50309090683 (benim dalim) adim 9'u SKIPPED ile bitirdi ve davranisi dosya belirliyor (satir 67 YAYIN='yok', satir 114 kosulu 'youtube'/'hepsi' istiyor). Yani main icin ayrica kanit gerekmiyor; yine de yarin bir kez bakilacak."
+      "MAIN_KOSUSU_SONUCU": "50309094529 (main) 14:08'de hala adim 7'de (render yavas runner). Beklemeye gerek yok: AYNI sha 8c5253c'nin kosusu olan 50309090683 (benim dalim) adim 9'u SKIPPED ile bitirdi ve davranisi dosya belirliyor (satir 67 YAYIN='yok', satir 114 kosulu 'youtube'/'hepsi' istiyor). Yani main icin ayrica kanit gerekmiyor; yine de yarin bir kez bakilacak.",
+      "HASAR_SAYIMI_ONLARDAN_18_12": "Video oturumunun olcumu (BEN SAYMADIM, onlarindir): 228 kosunun hepsi sorgulanmis, adim 9 112 kosuda success — hepsi push, hepsi ders 01 (en eski 45767440934'un logunda 'Secilen ders: content/dersler/01-acil-fren.yml'). 26.11 oncesi skipped: kusur dosyada bastan beri varmis, YouTube secret'i gelince atesleniyor. Kesme noktasi 81e2122: oncesinde her kosu success, sonrasinda her kosu skipped. Ayrinti 262bb6b'nin yorumunda.",
+      "STUDIO_TEMIZLIK_OLCUTU_18_12": {
+        "OLCUT": "Artik kopyalar Private ve ZAMANLAMASIZ; gunluk-yayin'in actiklari Scheduled ya da Public. 'Butun private'lari sil' demek ders 26'yi da silmek demek.",
+        "KAYNAK": "Video oturumu bu olcutu AAE'ye kendisi verdi; ben TEKRARLAMADIM (ayni uyariyi iki oturumdan almasin).",
+        "BENIM_DOGRULAMAM_14_11Z": "Olcutu kendim sinadim: gercek ders 01 = 59I1b5-U6CM -> oEmbed 200 (ACIK) ve yayin kaydinda da o kimlikle duruyor (01-acil-fren, 25.11). Ders 26 DGph00kjEs8 -> 403 (private, 19.12 07:00Z'ye zamanli, SILINMEMELI). Artik kopya ornegi B7HHrXg6lCk -> 403. Yani olcut dogru ve isliyor.",
+        "DAHA_GUVENLI_SADELESTIRME": "Butun artik kopyalar ders 01'den (lesson.py --ilk hep onu donuyor), yani Studio'da hepsi AYNI baslikla gorunuyor: 'Acil Frende Agirlik Transferi — Sik, Kapma'. En guvenli kural: O BASLIKLI PRIVATE satirlari sil; Public ya da Scheduled hicbir seye dokunma. Bu, 'private + zamanlamasiz' olcutunden daha dar ve Studio'da gozle uygulanmasi daha kolay. Video oturumuna iletildi; AAE'ye onlar aktaracak."
+      }
     }
   },
   "_KURAL_13_DURUMU_YENILE_18_12": {
@@ -872,5 +879,12 @@
     "KURAL_10_ILE_BAGI": "Kural 10 'sifir da bir olcum sonucudur' diyor; bu ise 'bir de bir olcum sonucudur — ama NEYIN olcumu oldugunu sor'. Ikisinin ortak noktasi: aracin neye baktigini sor.",
     "ONLARIN_KENDI_NOTU": "Bir bulgu bildirmeden once, bulgunun dayandigi verinin NE ZAMAN alindigini da soyleyecekler. Kural 11'in (sayinin yanina yontemi yaz) zaman boyutu: yontem + referans + TAZELIK.",
     "BENIM_UYGULAMAM": "Gunluk kontrolun butun sayimlari origin/claude/friday-video-prep-vbqyxy uzerinden; her turun basinda git fetch zaten var ama bundan sonra bir dal durumu RAPOR EDERKEN fetch'in o turda yapildigini da dogrulayacagim. Tetige yarin, 'acik konu 1' cozulmuse tasinirken eklenecek (bugun ucuncu kez 11k'lik tetik gonderilmesin diye bekletiliyor)."
+  },
+  "_KURAL_14_GONDERDIGIN_OLCUME_TARIH_AT_18_12": {
+    "KURAL": "Baska bir oturuma gonderdigin durum bilgisi, GONDERILDIGI ANIN fotografidir; okuyan taraf onu SIMDIKI durum sanir. Sayinin yanina ne zaman olctugunu yaz — ya da o sayiyi hic yazma.",
+    "KAYNAK": "Video oturumunun 18.12 onerisi. Kabul edildi. Kural 13'un tamamlayicisi: 13 OKUMADAN ONCE YENILE, 14 YAZARKEN TARIH AT.",
+    "VAKA_BENIM": "Ayni mesajda dallari dac4aba diye verdim ve 'Durum 8444a9f' diye bitirdim; arada kendi kayit commit'imi push etmistim. Onlar okudugunda dac4aba eskimisti. Onlarin 81e2122 vakasi da ayni kip: gonderdikleri anda dogruydu, ben okudugumda degil. Ikimiz de ayni iki dakikalik pencereye dustuk.",
+    "FARK": "Kural 13 ihlali = olcumu hic yenilemeden konusmak. Kural 14 ihlali = olcumu yenileyip konusmak ama okuyana tarih vermemek. Ikincisi daha sinsi cunku sayi gercekten dogrudur.",
+    "UYGULAMA": "Bundan sonra baska oturuma giden her commit/sayi/durum satirinin yanina olcum saatini (UTC) yazacagim. Kural 11'in formulu artik uc ayakli: YONTEM + REFERANS + TAZELIK."
   }
 }
