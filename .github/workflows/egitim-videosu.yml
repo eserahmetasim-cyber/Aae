@@ -52,9 +52,24 @@ jobs:
       # girer; 'youtube' olunca 97. satirdaki yukleme adimi calisiyor,
       # 73. satirdaki DERS de bos oldugu icin lesson.py --ilk hep ders
       # 01'i seciyor. publish_youtube.py'de mukerrer korumasi yok, yani
-      # her push YENI bir private kopya aciyor. Olculdu: egitim-videosu
-      # kosularinin 100'u de push, 18.12 05:27 kosusunda adim 9
-      # "YouTube'a yukle" success ve logda yeni video var.
+      # her push YENI bir private kopya aciyor.
+      #
+      # HASAR TAM OLCULDU (18.12, 228 kosunun hepsi tek tek sorgulandi):
+      # adim 9 "YouTube'a yukle" 112 kosuda success. Hepsi push olayi,
+      # yani hepsi DERS bos -> lesson.py --ilk -> ders 01. En eski
+      # yukleme 26.11 (kosu 45767440934, logda "Secilen ders:
+      # content/dersler/01-acil-fren.yml", YT_GIZLILIK private), en
+      # yenisi 18.12 (kosu 50232430978). 26.11 oncesi kosularda adim 9
+      # skipped: YT_REFRESH_TOKEN o tarihte henuz yoktu, yani kusur
+      # dosyada bastan beri vardi ama secret gelince atesleme basladi.
+      # Kesme noktasi net: sha 81e2122 ve sonrasindaki her kosuda adim 9
+      # skipped, oncesindeki her kosuda success.
+      #
+      # Gercek ders 01 videosu (serinin kendisi) 59I1b5-U6CM, 25.11'de
+      # gunluk-yayin ile yayinlandi -- cop kopyalardan bir gun once.
+      # Studio'da ayirt etmenin yolu: cop kopyalar Private ve
+      # zamanlamasiz (bu akis --zamanla gecmiyor), gunluk-yayin'in
+      # yukledikleri ise Scheduled ya da Public.
       # Dosyanin basindaki yorum Instagram icin "ASLA kendiliginden
       # calismaz" diyor; YouTube icin ayni cumle yazilmamis ve
       # varsayilan onu kendiliginden calistiriyordu. Niyet ile
