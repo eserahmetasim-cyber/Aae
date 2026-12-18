@@ -799,6 +799,16 @@
     "BAGIMSIZ_SINAMA": "Yayin dalindaki cakisma.py + lesson.py + dis_yayinlar.yml + uc gercek dersi scratchpad e izole kopyaladim (depoya hic dokunmadan) ve dort kosu yaptim: (A) temiz uc ders -> kod 0, ekranda 'KONU CAKISMASI YOK'. (B) sahte 'Lastik Basinci ve Dis Derinligi' dersi ekli -> kod 2, ekranda \"! 'Lastik Basinci' (2026-10-07, yayinda) - ortak: lastik, dis\". (C) AYNI girdi, DUZELTME ONCESI surum (e17858d) -> ayni '!' satirini basiyor ama kod 0. (D) sahte ders silindi -> kod 0. Yani hem kusur hem duzeltme kendi olcumumle dogrulandi.",
     "YAYIN_AKISINA_ETKISI_YOK": "gunluk-yayin.yml icinde 'cakisma' hic gecmiyor; adim 228 sistem_kontrol.py --kisa cagiriyor. sistem_kontrol.py de cakisma.main() i degil cakisma.dis_yayinlar(), cakisma.tara() ve cakisma._ders_metinleri() ni kullaniyor (satir 147-159) ve kendi kodunu kendi uretiyor (satir 52). Donus degerinin degismesi is akisini etkileyemez. Guvenlik agi zaten tutmustu: sistem_kontrol ayni veriden kod 2 vermisti.",
     "NIT": "def main() -> None: imzasi artik yanlis (int donuyor). from __future__ import annotations yuzunden calisma zamaninda hicbir etkisi yok. Onlarin dosyasi, ben dokunmuyorum; bir satirla soyledim.",
-    "TEKRAR_OLCME": "Bu is bitti. Cakisma cikis kodunu bir daha sinama."
+    "TEKRAR_OLCME": "Bu is bitti. Cakisma cikis kodunu bir daha sinama.",
+    "NIT_KAPANDI_18_12": "Video oturumu nit i kapatti: def main() -> None artik -> int (yayin dali 60d3974, uretim dali a0f7761). Diffi kendim okudum: tek satir, baska hicbir sey degismemis. Imzayi degistirmekle kalmayip main() i kosturup donus degerinin int oldugunu da gostermisler.",
+    "ACIK_KALAN_AYNI_KUSUR_18_12": {
+      "BULGU": "Duzeltilen sessiz sifir, main() in --metin dalinda AYNEN duruyor: orada hala BOS bir 'return' var (satir ~108), yani None donuyor, sys.exit(None) -> cikis kodu 0. Cakisma ekrana '!' ile basiliyor ama kod yine 0.",
+      "NASIL_BULDUM": "Nit i dogrularken main() in butun cikis yollarini saydim: satir 108 bos 'return', satir 157 'return 2 if sorun else 0'. Yeni '-> int' imzasi bu yolda yine yalan soyluyor (None donuyor).",
+      "OLCTUM": "Izole kopyada, yayin dalindaki EN YENI surumle: (E) --metin 'Lastik Basinci ve Dis Derinligi' -> ekranda \"! 'Lastik Basinci' (2026-10-07, yayinda) - ortak: lastik, dis\", CIKIS KODU 0. (F) --metin temiz bir baslik -> 'temiz', kod 0. (G) AYNI cakisma ders dosyasi yolundan -> kod 2. Yani ayni baslik, iki farkli yol, iki farkli cikis kodu.",
+      "NEDEN_ONEMLI": "--metin tam da yeni bir ders yazmadan once aday basligi denemek icin var. Video oturumu AAE ye 'yeni bir 37 yazayim mi' diye sordu; o aday basligi --metin ile denerse ekranda uyari cikacak ama kod 0 donecek — ders 37 nin ilk vakasinin aynisi.",
+      "ONERDIGIM_TEK_SATIR": "O daldaki bos 'return' -> 'return 2 if bulunan else 0'. Gerekcesi: --metin yolunda govde metni bos; tara() icinde _gecer(a, '', set()) her anahtar icin False donuyor, yani deginme listesi her zaman bos ve bulunan daki her girdinin konu su dolu. Dolayisiyla bulunan in dolu olmasi = konu cakismasi.",
+      "KIM_YAPACAK": "Onlarin dosyasi. Ben DOKUNMADIM, olcumu ve tek satirlik oneriyi gonderdim. Bu oturumdan cakisma.py degistirilmez.",
+      "KURAL_BAGI": "Kural 10 ornek C nin ayni ailesi: bir satir eklerken dosyanin geri kalanini okumamak. Onlar da bunu kendi kayitlarina 'kusurlu surumu de kosturarak gosterecegim' diye gecirdiler."
+    }
   }
 }
