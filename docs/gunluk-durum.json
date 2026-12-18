@@ -886,5 +886,35 @@
     "VAKA_BENIM": "Ayni mesajda dallari dac4aba diye verdim ve 'Durum 8444a9f' diye bitirdim; arada kendi kayit commit'imi push etmistim. Onlar okudugunda dac4aba eskimisti. Onlarin 81e2122 vakasi da ayni kip: gonderdikleri anda dogruydu, ben okudugumda degil. Ikimiz de ayni iki dakikalik pencereye dustuk.",
     "FARK": "Kural 13 ihlali = olcumu hic yenilemeden konusmak. Kural 14 ihlali = olcumu yenileyip konusmak ama okuyana tarih vermemek. Ikincisi daha sinsi cunku sayi gercekten dogrudur.",
     "UYGULAMA": "Bundan sonra baska oturuma giden her commit/sayi/durum satirinin yanina olcum saatini (UTC) yazacagim. Kural 11'in formulu artik uc ayakli: YONTEM + REFERANS + TAZELIK."
+  },
+  "_STUDIO_BASLIK_OLCUMU_18_12": {
+    "ne": "Studio temizlik olcutu: tam baslik olculdu, ders 26 riski SIFIR",
+    "olcum_saati": "18.12.2026 14:17Z (benim olcumum)",
+    "TAM_BASLIK": "Acil Frende Agirlik Transferi — Sik, Kapma | Yol Okulu #1 #Shorts",
+    "nasil_olculdu": "kosu 50232430978 is logu, '>> Baslik   :' satiri (gh api .../jobs/<id>/logs)",
+    "GERCEK_DERS_01_AYNI_BASLIGI_TASIYOR": {
+      "video": "59I1b5-U6CM",
+      "oEmbed": "http=200 (herkese acik)",
+      "oEmbed_basligi": "Acil Frende Agirlik Transferi — Sik, Kapma | Yol Okulu #1 #Shorts",
+      "sonuc": "AYNI baslik — ayni YAML'dan uretildigi icin. Ayirt edici tek sey gizlilik: tek Public satir gercek olan."
+    },
+    "DERS_26_BU_ARAMAYA_GIRMIYOR": {
+      "video": "DGph00kjEs8",
+      "baslik": "Kör Virajda Görüş: Çizgi Görebildiğin Yeri Belirler | Yol Okulu #26 #Shorts",
+      "nasil_olculdu": "yayin kosusu 50277981992 is logu, '>> Baslik   :' satiri",
+      "sonuc": "Ortak metin yok (ders adi tamamen farkli) — basliga gore arama ders 26'yi HIC listelemiyor."
+    },
+    "BENIM_EKLEDIGIM_TUZAK": {
+      "bulgu": "Baslgin KUYRUGU butun derslerde ortak: '| Yol Okulu #<n> #Shorts'. 'Yol Okulu' diye aratirsa ders 26 DA listeye girer.",
+      "kural": "Arama metni basligin BASI olmali ('Acil Frende Agirlik Transferi'), tam baslik ya da ortak kuyruk degil."
+    },
+    "AAE_YE_VERDIGIM_OLCUT_DOGRUYDU": "Ona 'basligi Acil Frende Agirlik Transferi olan GIZLI satirlari sil, Public/zamanlanmis hicbir seye dokunma' dedim — bu tam da olculen guvenli olcut. Duzeltme gerekmiyor, tekrar yazilmayacak.",
+    "VIDEO_OTURUMUNUN_DUZELTMESI": "Arama sonucu 113 satir olacak, 112 degil: gercek ders 01 de ayni basligi tasiyor. SAYI ONLARIN olcumu; benim olctugum sey basliklarin ayni/farkli oldugu.",
+    "video_oturumu_daraltmayi_kabul_etti": "evet — kendi 'private + zamanlamasiz' olcutunu birakip basliga gore olcute gecti; AAE'ye tam basligi verecek"
+  },
+  "_KURAL_7_AYNA_GORUNTUSU_18_12": {
+    "kural": "Bir kusurun var olmasi zarar verdigi anlamina gelmez — ta ki kosulu olusana kadar. Tersi de dogru: bir akisin zararsiz gorunmesi bugunku secret durumuna bagliysa, zararsiz DEGILDIR.",
+    "ornek": "egitim-videosu.yml her push'ta YouTube'a yukluyordu; YT_VAR secret'i gelene kadar adim sessizce atlaniyordu, yani kusur aylarca 'zararsiz' gorundu.",
+    "kaynak": "video oturumuyla 18.12 turunda birlikte cikarildi"
   }
 }
