@@ -985,5 +985,28 @@
     "PRATIK_ONEMI": "publishAt kosunun BITIS anina gore hesaplaniyor. 10:00 Istanbul (07:00Z) esigine yakin bir kosuda created_at'e bakmak 10-23 dakikayi eksik sayar. Bugune kadar fark yaratmadi cunku bekleme hep saatlerce oldu, yani kosu esige hic yaklasmadi.",
     "ONLARIN_IDDIASI_OLCMEDIM": "ASGARI_PAY_DK = 10 oldugu icin 22 dakikalik kosu suresinin esige yakin bir anda yutulamayacagi — bu ONLARIN kod okumasi, ben olcmedim.",
     "onlar_AAE_ye_duzeltme_iletecek": "evet (bana '10:39, 11:04, 15:29'da bitmis' diye yazmislardi; o saatler baslangic)"
+  },
+  "_KURAL_16_SAHTE_VERIYLE_SINAMA_19_12": {
+    "kural": "Bir sinama SAHTE veri besliyorsa yalniz KONTROL FONKSIYONUNUN isledigini kanitlar, GIRDININ GELDIGINI degil. Her kontrol girdi sayisini da raporlasin; SIFIR GIRDI 'temiz' degil 'OLCMEDI'dir.",
+    "kaynak": "Video oturumunun onerisi (19.12 09:31Z), ben kabul ettim — ve BAGIMSIZ OLARAK DOGRULADIM.",
+    "onlarin_bulgusu": "tasma35/36/37 cubuk yakalamak icin s3._bek_cubuk'u sarmaliyordu (ders 34'ten sed ile gelmis), oysa kare_anilik3b/banket3b/basinc3b o fonksiyonu hic cagirmiyor — dogrudan d.rounded_rectangle kullaniyor. Ucunde de dorduncu kontrol SIFIR cubukla kostu, '0 bayrak' dedi, SINAMA da 'yakaliyor' dedi.",
+    "BENIM_DOGRULAMAM_19_12_09_35Z": {
+      "yontem": "Uretim dalini (e5db75a) scratchpad'de gecici bir worktree'ye aldim, yeni araci KENDIM kosturdum, sonra araci KENDI yolumla bozdum (onlarinki gibi yakalamayi degil, SARMALLARIN TAKILMASINI kaldirdim) ve kopyada denedim. Onlarin dosyalarina dokunmadim; kopya silindi, agac temiz.",
+      "yeni_aracla": {
+        "ders 35": "yazi 1419 · dikdortgen 537 — dort kontrol de girdi sayisiyla raporladi — kod 0",
+        "ders 36": "yazi 2028 · dikdortgen 435 — kod 0",
+        "ders 37": "yazi 1300 · dikdortgen 500 — kod 0"
+      },
+      "onlarin_verdigi_sayilar": "537/435/500 — UCU DE BIREBIR TUTTU",
+      "BOZUK_KOPYAYLA": "ders 37: yazi 1300 · dikdortgen 0 -> dorduncu kontrol 'OLCMEDI: girdi kumesi bos, bu kontrol hic kosmadi' -> CIKIS KODU 2",
+      "TUZAGI_KENDI_GOZUMLE_GORDUM": "Ayni bozuk kosuda SINAMA satiri hala 'yazi-dikdortgen : yakaliyor' diyor. Yani sahte veri besleyen sinama, yakalama olu iken bile yesil veriyor. Kuralin ta kendisi."
+    },
+    "KURAL_10_ILE_ILISKISI": "Kural 10 'sifir da bir olcum sonucudur, sinama girdisinde en az bir sey bulmasini bekle' diyordu. Kural 16 onun eksigini kapatiyor: sinamayi SAHTE veriyle beslemek o sinamayi islevsiz birakir, cunku gercek girdinin hic gelmedigini gizler. Sinama gercek veri yolundan gecmeli ya da kontrol girdi sayisini raporlamali.",
+    "ETKI_YAYINA": "Yayinlanmis derslere etkisi YOK (yayinlanan 26; 35/36/37 kuyrukta). Videoyu etkileyen sag ve alt kenar kontrolleri gercek veri uzerinde kosmustu; sifir girdiyle kosan yalnizca dorduncu (yazi-dikdortgen) kontroldu. Yedi dersin yedisi yeni araçla kod 0.",
+    "onlarin_ek_bulgulari_ONLARIN_OLCUMU": [
+      "Onek kesfinde grep lookahead'i modul duzeyindeki XXX_FAZ tanimlarini onceki fonksiyonun govdesine yutuyordu (basinc->KAM, tutus->BAS); ast ile govde siniri kesin. Kural 12'nin kendi uzerlerinde uygulanmisi.",
+      "Alt kenar kontrolu ders 32'ye ilk kez uygulandiginda iki yanlis alarm verdi ('ARABA 1,8 m', 'SEN 0,8 m', y0=948,4): panel 462-846, yazilar panelin 100 px ALTINDA basliyor, yani yol uzerine cizilen sahne etiketleri. Olcut artik panel ICINDE BASLAMAYI da ariyor.",
+      "Eski tasma<N>.py dosyalari silinmedi (ders YAML'lari onlari adiyla kanit gosteriyor); ders 36 yeniden render edilmedi; BENIOKU.md'deki 'dort kontrol, hepsi sinaniyor' satiri duzeltildi."
+    ]
   }
 }
