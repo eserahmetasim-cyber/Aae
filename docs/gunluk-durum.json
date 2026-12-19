@@ -870,6 +870,17 @@
         "BENIM_DOGRULAMAM_14_11Z": "Olcutu kendim sinadim: gercek ders 01 = 59I1b5-U6CM -> oEmbed 200 (ACIK) ve yayin kaydinda da o kimlikle duruyor (01-acil-fren, 25.11). Ders 26 DGph00kjEs8 -> 403 (private, 19.12 07:00Z'ye zamanli, SILINMEMELI). Artik kopya ornegi B7HHrXg6lCk -> 403. Yani olcut dogru ve isliyor.",
         "DAHA_GUVENLI_SADELESTIRME": "Butun artik kopyalar ders 01'den (lesson.py --ilk hep onu donuyor), yani Studio'da hepsi AYNI baslikla gorunuyor: 'Acil Frende Agirlik Transferi — Sik, Kapma'. En guvenli kural: O BASLIKLI PRIVATE satirlari sil; Public ya da Scheduled hicbir seye dokunma. Bu, 'private + zamanlamasiz' olcutunden daha dar ve Studio'da gozle uygulanmasi daha kolay. Video oturumuna iletildi; AAE'ye onlar aktaracak."
       }
+    },
+    "COZULDU_19_12": {
+      "durum": "KAPANDI — yalniz satiri okuyarak degil, canli kosuyla dogrulandi (kural 7)",
+      "olcum_saati": "19.12.2026 07:13Z",
+      "satir": "YAYIN: ${{ inputs.yayin || 'yok' }} — yayin dalinda satir 67, uretim dalinda satir 82 (satir numarasi kaydi, yorum blogu eklendigi icin degisti; desenle arandi)",
+      "CANLI_DOGRULAMA": {
+        "50309094529": "18.12 14:08Z, main, 8c5253c — adim 9 YouTube'a yukle SKIPPED (dun kapatmadigim kosu, bugun kapandi)",
+        "50310891309": "18.12 14:02:28Z, uretim dali, 262bb6b — adim 9 SKIPPED"
+      },
+      "EK_OLCUM": "18.12 14:20 ve 14:22'deki kendi docs-only push'larim HIC kosu acmadi — paths filtresi okumam ikinci kez dogrulandi.",
+      "kalan": "Biriken private kopyalari yalniz AAE Studio'dan silebilir; olcut `_STUDIO_BASLIK_OLCUMU_18_12`'de. Bir kez soylendi, tekrarlanmayacak."
     }
   },
   "_KURAL_13_DURUMU_YENILE_18_12": {
@@ -929,5 +940,23 @@
       "Sayi degil olcut ver: sayi tutmazsa kisi hangisinin fazla oldugunu bilemez."
     ],
     "video_oturumu_teslimati": "AAE'ye arama metnini tek basina kod blogunda ve yalniz bas kisim olarak verecek; tam basligi dogrulama olcutu olarak yazacak."
+  },
+  "_GUNLUK_19_12": {
+    "olcum_saati": "19.12.2026 07:11-07:14Z",
+    "DERS_26_ACILDI": {
+      "video": "DGph00kjEs8",
+      "oEmbed": "http=200",
+      "baslik": "Kör Virajda Görüş: Çizgi Görebildiğin Yeri Belirler | Yol Okulu #26 #Shorts",
+      "arac_sinamasi": "ders 25 gqTCoHGkB5I -> 200 (kural 10)",
+      "not": "Dun logdan okunan publishAt (2026-12-19T07:00:00Z) birebir tuttu. Ucuncu kez ustuste tuttu (ders 24, 25, 26)."
+    },
+    "site": "/, www, /ads.txt, /en/, iki Play sayfasi -> hepsi 200",
+    "ads_txt": "google.com, pub-7223494011776010, DIRECT, f08c47fec0942fa0",
+    "pub_id": "TR ve EN ana sayfa: ca-pub-7223494011776010",
+    "gmail": "newer_than:2d -> {} (yeni posta yok)",
+    "kuyruk": "yayinlanan 26, ders dosyasi 36, onayli 36 -> KUYRUK 10 (~29 Aralik). Siradaki ders 27.",
+    "bugunun_kosusu": "19.12 07:11Z itibariyla yok; en yeni kosudan bu yana 20,5 saat, olculen aralik 14,9-27,3 -> BULGU DEGIL",
+    "16_12_FAILURE_ZATEN_KAYITLI": "Kosu listesindeki 49684381558 (16.12 schedule failure) yeni degil; kavsak_faz_ayarla render hatasi olarak zaten kayitli, sonrasinda uc ders yayinlandi.",
+    "ders_24": "Yeniden yukleme karari AAE'de; video oturumu 17.12'de soyledi, ben de soyledim -> BU TURDA TEKRAR EDILMEDI."
   }
 }
