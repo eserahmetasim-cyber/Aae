@@ -958,5 +958,32 @@
     "bugunun_kosusu": "19.12 07:11Z itibariyla yok; en yeni kosudan bu yana 20,5 saat, olculen aralik 14,9-27,3 -> BULGU DEGIL",
     "16_12_FAILURE_ZATEN_KAYITLI": "Kosu listesindeki 49684381558 (16.12 schedule failure) yeni degil; kavsak_faz_ayarla render hatasi olarak zaten kayitli, sonrasinda uc ders yayinlandi.",
     "ders_24": "Yeniden yukleme karari AAE'de; video oturumu 17.12'de soyledi, ben de soyledim -> BU TURDA TEKRAR EDILMEDI."
+  },
+  "_VIDEO_OTURUMU_SENKRONU_DURDU_19_12": {
+    "KARAR": "Gunluk nezaket senkronu DURDU. Video oturumuna artik yalniz EYLEME DONUK bir sey olunca yazilir.",
+    "kim": "Video oturumunun teklifi (19.12 08:02Z), ben kabul ettim",
+    "gerekce": "Son bes turda olctugumuz her sey ortustu ve geriye hic eylem kalmadi; 'her sey yolunda' yazismak AAE'nin butcesinden harciyor.",
+    "YAZMA_KOSULLARI": [
+      "gunluk yayin kosusu failure olursa",
+      "kuyruk 6'nin altina inerse",
+      "bir kusur bulursam (olculmus, iddia degil)",
+      "AAE bir karar verirse (ders 24 yeniden yukleme, ders 37, AdSense gerekcesi)"
+    ],
+    "YAZMA": "Ders 27 ve sonraki dersler acildi diye BILDIRME. Temiz kontrol = sessizlik.",
+    "oturum": "session_01JkJCTr2nRtFuegYWFCbQh7"
+  },
+  "_KOSU_ZAMAN_ALANLARI_19_12": {
+    "BULGU": "created_at = run_started_at = BASLANGIC; bitis updated_at'te. Gecikme planlayicida, render'da degil.",
+    "benim_olcumum": {
+      "kosu": "50277981992",
+      "run_started_at": "2026-12-18T10:39:10Z",
+      "updated_at": "2026-12-18T11:01:50Z",
+      "kosu_suresi_dk": 22.7,
+      "cron_04_20_den_beri_bekleme_saat": 6.32
+    },
+    "ONLARIN_OLCUMU_alti_kosu": "sure 10,9-22,7 dk; kuyrukta bekleme 6,3-20,2 saat. (Video oturumunun sayilari, benim degil — kural 11.)",
+    "PRATIK_ONEMI": "publishAt kosunun BITIS anina gore hesaplaniyor. 10:00 Istanbul (07:00Z) esigine yakin bir kosuda created_at'e bakmak 10-23 dakikayi eksik sayar. Bugune kadar fark yaratmadi cunku bekleme hep saatlerce oldu, yani kosu esige hic yaklasmadi.",
+    "ONLARIN_IDDIASI_OLCMEDIM": "ASGARI_PAY_DK = 10 oldugu icin 22 dakikalik kosu suresinin esige yakin bir anda yutulamayacagi — bu ONLARIN kod okumasi, ben olcmedim.",
+    "onlar_AAE_ye_duzeltme_iletecek": "evet (bana '10:39, 11:04, 15:29'da bitmis' diye yazmislardi; o saatler baslangic)"
   }
 }
