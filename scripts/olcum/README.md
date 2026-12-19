@@ -7,7 +7,65 @@ kökünden** çalıştırılır (`sys.path`'e `scripts` ekliyorlar):
 python3 scripts/olcum/hes30.py
 python3 scripts/olcum/tam30.py
 python3 scripts/olcum/olc31.py <cikis-dizini>
+python3 scripts/olcum/tasma.py 36          # ya da .../36-banket.yml
 ```
+
+## Panel taşma taraması: `tasma.py` (bütün dersler)
+
+Yeni derslerde **bu** kullanılır, `tasma<N>.py` kopyası açılmaz.
+Dersi numarasından ya da YAML yolundan alır; sahneyi, faz çizelgesini
+(`sahne_fazlari`) ve öneki dersin kendi YAML'ından okur.
+
+Dört kontrol: panel sağ iç kenarı (990), panel alt kenarı (846),
+yazı üstüne yazı, yazı bir dikdörtgenin solunda.
+
+Çıkış kodu: **0** temiz · **1** bayrak var · **2** bir kontrol hiç
+ölçmedi ya da kurulum bozuk.
+
+### Neden tek dosya
+
+Bu tarama ders 31'den 37'ye kadar her ders için kopyalanmıştı. Yedi
+kopya, aralarında yalnızca sahne adı ve faz çizelgesi farklı.
+Kopyalama iki kez ısırdı:
+
+1. Ders 37'nin dosyasında `sed`'den `BNK_FAZ` kalmıştı (ders 36'nın
+   değişkeni). `assert` patlayınca görüldü; assert olmasa tarama hiç
+   ölçmeden "0 bayrak" diyecekti.
+2. 19.12'de ölçüldü: `tasma35/36/37` çubuk yakalamak için
+   `s3._bek_cubuk`'u sarmalıyordu, çünkü o satır ders 34'ten gelmişti.
+   Oysa `kare_anilik3b`, `kare_banket3b` ve `kare_basinc3b` o
+   fonksiyonu **hiç çağırmıyor**. Üçünde de dördüncü kontrol sıfır
+   çubukla koştu (ders 37: 1300 yazı, **0 çubuk**) ve "0 bayrak" dedi.
+   SINAMA bölümü yine de "yakaliyor" diyordu, çünkü o bölüm sahte
+   çubuk besliyor: **kontrol fonksiyonu çalışıyordu, yakalama
+   çalışmıyordu.**
+
+`tasma.py` bu yüzden üç şeyi başka yapıyor:
+
+- dikdörtgenler `ImageDraw` **sınıfı** üzerinden yakalanıyor
+  (`rectangle` + `rounded_rectangle`), adı bilinen yardımcılar
+  üzerinden değil — sahne hangi yolla çizerse çizsin yakalanır
+  (ders 33/34'te 124/132 → 524/562; ders 35/36/37'de 0 → 537/435/500);
+- faz çizelgesi YAML'dan okunuyor, dosyaya elle yazılmıyor;
+- **girdisi boş olan kontrol "0 bayrak" demiyor, OLCMEDI diyor** ve
+  betik 2 ile çıkıyor. Bu yol sınandı: yakalama kasten bozulduğunda
+  kod 2 geliyor, SINAMA ise hâlâ "yakaliyor" diyor — eski aracı üç
+  ders boyunca kandıran çelişki artık raporda görünüyor.
+
+Alt kenar kontrolü de daraltıldı. Eski ölçüt yalnız yazının bittiği
+yere bakıyordu; ders 32'ye ilk kez uygulandığında "ARABA 1,8 m" ve
+"SEN 0,8 m" etiketlerini (y0=948,4) bayrakladı — oysa onlar panelin
+100 px altında, yolun üstüne çizilen sahne etiketleri. Yeni ölçüt
+yazının panel **içinde başlamasını** da arıyor. Sınamada iki örnek
+var: biri yakalanmalı, biri yakalanmamalı.
+
+### Eski `tasma<N>.py` dosyaları neden duruyor
+
+Silinmedi: ders YAML'ları onları adıyla kanıt gösteriyor
+(`content/dersler/36-banket.yml`, `content/rafta/37-basinc.yml`) ve bu
+dosyanın kendi kuralı "betik kaybolursa o yorum doğrulanamayan iddiaya
+dönüşür" diyor. Onaylanmış derslerin kanıtı yerinde kalır; büyüme
+durur.
 
 Niye depoda: ders YAML'larındaki yorumlar "kamera `kam30.py` ile
 arandı", "fark `fark30.py` ile ölçüldü" diyor. Betikler geçici

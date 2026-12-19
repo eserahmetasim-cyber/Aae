@@ -37,7 +37,21 @@ içinde duruyor, silinmedi):
 - `kare_basinc3b` sahnesi ve altı fazı çalışır durumda
 - Yedi sayının yedisi de kendi formülünden doğrulandı:
   `alan = yük / basınç` ve ideal gaz denklemi
-- `scripts/olcum/tasma37.py` — dört kontrol, hepsi sınanıyor
+- `scripts/olcum/tasma37.py` — dört kontrol, **üçü gerçek veri üzerinde**
+  - 19.12'de ölçtüm: dördüncü kontrol ("yazı çubuğun altında") sıfır
+    çubukla koşmuş. Sebebi: o satır ders 34'ten `sed` ile gelmişti ve
+    `s3._bek_cubuk`'u sarmalıyor, oysa `kare_basinc3b` o fonksiyonu hiç
+    çağırmıyor — dikdörtgenlerini doğrudan `d.rounded_rectangle` ile
+    çiziyor. Ölçülen: 1300 yazı, **0 çubuk**. Yani o kontrol "0 bayrak"
+    dedi ama hiç ölçmedi; SINAMA bölümü de "yakaliyor" dedi, çünkü o
+    bölüm sahte çubuk besliyor — kontrol fonksiyonu çalışıyordu,
+    yakalama çalışmıyordu.
+  - Videoyu etkilemiyor: panelin sağ ve alt kenarı ile yazı-yazı
+    çakışması gerçek veri üzerinde koştu, ders 37'nin dört render turunu
+    gerektiren taşmayı da onlar yakaladı.
+  - Yeni dersler `scripts/olcum/tasma.py` kullanıyor; orada dikdörtgenler
+    `ImageDraw` sınıfı üzerinden yakalanıyor ve girdisi boş olan kontrol
+    "0 bayrak" yerine **OLCMEDI** diyip çıkış kodu 2 veriyor.
 - Üç sahne hatası bulundu ve düzeltildi:
   1. "iki avuç kadar" → ölçülmemiş iddiaydı, "2,12 kredi kartı" oldu
   2. panel sağ kenarı 992 → 988 (`textlength` advance ölçer,
