@@ -222,6 +222,29 @@ def son_islem(im, grain=None, vinyet=None, parlama=None, gok=None, yol=None):
 # 21 piksel tutuyordu - yani olculen sey hicbir sey yapmayan bir gecisti.
 # yol_rengi() tam o hatayi engellemek icin var.)
 #
+# OLCUM YENILENDI (21.12, ders 37 motor-freni, ayni yontem: 6 sn ornek,
+# crf 20, 55 saniyeye oranlandi):
+#
+#     duz zemin                               9,1 MB
+#     karolu zemin + banket + asinmis cizgi   9,2 MB   (+0,0)
+#     + bulut + ufuk silueti                  9,2 MB   (+0,1)
+#
+# Yani yukaridaki +7/+10,5 MB SAHNEYE BAGLIYMIS, dokuya degil. Sebep
+# zaten yukarida yaziyor ama sonuc yanlis genellestirilmisti: maliyet
+# "karo dikisi"nden degil, dikisin HER KAREDE KAYMASINDAN geliyor. Iki
+# sebebi vardi ve ikisi de kaldirilabilirmis:
+#   1. kamera salinimi -> sabit kamerali sahnede yok
+#   2. _dok'un modul duzeyinde sirayla tuketilmesi: sahne her karede
+#      bastan kuruluyor ama ureteci sifirlanmiyor, yani ayni karo her
+#      karede BASKA ton aliyordu. sahne3b._ton() bunu karo indisinden
+#      turetiyor - ayni karo, her karede ayni ton.
+#
+# Dolayisiyla asagidaki "KULLANMA" SABIT KAMERALI SAHNELER ICIN
+# GECERSIZ. Salinan kamerali bir sahnede olcum yeniden yapilmali.
+#
+# Asfalt tonunun SON ISLEMDE yapilmasi yine de duruyor (ucuz ve kenarsiz);
+# karolu doku onun yerine degil, USTUNE geliyor.
+#
 # Bu yuzden asfalt tonu artik geometride degil, SON ISLEMDE yapiliyor
 # (son_islem'in yol parametresi): tek bir duz yuzeyin rengi dikey
 # gradyanla degistiriliyor, hic kenar uretilmiyor, maliyeti eksi.

@@ -1126,6 +1126,208 @@ def golge(s, x, z, uzun=2.3, genis=0.52, zemin=None, aci=0.0, yuk=0.004):
     s.yuzey(noktalar, renk, katman=2)
 
 
+def ufuk_silueti(d, gok, cim, y_ufuk, derinlik=52, tohum=19, sis=0.80):
+    """Ufuk cizgisine oturan uzak agac/tepe silueti. s.ciz'den ONCE.
+
+    3B AGAC DENENDI VE BIRAKILDI. Bu kadrajin odagi 2363 px: 10 m'lik
+    bir agac 100 m'de ekranda 236 px ediyor, yani ufuk silueti degil ON
+    PLAN agaci oluyor (biri gidon hizasina dusmustu). 30-40 px'e inmesi
+    icin agacin ~600 m'de olmasi gerekirdi; orada da sis (22-95 m) onu
+    tamamen goge karistirir, yani hicbir ayarda istenen sey cikmiyor.
+    Sis araligini genisletmek ise ZEMINI de aciyor - bedeli sahnenin
+    geri kalani oduyordu.
+
+    Bu yuzden siluet 2B: dogrudan ufuk y'sine cizilen testere disi bir
+    serit. s.ciz'den once cizildigi icin cimen alt kismini kendiliginden
+    ortuyor; maske yok.
+
+    KAMERA SABIT OLDUGU ICIN gecerli. Salinan kamerali bir sahnede ufuk
+    y'si kare kare degisir, o zaman bu fonksiyon degil 3B geometri lazim.
+    """
+    import random as _r
+    rg = _r.Random(tohum)
+    # Renk: cim ile gok arasinda, sis oraninda. Duz koyu yesil denendi,
+    # ufukta kesilmis karton gibi duruyordu - uzak sey DOYGUN OLMAZ.
+    c = tuple(int(k * (1 - sis) + g * sis) for k, g in zip(cim, gok))
+    x = -40.0
+    while x < G + 40:
+        en = rg.randint(34, 96)
+        h = rg.randint(13, derinlik)
+        tur = rg.random()
+        if tur < 0.42:                       # sivri (igne yaprakli)
+            d.polygon([(x, y_ufuk + 6), (x + en / 2, y_ufuk - h),
+                       (x + en, y_ufuk + 6)], fill=c)
+        else:                                # yuvarlak (genis yaprakli/tepe)
+            d.ellipse([x, y_ufuk - h, x + en, y_ufuk + h * 0.72], fill=c)
+        x += en * rg.uniform(0.44, 0.86)
+
+
+def bulut_ciz(d, gok, ufuk=960, yogunluk=1.0, tohum=7):
+    """Gokyuzune bulut. s.ciz'den ONCE cagrilacak.
+
+    NEDEN ONCE: uc_boyut.Sahne.ciz arka plani DOLDURMUYOR, yalnizca
+    poligon ciziyor. Buluttan sonra cizilen zemin ve motosiklet onlari
+    dogal olarak ortuyor, yani bulutun ufkun altina tasan kismi
+    kendiliginden kayboluyor - maske gerekmiyor.
+
+    Bulutlar KARE KARE SABIT (tohum sabit, t almiyor). Suruklenme
+    denenmedi cunku bu sahnelerde kamera da motosiklet de duruyor:
+    kayan bulut, duran her seyin yaninda yanlis okunur - ve H.264'e
+    bedava degil.
+    """
+    import random as _r
+    rg = _r.Random(tohum)
+    # Bulut rengi gok renginden turetiliyor. Duz beyaz denendi: gokyuzu
+    # mavisinin uzerinde kesik kesik duruyordu, bulut degil leke gibi.
+    ak = tuple(min(255, int(k + (255 - k) * 0.80)) for k in gok)
+    for _ in range(int(14 * yogunluk)):
+        # ufka yaklastikca basiklasip soluyorlar - perspektifin yaptigi sey
+        cy = rg.randint(40, ufuk - 30)
+        yakinlik = (cy - 40) / float(max(1, ufuk - 70))     # 0 tepe, 1 ufuk
+        cx = rg.randint(-180, G + 180)
+        en = rg.randint(170, 430) * (1.0 + 0.5 * yakinlik)
+        boy = rg.randint(26, 58) * (1.0 - 0.55 * yakinlik)
+        alfa = int((48 + rg.randint(0, 46)) * (1.0 - 0.45 * yakinlik))
+        # her bulut ust uste binen bir kac elips: tek elips balon gibiydi
+        for i in range(rg.randint(3, 6)):
+            ox = rg.uniform(-0.34, 0.34) * en
+            oy = rg.uniform(-0.30, 0.30) * boy
+            ee = en * rg.uniform(0.34, 0.62)
+            eb = boy * rg.uniform(0.62, 1.15)
+            d.ellipse([cx + ox - ee / 2, cy + oy - eb / 2,
+                       cx + ox + ee / 2, cy + oy + eb / 2],
+                      fill=ak + (alfa,))
+
+
+def _ton(i, j, genlik):
+    """Karo (i, j) icin DETERMINISTIK ton sapmasi, -genlik..+genlik.
+
+    NEDEN random.Random DEGIL: sinema.py'deki asfalt_doku modul duzeyinde
+    tek bir ureteci sirayla tuketiyor. Sahne her karede bastan kuruluyor
+    ama ureteci sifirlanmiyor, yani ayni karo her karede BASKA ton
+    aliyor. Doku titriyor, H.264'un zamansal tahmini cokuyor: olculmus
+    maliyet 55 saniyeye +7 ila +10,5 MB.
+
+    Bu hash karo indisinden turetiyor: ayni karo her karede ayni ton.
+    Kamera sabitken doku da tamamen sabit kaliyor, kodlayici onu bir kez
+    kodlayip geciyor.
+    """
+    h = (i * 73856093) ^ (j * 19349663)
+    h = (h * 2654435761) & 0xFFFFFFFF
+    return ((h >> 13) % (2 * genlik + 1)) - genlik
+
+
+def zemin_zengin(s, cim, asfalt, z0=-30.0, z1=120.0, yari=4.2,
+                 karo_z=3.0, karo_x=1.4, oynama_asfalt=9, oynama_cim=11,
+                 banket=0.42, cizgi=(205, 205, 200), islak=False, gok=None):
+    """Cim + asfalt + banket + kenar cizgisi, hepsi dokulu.
+
+    Oncesinde zemin uc duz yuzeydi: tek yesil, tek gri, tek beyaz serit.
+    Plastik gibi duruyordu ve yol KAYMIYOR gibi gorunuyordu - uzaklikta
+    hicbir desen yok ki hareket okunsun.
+
+    Karolar perspektifte doludizgin kuculuyor, yani doku uzakta kendiligiden
+    sikisiyor. Tonlar _ton() ile karo indisinden geliyor: kare kare sabit.
+
+    BANKET asfalt ile cim arasina giriyor. Gercek yolda o gecis keskin
+    degildir; keskin oldugunda asfalt yesilin uzerine yapistirilmis gibi
+    duruyordu.
+    """
+    # BANKET RENGI. Ilk deneme (cim * 0,78 + 46) ekranin altinda dev bir
+    # HARDAL bant birakiyordu: kameraya 4 m mesafede 0,9 m genislik
+    # perspektifte 180 px ediyor. Hem inceldi (0,42 m) hem de asfalt ile
+    # cim arasinda bir ara tona cekildi - gecis olmali, uclu bir renk degil.
+    toprak = tuple(int(0.46 * a_ + 0.40 * c_ + 22)
+                   for a_, c_ in zip(asfalt, cim))
+    j = 0
+    z = z0
+    while z < z1:
+        z2 = z + karo_z
+        # cim: iki yan ayri karolaniyor, yoksa 190 m genisliginde tek
+        # yuzey kaliyor ve doku gorunmuyor
+        for yan, i0 in ((-1, 0), (1, 40)):
+            xa = yari + banket
+            k = 0
+            while xa < 95:
+                # KARO GENISLIGI MESAFEYE GORE. Sabit 9 m iken kameraya
+                # yakin karolar ekrani dolduruyor (dokusu gorunmuyor),
+                # uzaktakiler bir piksele siginiyordu (dokusu titriyor).
+                xb = min(95.0, xa + max(1.8, 0.42 * xa))
+                c = tuple(max(0, min(255, v + _ton(i0 + k, j, oynama_cim)))
+                          for v in cim)
+                s.yuzey([[yan * xa, 0, z], [yan * xb, 0, z],
+                         [yan * xb, 0, z2], [yan * xa, 0, z2]], c, katman=0)
+                xa = xb
+                k += 1
+        # banket
+        for yan in (-1, 1):
+            c = tuple(max(0, min(255, v + _ton(yan * 7, j, 5)))
+                      for v in toprak)
+            s.yuzey([[yan * yari, 0.005, z], [yan * (yari + banket), 0.005, z],
+                     [yan * (yari + banket), 0.005, z2], [yan * yari, 0.005, z2]],
+                    c, katman=0)
+        # ASFALT. Yalnizca karo tonu yetmedi: oynama 9'da bile ekranda
+        # duz gri kaliyordu, cunku komsu karolarin farki asfaltin kendi
+        # koyulugunda kayboluyor. Ucuncu bir katman geldi: TAMIR YAMASI.
+        # Gercek asfalti "kullanilmis" gosteren sey ton gurultusu degil,
+        # farkli yaslardaki yamalar.
+        i = 0
+        x = -yari
+        while x < yari:
+            x2 = min(yari, x + karo_x)
+            o = _ton(i, j, oynama_asfalt)
+            # yama: karolarin ~%9'u belirgin daha koyu/acik bir blok
+            y_ = _ton(i * 5 + 11, j * 3 + 7, 50)
+            if y_ > 41:
+                o += 16          # yeni dokulmus, acik
+            elif y_ < -41:
+                o -= 13          # eski tamir, koyu
+            c = tuple(max(0, min(255, v + o)) for v in asfalt)
+            if islak and gok is not None:
+                # ISLAK ASFALT YANSITIR. Once yalnizca koyulastiriyordum
+                # (asfalt * 0,72) ve islak faz "karanlik" goruluyordu,
+                # ISLAK degil - gece karesiyle karistirilabilirdi.
+                #
+                # Yansima acisi mesafeyle artiyor: ayaginin dibindeki
+                # asfalta tepeden bakarsin, oraya gok yansimaz; uzaga
+                # ise siyirarak bakarsin ve orasi aynalasir. Kamera +x'te
+                # oldugu icin "uzak" = x'in kuculmesi.
+                yans = 0.46 * (1.0 - (x + yari) / (2.0 * yari)) ** 1.6
+                # birikinti: bazi karolar dolu su, daha cok yansitir
+                if _ton(i * 7 + 3, j * 11 + 5, 50) > 36:
+                    yans = min(0.72, yans + 0.30)
+                c = tuple(int(v * (1 - yans) + g * yans)
+                          for v, g in zip(c, gok))
+            s.yuzey([[x, 0.01, z], [x2, 0.01, z], [x2, 0.01, z2], [x, 0.01, z2]],
+                    c, katman=1)
+            x = x2
+            i += 1
+        # KENAR KIRI. Asfaltin kenarinda toz, kum ve kopmus taneler
+        # birikir; temiz kenar yolu cizim gibi gosteriyordu.
+        for yan in (-1, 1):
+            c = tuple(max(0, min(255, int(v * 0.88) + 26 + _ton(yan * 3, j, 7)))
+                      for v in asfalt)
+            s.yuzey([[yan * yari, 0.012, z], [yan * (yari - 0.5), 0.012, z],
+                     [yan * (yari - 0.5), 0.012, z2], [yan * yari, 0.012, z2]],
+                    c, katman=1)
+        j += 1
+        z = z2
+    # KENAR CIZGISI. Oncesinde tek duz beyazdi; gercek yolda cizgi
+    # asinir, yer yer silinir. Asinma da _ton ile, yani kare kare sabit.
+    for yan in (-1, 1):
+        n = 0
+        zz = z0
+        while zz < z1 - 30:
+            z2 = zz + 4.0
+            as_ = _ton(yan * 31, n, 26) - 10
+            c = tuple(max(0, min(255, v + as_)) for v in cizgi)
+            s.yuzey([[yan * yari, 0.02, zz], [yan * (yari - 0.16), 0.02, zz],
+                     [yan * (yari - 0.16), 0.02, z2], [yan * yari, 0.02, z2]],
+                    c, katman=2)
+            zz = z2
+            n += 1
+
+
 def _yol_cubugu(s, z, renk, yari=4.2, kalin=1.3):
     """Yola enlemesine isaret cubugu."""
     s.yuzey([[-yari, 0.04, z], [yari, 0.04, z],
@@ -10870,25 +11072,25 @@ def kare_motorfreni3b(t):
     _mfr_tek = (globals().get("_mfr_tek", 0.0) + 0.16) % (2 * math.pi)
 
     # Islak fazda asfalt koyulasiyor: ayni sahne, degisen tek sey zemin.
+    # GOK DE GRILESIYOR: parlak mavi gok altinda islak yol tutarsiz
+    # goruluyordu - yagmur yagmis ama hava acik demek oluyordu. Gok
+    # hafifce doygunlugunu kaybediyor, bulut ve ufuk silueti o renkten
+    # turedigi icin onlar da kendiliginden uyuyor.
     if islak:
         asfalt = tuple(int(c * 0.72) for c in asfalt)
+        ort = sum(gok) / 3.0
+        gok = tuple(int(c * 0.72 + ort * 0.22) for c in gok)
 
-    z = -30.0
-    while z < 120:
-        z2 = z + 6.0
-        s.yuzey([[-95, 0, z], [95, 0, z], [95, 0, z2], [-95, 0, z2]], cim,
-                katman=0)
-        s.yuzey([[-4.2, 0.01, z], [4.2, 0.01, z], [4.2, 0.01, z2],
-                 [-4.2, 0.01, z2]], asfalt, katman=1)
-        z = z2
-    for yan in (-1, 1):
-        zz = -30.0
-        while zz < 90:
-            z2 = zz + 4.0
-            s.yuzey([[yan * 4.0, 0.02, zz], [yan * 3.86, 0.02, zz],
-                     [yan * 3.86, 0.02, z2], [yan * 4.0, 0.02, z2]],
-                    (205, 205, 200), katman=2)
-            zz = z2
+    # ZEMIN. Oncesinde uc duz yuzeydi (tek yesil, tek gri, tek beyaz
+    # serit) ve plastik gibi duruyordu. zemin_zengin karolu doku, banket
+    # ve asinmis kenar cizgisi veriyor; tonlar karo indisinden turedigi
+    # icin kare kare SABIT, yani kodlayici onlari bir kez kodluyor.
+    zemin_zengin(s, cim, asfalt, islak=islak, gok=gok)
+
+    # GOLGE. Bu cizicide golge haritasi yok; golgesiz motosiklet yerin
+    # USTUNDE duruyor gibiydi. golge() 13 sahnede vardi, bu sahne onu
+    # cagirmiyordu - motorun havada durma hissinin sebebi buydu.
+    golge(s, 0.0, 0.0, zemin=asfalt)
 
     model, _, _ = motosiklet(0.0, _mfr_tek, 0.0, surucu=False)
     s.ekle(model, t=[0.0, 0.0, 0.0])
@@ -10901,6 +11103,14 @@ def kare_motorfreni3b(t):
     MFR_GOZ = 325.0 * (MFR_D - 0.73) / _f
     kamera = Kamera([MFR_D, MFR_GOZ, -0.15], [0.0, MFR_GOZ, -0.15], G, Y,
                     fov=2 * math.degrees(math.atan(960.0 / _f)))
+    # BULUT VE UFUK SILUETI s.ciz'DEN ONCE: zemin ve motosiklet uzerine
+    # cizilince ikisinin de ufkun altina tasan kismi kendiliginden
+    # ortuluyor, maske gerekmiyor.
+    bulut_ciz(d, gok)
+    # Cim x=-95'te bitiyor, kameraya 95 + MFR_D m. Ufuk y'si oradan:
+    # yatay bakista merkez Y/2, cim sinirinin dustugu yer merkez + f*goz/u.
+    _u = 95.0 + MFR_D
+    ufuk_silueti(d, gok, cim, Y / 2 + _f * MFR_GOZ / _u)
     s.ciz(d, kamera, gok)
 
     # ARKA TEKERI ISARETLE. Halka bir OLCU DEGIL, isaret: "motor freni
@@ -10919,17 +11129,37 @@ def kare_motorfreni3b(t):
             ren = KIRMIZI if islak else TURUNCU
             d.ellipse([mx - 34, my - 34, mx + 34, my + 34], outline=ren,
                       width=6)
-            metin, renk, punto = "MOTOR FRENİ BURADAN", ren, 24
+            satir, renk, punto = ("MOTOR FRENİ", "BURADAN"), ren, 24
         else:
             d.ellipse([mx - 26, my - 26, mx + 26, my + 26],
                       outline=(120, 128, 138), width=3)
-            metin, renk, punto = "BURADA YOK", (190, 196, 204), 24
+            satir, renk, punto = ("BURADA", "YOK"), (190, 196, 204), 24
+        # ETIKET YERI. ONCE TEKERIN ALTINDAYDI (my + 40 ~ y 1290) ve
+        # ALTYAZI ONU TAMAMEN ORTUYORDU: adim metni tabandan yukari
+        # buyuyor, bu derste 1257'ye kadar cikiyor. Dersin birinci
+        # cumlesini tasiyan iki etiket videoda hic gorunmuyordu - kare
+        # tek basina dogru, VIDEO yanlisti, o yuzden tasma.py sessizdi.
+        #
+        # Guvenli tavan: altyazi tabani 1920-140-320 = 1460 sabit, yukari
+        # dogru buyuyor. 4 satir x 56 punto x 1,3 = 291 -> en kotu 1169.
+        # Etiket alt kenari 1150'de bitiyor, 19 px pay kaliyor.
         fo = s2.font(punto)
-        tw = d.textlength(metin, font=fo)
-        ex = max(16, min(mx - tw / 2, G - 16 - tw))
-        d.rounded_rectangle([ex - 12, my + 40, ex + tw + 12, my + 40 + punto + 16],
-                            8, fill=(0, 0, 0, 200), outline=renk, width=3)
-        s2.yazi(d, (ex, my + 46), metin, punto, renk)
+        tw = max(d.textlength(m, font=fo) for m in satir)
+        yuk = punto * len(satir) + 8 * (len(satir) - 1) + 16
+        alt = 1150.0
+        ust = alt - yuk
+        sol = mx < G / 2
+        ex = 24.0 if sol else G - 24 - tw - 24
+        kutu = [ex - 12, ust, ex + tw + 12, alt]
+        # KILAVUZ CIZGI: etiket tekerden uzaklasinca bag koptu. Kutunun
+        # ic alt kosesinden halkanin kenarina ince bir cizgi, hangi
+        # tekerden soz ettigini tekrar baglıyor.
+        ux = kutu[2] if sol else kutu[0]
+        d.line([ux, alt - 10, mx + (-40 if sol else 40), my - 26], fill=renk,
+               width=3)
+        d.rounded_rectangle(kutu, 8, fill=(0, 0, 0, 205), outline=renk, width=3)
+        for i, m in enumerate(satir):
+            s2.yazi(d, (ex, ust + 8 + i * (punto + 8)), m, punto, renk)
 
     # --- 2B gostergeler -----------------------------------------------------
     ust_renk = KIRMIZI if islak else TURUNCU

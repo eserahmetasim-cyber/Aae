@@ -49,6 +49,7 @@ import sahne3b as s3
 from PIL import Image, ImageDraw
 
 SAG = 990                  # panel ic sag kenari: px=62, pw=956, ic=90, genis=900
+G = 1080                   # kare genisligi (panel DISI yazi buna gore olculuyor)
 PANEL_ALT = 462 + 384      # panel alt kenari
 ORN = 100
 IC_PAY_X, IC_PAY_Y = 2.0, 6.0
@@ -200,8 +201,48 @@ def yazi_kutu(kay_y, kay_k):
     return out
 
 
-def sag_tasan(kay):
-    return [k for k in kay if k[0] >= 62 and k[1] > SAG]
+def sag_tasan(kay, paneller=None):
+    """Panel ICINDEKI yazi panelin ic sag kenarini (990) gecmis mi.
+
+    ESKI HALI PANELI SORMUYORDU: x0 >= 62 olan her yaziyi 990'a karsi
+    olcuyordu. Ders 37'de teker etiketleri panelin 270 px ALTINA,
+    ekranin sag kenarina tasinince kontrol onlari bayrakladi - oysa
+    990 "panelin ic kenari" demek, panelin disindaki bir etiket icin
+    hicbir anlami yok. Ekran kenarina gore olculmeleri gerekiyordu.
+    Yani bayrak gercek degildi; kural dogru yere uygulanmiyordu.
+
+    Kontrol gevsetilmedi, IKIYE AYRILDI: panel disi yazi artik
+    ekran_tasan() ile olculuyor.
+    """
+    out = []
+    for k in kay:
+        if k[0] < 62:
+            continue
+        if paneller is not None:
+            p = paneller.get(k[6])
+            # panel disindaysa bu kuralin konusu degil
+            if p is None or not (p[0] <= k[2] < p[1]):
+                continue
+        if k[1] > SAG:
+            out.append(k)
+    return out
+
+
+def ekran_tasan(kay, paneller=None, pay=16):
+    """Panel DISINDAKI yazi ekran kenarina cok yaklasmis mi.
+
+    Panel disinda 990 gecerli degil ama kenar payi gecerli: kare 1080 px
+    ve etiketin kirpilmamasi gerekiyor. Pay 16 px.
+    """
+    out = []
+    for k in kay:
+        if paneller is not None:
+            p = paneller.get(k[6])
+            if p is not None and p[0] <= k[2] < p[1]:
+                continue          # panel ici: sag_tasan'in isi
+        if k[0] < pay or k[1] > G - pay:
+            out.append(k)
+    return out
 
 
 def panel_bul(kay_k):
@@ -348,7 +389,17 @@ def main():
         for (ust, alt), adet in sorted(sayim.items()):
             print("     y %4.0f - %4.0f  (%3.0f px) · %d karede" %
                   (ust, alt, alt - ust, adet))
-    bolum("PANEL SAG IC KENARI (%d)" % SAG, sag_tasan(yazilar), len(yazilar), yaz_sag)
+    # Iki kontrol: panel ICI 990'a, panel DISI ekran kenarina gore.
+    # (Daha once tek kontrol vardi ve panel disi etiketleri 990'a karsi
+    # olcuyordu - ders 37'de gercek olmayan 100 bayrak uretti.)
+    p_ici = sag_tasan(yazilar, paneller)
+    p_disi = ekran_tasan(yazilar, paneller)
+    n_ici = sum(1 for k in yazilar
+                if k[0] >= 62 and paneller.get(k[6])
+                and paneller[k[6]][0] <= k[2] < paneller[k[6]][1])
+    bolum("PANEL SAG IC KENARI (%d)" % SAG, p_ici, n_ici, yaz_sag)
+    bolum("EKRAN KENARI (panel disi yazi, pay 16)", p_disi,
+          len(yazilar) - n_ici, yaz_sag)
     # Girdi sayisi: panel BULUNAMADIYSA kontrol hic kosmamistir, 0 ver.
     bolum("PANEL ALT KENARI (sahneden)", alt_bayrak,
           len(yazilar) if paneller else 0, yaz_alt)
@@ -377,18 +428,30 @@ def main():
     s_alt_gecme = [(90.0, 400.0, 948.0, 969.0, "SAHTE-SAHNE-ETIKETI", 24, 0)]
     # Sinama paneli: ev standardi 462-846, sahte kareye (0) baglandi.
     s_panel = {0: (462.0, 846.0)}
-    k = [len(sag_tasan(s_yazi)),
+    # Sag kenar sinamasi da IKI ornekli oldu: panel ICINDE 990'i gecen
+    # yakalanmali, panel DISINDA ayni x'te duran (ders 37'nin teker
+    # etiketi) YAKALANMAMALI. Tek ornekli sinama, kontrolun paneli
+    # sordugunu gostermiyordu - nitekim sormuyordu.
+    s_sag_yakala = [(900.0, 1040.0, 500.0, 530.0, "SAHTE-PANEL-ICI", 26, 0)]
+    s_sag_gecme = [(900.0, 1040.0, 1100.0, 1130.0, "SAHTE-PANEL-DISI", 26, 0)]
+    # ... ama panel disi yazi EKRAN kenarindan tasarsa yakalanmali
+    s_ekran_yakala = [(960.0, 1072.0, 1100.0, 1130.0, "SAHTE-KENAR", 26, 0)]
+    k = [len(sag_tasan(s_sag_yakala, s_panel)),
          len(alt_tasan(s_alt_yakala, s_panel)),
          len(binen_yazilar(s_yazi)),
-         len(yazi_kutu(s_yazi, s_kutu))]
-    yanlis_alarm = len(alt_tasan(s_alt_gecme, s_panel))
-    adlar = ["sag kenar", "alt kenar", "yazi-yazi", "yazi-dikdortgen"]
+         len(yazi_kutu(s_yazi, s_kutu)),
+         len(ekran_tasan(s_ekran_yakala, s_panel))]
+    yanlis_alarm = (len(alt_tasan(s_alt_gecme, s_panel))
+                    + len(sag_tasan(s_sag_gecme, s_panel))
+                    + len(ekran_tasan(s_sag_gecme, s_panel)))
+    adlar = ["sag kenar", "alt kenar", "yazi-yazi", "yazi-dikdortgen",
+             "ekran kenari"]
     dusen = 0
     for ad, n in zip(adlar, k):
         print("  %-18s: %s" % (ad, "yakaliyor" if n == 1 else "DUSTU (%d)" % n))
         if n != 1:
             dusen += 1
-    print("  %-18s: %s" % ("alt kenar (yanlis alarm vermiyor mu)",
+    print("  %-18s: %s" % ("yanlis alarm vermiyor mu (3 ornek)",
                            "temiz" if yanlis_alarm == 0
                            else "YANLIS ALARM (%d)" % yanlis_alarm))
     if yanlis_alarm:
