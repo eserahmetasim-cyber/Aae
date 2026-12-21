@@ -1126,7 +1126,8 @@ def golge(s, x, z, uzun=2.3, genis=0.52, zemin=None, aci=0.0, yuk=0.004):
     s.yuzey(noktalar, renk, katman=2)
 
 
-def ufuk_silueti(d, gok, cim, y_ufuk, derinlik=52, tohum=19, sis=0.80):
+def ufuk_silueti(d, gok, cim, y_ufuk, derinlik=52, tohum=19, sis=0.80,
+                 olcek=1):
     """Ufuk cizgisine oturan uzak agac/tepe silueti. s.ciz'den ONCE.
 
     3B AGAC DENENDI VE BIRAKILDI. Bu kadrajin odagi 2363 px: 10 m'lik
@@ -1149,20 +1150,59 @@ def ufuk_silueti(d, gok, cim, y_ufuk, derinlik=52, tohum=19, sis=0.80):
     # Renk: cim ile gok arasinda, sis oraninda. Duz koyu yesil denendi,
     # ufukta kesilmis karton gibi duruyordu - uzak sey DOYGUN OLMAZ.
     c = tuple(int(k * (1 - sis) + g * sis) for k, g in zip(cim, gok))
-    x = -40.0
-    while x < G + 40:
-        en = rg.randint(34, 96)
-        h = rg.randint(13, derinlik)
+    k = float(olcek)
+    yu = y_ufuk * k
+    x = -40.0 * k
+    while x < (G + 40) * k:
+        en = rg.randint(34, 96) * k
+        h = rg.randint(13, derinlik) * k
         tur = rg.random()
         if tur < 0.42:                       # sivri (igne yaprakli)
-            d.polygon([(x, y_ufuk + 6), (x + en / 2, y_ufuk - h),
-                       (x + en, y_ufuk + 6)], fill=c)
+            d.polygon([(x, yu + 6 * k), (x + en / 2, yu - h),
+                       (x + en, yu + 6 * k)], fill=c)
         else:                                # yuvarlak (genis yaprakli/tepe)
-            d.ellipse([x, y_ufuk - h, x + en, y_ufuk + h * 0.72], fill=c)
+            d.ellipse([x, yu - h, x + en, yu + h * 0.72], fill=c)
         x += en * rg.uniform(0.44, 0.86)
 
 
-def bulut_ciz(d, gok, ufuk=960, yogunluk=1.0, tohum=7):
+def alan_derinligi(im, odak_ust, odak_alt, gecis=150, en_cok=3.4):
+    """Odak bandinin disini kademeli bulaniklastirir (dikey DOF).
+
+    NEDEN DIKEY: bu cizicide derinlik haritasi yok, yani piksel basina
+    mesafe bilinmiyor. Ama yatay bakan bir kamerada zemin ekranda
+    dogrudan derinlik tasiyor - ufka yakin piksel uzak, kameranin dibi
+    yakin. Yani dikey bir maske, bu kadrajda gercek DOF'un yaptigi seyi
+    yapiyor.
+
+    SAHNE3B'DE, SINEMA.PY'DE DEGIL. sinema.son_islem her derste
+    calisiyor ve gunluk yayin kuyruktaki dersleri yayin aninda YENIDEN
+    RENDER EDIYOR: oraya konan her sey onaylanmis videolari da
+    degistirirdi. Bu katman yalnizca onu cagiran sahneye ait.
+
+    Panel ve etiketler bundan SONRA ciziliyor, yani yazi hic bulanmaz.
+    """
+    from PIL import ImageFilter
+    import numpy as _np
+    g, y = im.size
+    ust = max(0, int(odak_ust - gecis))
+    alt = min(y, int(odak_alt + gecis))
+    # Tek bir buyuk bulanik kopya + dikey agirlik maskesi. Bant bant
+    # ayri filtre denendi: her bandin kenarinda gorunur bir dikis kaldi.
+    bul = im.filter(ImageFilter.GaussianBlur(en_cok))
+    a = _np.asarray(im, dtype=_np.float32)
+    b = _np.asarray(bul, dtype=_np.float32)
+    m = _np.zeros(y, dtype=_np.float32)
+    if ust > 0:
+        m[:ust] = 1.0
+        m[ust:int(odak_ust)] = _np.linspace(1.0, 0.0, int(odak_ust) - ust)
+    if alt < y:
+        m[alt:] = 1.0
+        m[int(odak_alt):alt] = _np.linspace(0.0, 1.0, alt - int(odak_alt))
+    m = m[:, None, None]
+    return Image.fromarray((a * (1 - m) + b * m).astype(_np.uint8))
+
+
+def bulut_ciz(d, gok, ufuk=960, yogunluk=1.0, tohum=7, olcek=1):
     """Gokyuzune bulut. s.ciz'den ONCE cagrilacak.
 
     NEDEN ONCE: uc_boyut.Sahne.ciz arka plani DOLDURMUYOR, yalnizca
@@ -1182,11 +1222,13 @@ def bulut_ciz(d, gok, ufuk=960, yogunluk=1.0, tohum=7):
     ak = tuple(min(255, int(k + (255 - k) * 0.80)) for k in gok)
     for _ in range(int(14 * yogunluk)):
         # ufka yaklastikca basiklasip soluyorlar - perspektifin yaptigi sey
+        k = float(olcek)
         cy = rg.randint(40, ufuk - 30)
         yakinlik = (cy - 40) / float(max(1, ufuk - 70))     # 0 tepe, 1 ufuk
-        cx = rg.randint(-180, G + 180)
-        en = rg.randint(170, 430) * (1.0 + 0.5 * yakinlik)
-        boy = rg.randint(26, 58) * (1.0 - 0.55 * yakinlik)
+        cy *= k
+        cx = rg.randint(-180, G + 180) * k
+        en = rg.randint(170, 430) * (1.0 + 0.5 * yakinlik) * k
+        boy = rg.randint(26, 58) * (1.0 - 0.55 * yakinlik) * k
         alfa = int((48 + rg.randint(0, 46)) * (1.0 - 0.45 * yakinlik))
         # her bulut ust uste binen bir kac elips: tek elips balon gibiydi
         for i in range(rg.randint(3, 6)):
@@ -10951,6 +10993,7 @@ def kare_banket3b(t):
 # koyuyorum: kendi motosikletinin oranlariyla ayni hesabi yapabilsin.
 # hes37.py k'yi 1,15-1,35 arasinda tarayip gosteriyor: uyumsuzluk %13,0
 # ile %25,9 arasinda kaliyor, yani SAYI varsayima bagli, YON degil.
+MFR_KAT = 3          # supersampling kati (1 = kapali), olcum sahnenin icinde
 MFR_K = 1.20                      # komsu vites orani (VARSAYIM, ekranda)
 MFR_HIZ = 80.0                    # yol hizi, km/h (dersin referansi)
 
@@ -11064,7 +11107,17 @@ def kare_motorfreni3b(t):
     islak = (anahtar == "islak")
     k = MFR_K ** vites if vites else MFR_K
     gok, cim, asfalt = _palet()
-    im = Image.new("RGB", (G, Y), gok)
+    # SUPERSAMPLING. Bu cizicide anti-aliasing YOK: her poligon kenari
+    # basamakli cikiyor ve "ucuz cizim" hissinin en buyuk kaynagi buydu.
+    # 3B katman MFR_KAT katinda cizilip LANCZOS ile kuculuyor.
+    #
+    # OLCULDU (kare basina): 1x 0,30 sn · 2x 0,39 · 3x 0,50. Cizim
+    # suresi 2x'te bile AYNI (0,30): darbogaz piksel doldurma degil,
+    # Python'daki poligon dongusu. Artan tek sey kucultme.
+    # 1650 kare icin 8 / 11 / 14 dk.
+    KAT = MFR_KAT
+    gg, yy = G * KAT, Y * KAT
+    im = Image.new("RGB", (gg, yy), gok)
     d = ImageDraw.Draw(im, "RGBA")
     s = Sahne()
 
@@ -11098,20 +11151,50 @@ def kare_motorfreni3b(t):
     # KADRAJ: ders 37'nin (basinc) kadraji ile ayni denklemler. Tam dik
     # yan gorus, yer 1285 px, motorun tepesi 840 px. Arka teker temasi
     # z=-0,73, on teker z=+0,74.
-    MFR_D = 9.0
-    _f = (325.0 * (MFR_D - 0.73) + 120.0 * (MFR_D - 0.30)) / 1.579
-    MFR_GOZ = 325.0 * (MFR_D - 0.73) / _f
-    kamera = Kamera([MFR_D, MFR_GOZ, -0.15], [0.0, MFR_GOZ, -0.15], G, Y,
+    # KAMERA HAREKETI. Sabit kamera sahneyi fotograf gibi gosteriyordu.
+    # Sinematik hissin kaynagi hareketin kendisi degil PARALLAX: on plan
+    # arka plandan hizli kayinca goz derinligi okuyor.
+    #
+    # Cok hafif tutuldu ve yumusak girip yumusak cikiyor (kosinus).
+    # Kadrajin olculen degerleri (yer 1285 px, motor tepesi 840 px)
+    # kamera mesafesine bagli; 0,32 m'lik push-in onlari birkac piksel
+    # oynatiyor, panel ve etiket bantlarina dokunmuyor. Daha genis bir
+    # hareket denenmedi: bu seride kadraj OLCU tasiyor, gosteri degil.
+    #
+    # Odak ve goz yuksekligi SABIT 9,0'a gore hesaplaniyor; kamerayla
+    # birlikte degisselerdi push-in zoom'a donerdi ve perspektif
+    # degismezdi - parallax tam da perspektifin degismesi demek.
+    ilerle = min(1.0, max(0.0, t / 55.0))
+    MFR_D = 9.0 - 0.32 * (1.0 - math.cos(math.pi * ilerle)) / 2.0
+    _f = (325.0 * (9.0 - 0.73) + 120.0 * (9.0 - 0.30)) / 1.579
+    MFR_GOZ = 325.0 * (9.0 - 0.73) / _f
+    kamera = Kamera([MFR_D, MFR_GOZ, -0.15], [0.0, MFR_GOZ, -0.15], gg, yy,
                     fov=2 * math.degrees(math.atan(960.0 / _f)))
     # BULUT VE UFUK SILUETI s.ciz'DEN ONCE: zemin ve motosiklet uzerine
     # cizilince ikisinin de ufkun altina tasan kismi kendiliginden
     # ortuluyor, maske gerekmiyor.
-    bulut_ciz(d, gok)
+    bulut_ciz(d, gok, olcek=KAT)
     # Cim x=-95'te bitiyor, kameraya 95 + MFR_D m. Ufuk y'si oradan:
     # yatay bakista merkez Y/2, cim sinirinin dustugu yer merkez + f*goz/u.
     _u = 95.0 + MFR_D
-    ufuk_silueti(d, gok, cim, Y / 2 + _f * MFR_GOZ / _u)
-    s.ciz(d, kamera, gok)
+    ufuk_silueti(d, gok, cim, Y / 2 + _f * MFR_GOZ / _u, olcek=KAT)
+    # YARIKURE ISIGI. Duz ortam isigi yukari bakan yuzeyle asagi bakani
+    # ayni aydinlatiyordu; depo ustu ile motor altinin ayni tonda olmasi
+    # modeli yassi gosteriyordu. Ustten gok mavisi, alttan asfalttan
+    # donen sicak yansima. Varsayilani KAPALI (uc_boyut ortak dosya,
+    # kuyruktaki dersler yayin aninda yeniden render ediliyor).
+    _yer = tuple(int(v * 0.42) for v in asfalt)
+    s.ciz(d, kamera, gok, yarikure=(gok, _yer, 0.30))
+
+    # 3B BITTI: kucult, 2B gostergeleri TAM cozunurlukte ciz. Panelleri
+    # de buyutup kucultmek metni ikinci kez yumusatip okunakligi
+    # dusururdu - PIL yaziyi zaten kendi yumusatmasiyla basiyor.
+    if KAT != 1:
+        im = im.resize((G, Y), Image.LANCZOS)
+    # ALAN DERINLIGI. Odak bandi motosikletin durdugu yer: tepesi 840,
+    # tekerin yere dokundugu yer 1285. Ufuk ve kameranin dibi yumusuyor.
+    im = alan_derinligi(im, 840, 1300)
+    d = ImageDraw.Draw(im, "RGBA")
 
     # ARKA TEKERI ISARETLE. Halka bir OLCU DEGIL, isaret: "motor freni
     # yola buradan dokunuyor" diyor. On tekere de soluk bir halka
@@ -11121,7 +11204,9 @@ def kare_motorfreni3b(t):
         kose = np.array([[-0.09, 0.012, zc - 0.07], [0.09, 0.012, zc - 0.07],
                          [0.09, 0.012, zc + 0.07], [-0.09, 0.012, zc + 0.07]])
         ek = kamera.ekrana(kamera.kameraya(kose))
-        mx, my = float(ek[:, 0].mean()), float(ek[:, 1].mean())
+        # kamera buyutulmus kareye gore cizdi: tam cozunurluge indir
+        mx = float(ek[:, 0].mean()) / KAT
+        my = float(ek[:, 1].mean()) / KAT
         # ETIKETLER ZEMIN UZERINDE OKUNMUYORDU: gri asfaltin uzerine gri
         # yazi dusuyordu ve "YOK" tek basina ne demek oldugu belirsizdi.
         # Simdi ikisi de kendi koyu kutusunda ve tam cumle.

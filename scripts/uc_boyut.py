@@ -150,7 +150,24 @@ class Sahne:
                 self.yuzey(m + np.array(p) * yaricap, renk)
 
     # --- çizim ------------------------------------------------------------
-    def ciz(self, d, kamera, arka_renk):
+    def ciz(self, d, kamera, arka_renk, yarikure=None):
+        """yarikure: (gok_rengi, yer_rengi, siddet) veya None.
+
+        None ise ESKI DAVRANIS birebir korunuyor - parlaklik = ORTAM +
+        (1-ORTAM)*lambert, yani duz bir ortam isigi. Bu, yukari bakan
+        bir yuzeyle asagi bakani ayni aydinlatiyor ve sahneyi "oyun
+        grafigi" gibi gosteren seylerin basinda geliyor.
+
+        Yarikure verilirse ortam isigi YONE BAGLI olur: yukari bakan
+        yuzey gokyuzunun mavisini, asagi bakan yerin sicak yansimasini
+        alir. Gercek render motorlarinin ambient yerine kullandigi sey
+        budur ve tek basina en buyuk fark yaratan adimdir.
+
+        VARSAYILAN NEDEN KAPALI: bu cizici butun derslerde ortak ve
+        gunluk yayin kuyruktaki dersleri yayin aninda YENIDEN RENDER
+        EDIYOR. Varsayilani degistirmek onaylanmis videolari da
+        degistirirdi (no-backfill). Isteyen sahne acikca acar.
+        """
         hazir = []
         for noktalar, renk, isiksiz, katman in self.yuzeyler:
             kn = kamera.kameraya(noktalar)
@@ -167,13 +184,26 @@ class Sahne:
                 nn = np.linalg.norm(n)
                 if nn < 1e-9:
                     continue
-                lam = abs(float(np.dot(n / nn, ISIK)))
+                nb = n / nn
+                lam = abs(float(np.dot(nb, ISIK)))
                 parlaklik = ORTAM + (1 - ORTAM) * lam
             derinlik = float(kn[:, 2].mean())
             # sis: uzaktaki yuzeyler arka plana karisir, derinlik hissi verir
             sis = min(1.0, max(0.0, (derinlik - SIS_BASLANGIC) / (SIS_BITIS - SIS_BASLANGIC)))
-            c = tuple(int(min(255, k * parlaklik) * (1 - sis) + a * sis)
-                      for k, a in zip(renk, arka_renk))
+            if yarikure is not None and not isiksiz:
+                # yuzey normalinin DIKEY bileseni: +1 tam yukari, -1 asagi
+                ug, uy, sid = yarikure
+                yukari = (float(nb[1]) + 1.0) / 2.0
+                ort = tuple(g * yukari + y_ * (1.0 - yukari)
+                            for g, y_ in zip(ug, uy))
+                c = tuple(int(min(255, k * parlaklik
+                                  + ort[i] * sid * k / 255.0)) * (1 - sis)
+                          + a * sis
+                          for i, (k, a) in enumerate(zip(renk, arka_renk)))
+                c = tuple(int(min(255, max(0, v))) for v in c)
+            else:
+                c = tuple(int(min(255, k * parlaklik) * (1 - sis) + a * sis)
+                          for k, a in zip(renk, arka_renk))
             hazir.append((katman, derinlik, kamera.ekrana(kn), c))
         hazir.sort(key=lambda s: (s[0], -s[1]))      # once katman, sonra arkadan one
         for _, _, ekran, c in hazir:
