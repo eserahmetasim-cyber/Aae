@@ -182,11 +182,11 @@ def yukle(yol: str) -> dict:
                                "yuk", "tutus", "basinc", "kamber", "cizgi",
                                "gorus", "grup", "donus", "stabilize",
                                "tepki", "ekipman", "siluet", "beceri", "bekleme",
-                               "anilik", "banket", "motorfreni"):
+                               "anilik", "banket", "motorfreni", "ray"):
         raise DersHatasi(
             f"{yol}: 'sahne' fren|viraj|kontra|gaz|islak|kornokta|manevra|"
             "gece|kontrol|kacinma|yolcu|kavsak|takip|konum|sollama|zemin|"
-            "hizli|durma|bakis|egim|ruzgar|yuk|tutus|basinc|kamber|cizgi|gorus|grup|donus|stabilize|tepki|ekipman|siluet|beceri|bekleme|anilik|banket|motorfreni olmali (ya da bos).")
+            "hizli|durma|bakis|egim|ruzgar|yuk|tutus|basinc|kamber|cizgi|gorus|grup|donus|stabilize|tepki|ekipman|siluet|beceri|bekleme|anilik|banket|motorfreni|ray olmali (ya da bos).")
     if sahne in ("kontra", "gaz", "islak", "kornokta", "manevra",
                  "gece", "kontrol", "kacinma", "yolcu", "kavsak",
                  "takip", "konum", "sollama", "zemin",
@@ -194,7 +194,7 @@ def yukle(yol: str) -> dict:
                  "ruzgar", "yuk", "tutus", "basinc", "kamber", "cizgi",
                  "gorus", "grup", "donus", "stabilize",
                  "tepki", "ekipman", "siluet", "beceri", "bekleme",
-                 "anilik", "banket", "motorfreni") and boyut != 3:
+                 "anilik", "banket", "motorfreni", "ray") and boyut != 3:
         raise DersHatasi(f"{yol}: '{sahne}' sahnesi yalnizca 3 boyutlu uretilir.")
     kaynak = _kaynak_bul(str(ham.get("kaynak") or "").strip())
     baslangic = float(ham.get("baslangic", 0))

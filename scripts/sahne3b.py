@@ -11341,6 +11341,462 @@ def kare_motorfreni3b(t):
     return im
 
 
+# ===================== DERS 38: HEMZEMIN GECITTE RAY ACISI ==================
+# TEPEDEN PLAN GORUNUMU. Bu dersin anlattigi sey bir ACI ve onun YAN
+# BEDELI; ikisi de yatay duzlemde olculuyor. Yan gorus bunu gosteremez,
+# surucu gorusu hic gosteremez - ders 25 ve 26 ayni sebeple tepeden.
+#
+# GEOMETRI (scripts/olcum/hes38.py ile birebir ayni denklemler):
+#   yol dogrultusu +z, yanal eksen x.
+#   ray yolla RAY_A acisi yapiyor: ray yonu = (sin a, 0, cos a)
+#     a=90 -> ray yola dik (x ekseni boyunca), duz gidince 90'da kesersin
+#     a=0  -> ray yola paralel
+#   ray normali (yerde, raya dik) = (cos a, 0, -sin a)
+#   raya DIK kesmek icin rota degisimi fi = 90 - a
+#   90 derecenin YAN BEDELI = (raylar arasi dik mesafe) * sin(fi)
+RAY_G = 1.435        # standart ekartman (m)
+RAY_S = 4.00         # cift hatta hat eksenleri arasi (m) - VARSAYIM.
+                     # En DAR tipik deger secildi: en bagislayici durumda
+                     # bile yetmiyorsa sonuc saglamdir.
+RAY_W = 3.50         # serit genisligi (m)
+RAY_C = 0.55         # serit cizgisine birakilan pay (m)
+RAY_ODA = RAY_W - 2 * RAY_C          # 2,40 m kullanilabilir yan koridor
+RAY_CIFT = RAY_S + RAY_G             # cift hatta dis raydan dis raya 5,435 m
+RAY_A = 60.0         # sahnedeki gecidin ray acisi (derece)
+RAY_KAT = 3          # supersampling kati (1 = kapali)
+
+# (etiket, aciklama, hat_sayisi, notu)
+RAY_NOKTA = {
+    "aci":    ("RAY YOLU DİK KESMİYOR", "bu geçit 60°'de · düz gidersen 60°'de kesersin",
+               1, "kaygan metal ders 16'da: burada AÇI var"),
+    "donus":  ("90° İÇİN 30° DÖNMEN GEREK", "rota değişimi = 90° − ray açısı",
+               1, "dönüşü geçide GİRMEDEN bitirmiş olman gerek"),
+    "bedel":  ("TEK HAT 60°: 0,72 m YANA", "her 1 m ileri = 0,58 m yana",
+               1, "ekartman 1,435 m · sin(30°) = 0,500"),
+    "oda":    ("ŞERİTTE 2,40 m ODA VAR", "tek hat en kötüde 1,44 m ister",
+               1, "yani tek hatta 90° HER açıda sığıyor"),
+    "cift":   ("ÇİFT HAT 60°: 2,72 m İSTER", "odanın %113'ü · şerit YETMİYOR",
+               2, "dış raydan dış raya 5,44 m (varsayım: hat arası 4,00 m)"),
+    "kural":  ("AÇIYI KOVALAMA, DİKLİĞİ KORU", "gaz sabit, fren yok, kavrama gevşek",
+               1, "dik duruşta yoldan hiçbir şey istemezsin (ders 16)"),
+}
+
+RAY_FAZ = [(4.0, "aci")]
+
+
+def ray_faz_ayarla(metin):
+    """sahne_fazlari: "4:aci, 12:donus, 20:bedel, 28:oda, 36:cift, 45:kural" """
+    global RAY_FAZ
+    if not metin:
+        return
+    f = []
+    for parca in metin.split(","):
+        t_str, _, ad = parca.strip().partition(":")
+        ad = ad.strip()
+        if ad not in RAY_NOKTA:
+            raise SystemExit(f"HATA: bilinmeyen ray noktasi '{ad}'")
+        f.append((float(t_str), ad))
+    RAY_FAZ = sorted(f)
+
+
+def ray_evre(t):
+    ad, bas = RAY_FAZ[0][1], RAY_FAZ[0][0]
+    for z, a in RAY_FAZ:
+        if t >= z:
+            ad, bas = a, z
+    return ad, bas
+
+
+def ray_fi(alfa=RAY_A):
+    """Raya dik kesmek icin gereken rota degisimi (derece)."""
+    return 90.0 - alfa
+
+
+def ray_bedel(hat, alfa=RAY_A):
+    """90 derecede kesmenin yan bedeli (m). hat: 1 tek, 2 cift."""
+    dik = RAY_G if hat == 1 else RAY_CIFT
+    return dik * math.sin(math.radians(ray_fi(alfa)))
+
+
+def _ray_serit(s, x0, x1, renk, katman, z0=-26.0, z1=34.0, yuk=0.0,
+               karo_z=2.3, karo_x=1.6, genlik=7):
+    """Yola paralel, IKI EKSENDE karolu bir serit.
+
+    Ilk surum yalniz z boyunca karoluyordu, yani her karo seridin tam
+    genisliginde bir banttı; cimde bu 3,4 m x 2,6 m'lik dev kareler
+    halinde okunuyordu. Tonlar karo indisinden turedigi icin kare kare
+    SABIT - kodlayici dokuyu bir kez kodluyor (ders 37'de olculdu:
+    hareketsiz kamerada dokunun dosya maliyeti +0,0 MB).
+    """
+    j = 0
+    x = x0
+    while x < x1 - 1e-9:
+        xb = min(x1, x + karo_x)
+        i = 0
+        z = z0
+        while z < z1 - 1e-9:
+            zb = min(z1, z + karo_z)
+            o = _ton(i * 3 + 7, j * 5 + int(x0 * 10), genlik)
+            c = tuple(max(0, min(255, v + o)) for v in renk)
+            s.yuzey([[x, yuk, z], [xb, yuk, z], [xb, yuk, zb], [x, yuk, zb]],
+                    c, katman=katman)
+            z = zb
+            i += 1
+        x = xb
+        j += 1
+
+
+def _ray_hat(s, kayma, alfa, renk_ray, renk_dosem, katman_dosem, katman_ray):
+    """Tek bir ray cifti + altindaki dosem bandi.
+
+    kayma: hat merkezinin ray NORMALI yonundeki konumu (m).
+    """
+    a = math.radians(alfa)
+    yon = np.array([math.sin(a), 0.0, math.cos(a)])     # ray dogrultusu
+    nor = np.array([math.cos(a), 0.0, -math.sin(a)])    # raya dik
+    orta = nor * kayma
+
+    # Dosem bandi: ray ciftinin disina her yandan 0,70 m tasiyor.
+    yari = RAY_G / 2 + 0.70
+    for i in range(14):
+        u0 = -21.0 + 42.0 * i / 14
+        u1 = -21.0 + 42.0 * (i + 1) / 14
+        o = _ton(i * 5 + 3, int(kayma * 10) + 41, 11)
+        c = tuple(max(0, min(255, v + o)) for v in renk_dosem)
+        s.yuzey([(orta + yon * u0 + nor * yari).tolist(),
+                 (orta + yon * u1 + nor * yari).tolist(),
+                 (orta + yon * u1 - nor * yari).tolist(),
+                 (orta + yon * u0 - nor * yari).tolist()],
+                c, katman=katman_dosem)
+
+    # Iki ray: ekartman kadar ayri, 0,14 m genisliginde parlak metal.
+    for yan in (-1, 1):
+        mer = orta + nor * (yan * RAY_G / 2)
+        s.yuzey([(mer + yon * -21.0 + nor * 0.07).tolist(),
+                 (mer + yon * 21.0 + nor * 0.07).tolist(),
+                 (mer + yon * 21.0 - nor * 0.07).tolist(),
+                 (mer + yon * -21.0 - nor * 0.07).tolist()],
+                renk_ray, isiksiz=True, katman=katman_ray)
+        # oluk: rayin ic yaninda tekeri yakalayabilen bosluk
+        ic = mer - nor * (yan * 0.13)
+        s.yuzey([(ic + yon * -21.0 + nor * 0.035).tolist(),
+                 (ic + yon * 21.0 + nor * 0.035).tolist(),
+                 (ic + yon * 21.0 - nor * 0.035).tolist(),
+                 (ic + yon * -21.0 - nor * 0.035).tolist()],
+                (28, 26, 24), isiksiz=True, katman=katman_ray)
+
+
+def _ray_cubuk(d, x0, y0, genislik, bedel, ren, hat):
+    """Iki uzunlugu AYNI olcekte yan yana cizer: seridin yan odasi ve
+    90 derecenin istedigi yan bedel. Olcek en uzuna gore.
+
+    IKI KUSUR KAREYE BAKINCA GORULDU, olcum araci ikisini de goremezdi:
+
+    1. Sayi cubugun ICINE saga dayaliydi. Tek hatta cubuk 0,72/2,40 =
+       genisligin %30'u; "90° ICIN GEREKEN" etiketi cubuktan genis
+       oldugu icin sayi etiketin uzerine biniyordu. Kutular panelin
+       icinde kaliyor, hicbir seye TASMIYOR - o yuzden tasma.py sessiz.
+       Simdi sayi cubuga sigmiyorsa DISINA, hemen sagina yaziliyor.
+
+    2. Fark bandi her iki durumda da ALARM RENGIYLE DOLU ciziliyordu.
+       Tek hatta bedel odadan KUCUK, yani o bant "artan oda" demek -
+       ama ekranda uzun turuncu dolu bir blok olarak duruyor ve goz onu
+       "gereken" cubugu saniyor. Anlam tersine donuyordu. Artik artan
+       oda YESIL ve ici bos (tarama cizgili), tasan miktar kirmizi ve
+       dolu: iki durum birbirine benzemiyor.
+    """
+    en = max(RAY_ODA, bedel)
+    olcek = genislik / en
+    u_oda, u_bed = x0 + RAY_ODA * olcek, x0 + bedel * olcek
+    YES = (120, 214, 140)
+
+    def cubuk(y, uc, etiket, deger, cerceve, etiket_renk):
+        d.rounded_rectangle([x0, y, uc, y + 44], 8, fill=(48, 56, 66, 230),
+                            outline=cerceve, width=3)
+        s2.yazi(d, (x0 + 12, y + 9), etiket, 22, etiket_renk)
+        dw = d.textlength(deger, font=s2.font(24))
+        ew = d.textlength(etiket, font=s2.font(22))
+        if uc - x0 >= ew + dw + 36:
+            s2.yazi(d, (uc - dw - 12, y + 8), deger, 24, KREM)
+        else:
+            # Cubuk disina yazilan sayi tarama cizgilerinin UZERINE
+            # dusuyordu; kendi koyu zeminini aliyor.
+            vx = min(uc + 14, x0 + genislik - dw)
+            d.rounded_rectangle([vx - 8, y + 4, vx + dw + 8, y + 40], 6,
+                                fill=(16, 20, 26, 235))
+            s2.yazi(d, (vx, y + 8), deger, 24, cerceve)
+
+    cubuk(y0, u_oda, "ŞERİTTEKİ ODA", "2,40 m", YES, (150, 224, 168))
+    cubuk(y0 + 56, u_bed, "90° İÇİN GEREKEN",
+          f"{bedel:.2f} m".replace(".", ","), ren, (190, 196, 204))
+
+    # Fark bandi
+    sol, sag_ = min(u_oda, u_bed), max(u_oda, u_bed)
+    tasiyor = bedel > RAY_ODA
+    bren = ren if tasiyor else YES
+    if sag_ - sol > 2:
+        if tasiyor:
+            d.rounded_rectangle([sol, y0 + 56, sag_, y0 + 100], 8,
+                                fill=bren + (110,), outline=bren, width=3)
+        else:
+            # ICI BOS + TARAMA: dolu bir cubukla karistirilamaz.
+            d.rounded_rectangle([sol, y0 + 56, sag_, y0 + 100], 8,
+                                outline=bren + (190,), width=3)
+            x = sol + 10
+            while x < sag_ - 4:
+                d.line([(x, y0 + 97), (min(x + 13, sag_ - 3), y0 + 59)],
+                       fill=bren + (90,), width=2)
+                x += 15
+
+    fark = bedel - RAY_ODA
+    fm = (f"{-fark:.2f} m oda artıyor" if fark < 0
+          else f"{fark:.2f} m TAŞIYOR").replace(".", ",")
+    fo = s2.font(26)
+    tw = d.textlength(fm, font=fo)
+    orta = (sol + sag_) / 2
+    # ETIKET KENDI SATIRINDA ve panel icine kenetli: ders 37'de bu etiket
+    # once dar banda sikisiyor, sonra ust cubugun sayisinin hemen altina
+    # dusuyordu - kutular kesismese de goz ikisini tek blok goruyordu.
+    ex = max(x0, min(orta - tw / 2, x0 + genislik - tw))
+    d.line([(orta, y0 + 100), (orta, y0 + 112)], fill=bren, width=3)
+    s2.yazi(d, (ex, y0 + 114), fm, 26, bren)
+
+
+def kare_ray3b(t):
+    """TEPEDEN: ray acisi, gereken rota degisimi ve onun yan bedeli."""
+    anahtar, faz_bas = ray_evre(t)
+    etiket, aciklama, hat, notu = RAY_NOKTA[anahtar]
+    fi = ray_fi()
+    bedel = ray_bedel(hat)
+    sigiyor = bedel <= RAY_ODA
+    ren = YESIL if anahtar == "oda" else (KIRMIZI if not sigiyor else TURUNCU)
+    gok, cim, asfalt = _palet()
+
+    KAT = RAY_KAT
+    gg, yy = G * KAT, Y * KAT
+    im = Image.new("RGB", (gg, yy), cim)
+    d = ImageDraw.Draw(im, "RGBA")
+    s = Sahne()
+
+    # --- zemin: cim, karsi serit, bizim serit, banket ---------------------
+    _ray_serit(s, -8.6, -5.25, cim, 0, karo_z=1.7, karo_x=1.3, genlik=5)
+    _ray_serit(s, 2.95, 8.6, cim, 0, karo_z=1.7, karo_x=1.3, genlik=5)
+    _ray_serit(s, -5.25, -1.75, tuple(int(c * 0.94) for c in asfalt), 1)
+    _ray_serit(s, -1.75, 1.75, asfalt, 1)
+    _ray_serit(s, 1.75, 2.95,
+               tuple(int(0.46 * a + 0.40 * c + 22) for a, c in zip(asfalt, cim)), 1)
+    # cizgiler: orta (kesikli) ve kenar (surekli, asinmis)
+    for z in np.arange(-26.0, 34.0, 6.0):
+        s.yuzey([[-1.82, 0.004, z], [-1.68, 0.004, z],
+                 [-1.68, 0.004, z + 3.2], [-1.82, 0.004, z + 3.2]],
+                (205, 205, 200), katman=2)
+    _ray_serit(s, 1.68, 1.82, (198, 198, 193), 2, yuk=0.004)
+
+    # --- gecit ------------------------------------------------------------
+    RAY_METAL = (176, 180, 186)
+    RAY_DOSEM = (96, 88, 78)
+    _ray_hat(s, 0.0, RAY_A, RAY_METAL, RAY_DOSEM, 2, 3)
+    if hat == 2:
+        _ray_hat(s, -RAY_S, RAY_A, RAY_METAL, RAY_DOSEM, 2, 3)
+
+    # --- motosiklet -------------------------------------------------------
+    # Rota: ilk fazda ve kural fazinda yol boyunca duz; arada fi kadar
+    # cevrilmis. Konum da rotayla tutarli: cevrilmisse gecide yanal
+    # kaymis olarak girer.
+    # KONUM EKRAN YERLESIMINE GORE SECILDI. Ders 37'de altyazi teker
+    # etiketlerini TAMAMEN ortuyordu ve kare tek basina dogru oldugu icin
+    # olcum araci sessiz kalmisti. Burada motorun ekran bandini bastan
+    # hesapladim: 3 satirlik altyazinin tepesi 1242 px, motor en asagi
+    # 1168'de bitiyor.
+    duz = anahtar in ("aci", "kural")
+    # DONDURME YONU. Once +fi yazmistim ve kare "90°" yerine "30°"
+    # gosterdi - hesap dogruydu, cizim yanlisti. Dogrusu:
+    #   duz giderken rota (0,0,1), ray yonu (sin a, 0, cos a)
+    #   rota'yi p kadar cevirince aradaki aci = |p - a|
+    #   90 derece istiyorsak p = a - 90 = -(90 - a) = -fi
+    # Yani raya dik durmak icin rayin UZAKLASTIGI yone degil, GELDIGI
+    # yone donmek gerekiyor. Yanal kayma da bu yuzden -x yonunde.
+    rota = 0.0 if duz else -math.radians(fi)
+    mz = -1.0 if duz else 0.0
+    mx = 0.0 if duz else bedel / 2
+    global _ray_tek
+    _ray_tek = (globals().get("_ray_tek", 0.0) + 0.20) % (2 * math.pi)
+    golge(s, mx, mz, zemin=asfalt, aci=rota)
+    model, _, _ = motosiklet(0.0, _ray_tek, 0.0)
+    s.ekle(model, R=donus([0, 1, 0], rota), t=[mx, 0.02, mz])
+
+    # --- kamera: tam tepeden ----------------------------------------------
+    # K px/m yer olceginde: fov = 2*atan(960/(K*H)). Gecit merkezi z=0,
+    # ekranda panelin ALTINDAKI pencerenin ortasina dusmesi icin kamera
+    # hedefi z=RAY_ZC.
+    # K px/m yer olcegi. 64'te yol kadrajin ucte birini dolduruyordu ve
+    # alt yari bos asfalttı; 80'de yol + banket 752 px tutuyor.
+    RAY_K, RAY_H, RAY_ZC = 80.0, 60.0, 1.2
+    kamera = Kamera([0.0, RAY_H, RAY_ZC], [0.0, 0.0, RAY_ZC], gg, yy,
+                    fov=2 * math.degrees(math.atan(960.0 / (RAY_K * RAY_H))),
+                    yukari=(0, 0, 1))
+    # YARIKURE ISIGI: varsayilani kapali, burada acik. Tepeden bakista
+    # her sey yukari bakan yuzey oldugu icin etkisi az; rayin metal
+    # parlakligini bozmamasi icin raylar isiksiz cizildi.
+    _yer = tuple(int(v * 0.42) for v in asfalt)
+    s.ciz(d, kamera, cim, yarikure=(gok, _yer, 0.22))
+
+    if KAT != 1:
+        im = im.resize((G, Y), Image.LANCZOS)
+    d = ImageDraw.Draw(im, "RGBA")
+
+    def ekr(x, z):
+        """Yer noktasi -> TAM cozunurlukte ekran koordinati."""
+        e = kamera.ekrana(kamera.kameraya(np.array([[x, 0.0, z]])))
+        return float(e[0][0]) / KAT, float(e[0][1]) / KAT
+
+    a = math.radians(RAY_A)
+    nor = np.array([math.cos(a), 0.0, -math.sin(a)])
+    yakin = nor * (RAY_G / 2)          # surucunun ilk gordugu ray
+
+    # --- ROTA CIZGISI: kesikli, krem. Fiziksel bir sey degil, bir niyet.
+    # ROTA CIZGISI KISA TUTULDU. 7 m'de cizgi gecidin otesine, cimin
+    # icine kadar uzaniyordu ve "tarlaya giriyor" gibi okunuyordu.
+    # Bu cizgi bir GUZERGAH degil, gecit boyunca tutulan rota.
+    r0 = ekr(mx - math.sin(rota) * 3.6, mz - math.cos(rota) * 3.6)
+    r1 = ekr(mx + math.sin(rota) * 3.6, mz + math.cos(rota) * 3.6)
+    boy = math.hypot(r1[0] - r0[0], r1[1] - r0[1])
+    say = max(2, int(boy / 15.0))
+    for i in range(0, say, 2):
+        q0, q1 = i / say, min(1.0, (i + 1) / say)
+        d.line([(r0[0] + (r1[0] - r0[0]) * q0, r0[1] + (r1[1] - r0[1]) * q0),
+                (r0[0] + (r1[0] - r0[0]) * q1, r0[1] + (r1[1] - r0[1]) * q1)],
+               fill=KREM, width=4)
+
+    # --- KESME ACISI: rota ile ray arasindaki aci, kesisme noktasinda.
+    # Ekran cizgileri duz (kamera tam tepeden bakiyor), o yuzden aci
+    # dogrudan ekran vektorlerinden olculebiliyor - yaklasiklik yok.
+    kyon = np.array([math.sin(a), 0.0, math.cos(a)])
+    k0 = ekr(*(yakin + kyon * -9.0)[[0, 2]])
+    k1 = ekr(*(yakin + kyon * 9.0)[[0, 2]])
+    # iki ekran dogrusunun kesisimi
+    p, r_ = np.array(r0), np.array(r1) - np.array(r0)
+    q, sv = np.array(k0), np.array(k1) - np.array(k0)
+    payda = r_[0] * sv[1] - r_[1] * sv[0]
+    if abs(payda) > 1e-6:
+        u = ((q[0] - p[0]) * sv[1] - (q[1] - p[1]) * sv[0]) / payda
+        kes = p + r_ * u
+        ar = math.degrees(math.atan2(r_[1], r_[0]))
+        ak = math.degrees(math.atan2(sv[1], sv[0]))
+        fark = (ak - ar) % 180.0
+        kesme = fark if fark <= 90.0 else 180.0 - fark
+        yari = 86.0
+        b0, b1 = sorted(((ar + 180) % 360, ak % 360))
+        if b1 - b0 > 180:
+            b0, b1 = b1, b0 + 360
+        d.arc([kes[0] - yari, kes[1] - yari, kes[0] + yari, kes[1] + yari],
+              b0, b1, fill=ren, width=6)
+        am = f"{kesme:.0f}°"
+        fo = s2.font(34)
+        tw = d.textlength(am, font=fo)
+        ox = kes[0] + yari * math.cos(math.radians((b0 + b1) / 2)) * 1.42
+        oy = kes[1] + yari * math.sin(math.radians((b0 + b1) / 2)) * 1.42
+        ox = max(22, min(ox - tw / 2, G - 22 - tw))
+        oy = max(880, min(oy - 20, 1040))
+        d.rounded_rectangle([ox - 12, oy - 6, ox + tw + 12, oy + 42], 8,
+                            fill=(0, 0, 0, 205), outline=ren, width=3)
+        s2.yazi(d, (ox, oy), am, 34, ren)
+
+    # --- YAN BEDEL: giris ve cikis yanal konumlari arasindaki ok.
+    if anahtar in ("bedel", "oda", "cift"):
+        gx, gy = ekr(mx, 0.0)
+        cx, _ = ekr(mx - bedel, 0.0)
+        oy = 1160.0
+        for xx in (gx, cx):
+            d.line([(min(xx, G - 3), gy), (min(xx, G - 3), oy)],
+                   fill=ren + (150,), width=3)
+        d.line([(gx, oy), (cx, oy)], fill=ren, width=5)
+        # Ok uclari: aciklik iki ucu almiyorsa (tek hatta 57 px) uclar
+        # DISA doner, yoksa ok basi okun kendisini yiyor.
+        ice = abs(gx - cx) > 56
+        for xx, yon in ((gx, -1 if ice else 1), (cx, 1 if ice else -1)):
+            d.polygon([(xx, oy), (xx + 16 * yon, oy - 9),
+                       (xx + 16 * yon, oy + 9)], fill=ren)
+        bm = f"{bedel:.2f} m yana".replace(".", ",")
+        fo = s2.font(30)
+        tw = d.textlength(bm, font=fo)
+        bx = max(22, min((gx + cx) / 2 - tw / 2, G - 22 - tw))
+        d.rounded_rectangle([bx - 12, oy + 12, bx + tw + 12, oy + 58], 8,
+                            fill=(0, 0, 0, 205), outline=ren, width=3)
+        s2.yazi(d, (bx, oy + 16), bm, 30, ren)
+
+    # --- SERIDIN YAN ODASI: 2,40 m'lik koridorun kenarlari.
+    if anahtar in ("oda", "cift"):
+        for yan in (-1, 1):
+            ox, _ = ekr(yan * RAY_ODA / 2, 0.0)
+            d.line([(ox, 790), (ox, 1200)], fill=(120, 214, 140, 210), width=4)
+        om = "oda 2,40 m"
+        fo = s2.font(24)
+        tw = d.textlength(om, font=fo)
+        lx, _ = ekr(-RAY_ODA / 2, 0.0)
+        lx = max(14, min(lx - 10, G - 28 - tw))
+        d.rounded_rectangle([lx, 790, lx + tw + 24, 830], 8,
+                            fill=(0, 0, 0, 190), outline=(120, 214, 140), width=2)
+        s2.yazi(d, (lx + 12, 794), om, 24, (150, 224, 168))
+
+    # --- 2B gostergeler -----------------------------------------------------
+    fo = s2.font(40)
+    tw = d.textlength(etiket, font=fo)
+    d.rounded_rectangle([(G - tw) / 2 - 28, 318, (G + tw) / 2 + 28, 396], 16,
+                        fill=(0, 0, 0, 190), outline=ren, width=5)
+    s2.yazi(d, (G / 2, 330), etiket, 40, ren, ortala=True)
+    fo2 = s2.font(28)
+    aw = d.textlength(aciklama, font=fo2)
+    d.rounded_rectangle([(G - aw) / 2 - 18, 400, (G + aw) / 2 + 18, 442], 10,
+                        fill=(0, 0, 0, 150))
+    s2.yazi(d, (G / 2, 404), aciklama, 28, KREM, ortala=True)
+
+    # PANEL. Ev standardi: px=62, pw=G-124 -> ic sag kenar 990.
+    # Yukseklik faza gore: cubuklu fazlarda 300, yalin fazlarda 236.
+    cubuklu = anahtar in ("bedel", "oda", "cift")
+    ph = 300 if cubuklu else 236
+    px, py, pw = 62, 450, G - 124
+    d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 212),
+                        outline=(92, 102, 112), width=4)
+    sag = px + pw - 30
+    ic = px + 26
+    s2.yazi(d, (ic, py + 14),
+            "GEOMETRİ · HEPSİ HESAP" if cubuklu else "RAYIN İSTEDİĞİ AÇI",
+            22, (150, 155, 162))
+
+    if cubuklu:
+        yuzde = f"%{100.0 * bedel / RAY_ODA:.0f}"
+        s2.yazi(d, (sag - d.textlength(yuzde, font=s2.font(48)), py + 6),
+                yuzde, 48, ren)
+        s2.yazi(d, (ic, py + 46),
+                "yan bedel = raylar arası dik mesafe × sin(90° − ray açısı)",
+                19, (124, 132, 142))
+        _ray_cubuk(d, ic, py + 82, pw - 56, bedel, ren, hat)
+        s2.yazi(d, (ic, py + 222), notu, 21, (150, 158, 168))
+        s2.yazi(d, (ic, py + 254),
+                "Dönüşe ayıracağın mesafe ÖLÇÜLMEDİ: viraj yarıçapı yok.",
+                21, (150, 158, 168))
+    else:
+        if anahtar == "aci":
+            satirlar = [
+                (62, "Ray yolu dik kesseydi düz gitmen yeterdi.", 26, KREM),
+                (98, "Kesmiyor: bu geçit 60° duruyor.", 26, KREM),
+                (146, "Düz gidersen tekerin raya 60°'de giriyor —", 26, ren),
+                (182, "oluk onu yanına çekebilir.", 26, ren),
+            ]
+        else:
+            satirlar = [
+                (62, "90°'yi kovalarken şeritten taşarsan kazandığın", 26, KREM),
+                (98, "açının bedelini başka yerden ödersin.", 26, KREM),
+                (146, "Dikliği koru: yatışta gereken tutuş = tan(yatış),", 26, ren),
+                (182, "dik duruşta sıfır (ders 16).", 26, ren),
+            ]
+        for dy, metin, punto, renk in satirlar:
+            s2.yazi(d, (ic, py + dy), metin, punto, renk)
+
+    return im
+
+
 def main():
     ap = argparse.ArgumentParser(description="AAE 3 boyutlu sahne uretici")
     ap.add_argument("--sahne",
@@ -11351,7 +11807,7 @@ def main():
                              "tutus", "basinc", "kamber", "cizgi", "gorus", "grup", "donus",
                              "stabilize", "tepki", "ekipman", "siluet",
                              "beceri", "bekleme", "anilik",
-                             "banket", "motorfreni"),
+                             "banket", "motorfreni", "ray"),
                     required=True)
     ap.add_argument("--sure", type=float, default=60.0)
     ap.add_argument("--fazlar", default="")
@@ -11440,6 +11896,9 @@ def main():
     elif args.sahne == "motorfreni":
         mfr_faz_ayarla(args.fazlar)
         cizer = kare_motorfreni3b
+    elif args.sahne == "ray":
+        ray_faz_ayarla(args.fazlar)
+        cizer = kare_ray3b
     elif args.sahne == "ruzgar":
         ruzgar_faz_ayarla(args.fazlar)
         cizer = kare_ruzgar3b
