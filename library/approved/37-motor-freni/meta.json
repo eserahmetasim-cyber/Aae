@@ -1,0 +1,73 @@
+{
+  "klasor": "37-motor-freni",
+  "ders_no": 37,
+  "slug": "motor-freni",
+  "seri": "MOTOSİKLET YOL OKULU",
+  "baslik": "Motor Freninin Faturası",
+  "alt_baslik": "Yavaşlamanın bedelini arka teker ödüyor",
+  "handle": "@aae_motorcycle",
+  "video": "37-motor-freni.mp4",
+  "kaynak_render": "output/2026-12-21_ders37_motor-freni_v1.mp4",
+  "muzik": "assets/muzik/aae_yol.mp3",
+  "muzik_ses": 0.36,
+  "kaynak_ses": 0.012,
+  "onay_tarihi": "2026-12-21T13:50:43+00:00",
+  "yml_sha256": "d2cdde25e9a384f909ee905a18078aef84545e54cdd7c325420d435bd8d16596",
+  "durum": "onaylandi",
+  "adimlar": [
+    {
+      "t": 4.0,
+      "bitis": 12.0,
+      "metin": "1 · Motor freni zincirden geçer: ön tekerde böyle bir bağ yok"
+    },
+    {
+      "t": 12.0,
+      "bitis": 20.0,
+      "metin": "2 · Yavaşlarken ağırlık öne gider — arka teker en hafif anında"
+    },
+    {
+      "t": 20.0,
+      "bitis": 28.0,
+      "metin": "3 · 80'de bir vites: aktarma 66,7 ister, fark 13,3 km/h (%17)"
+    },
+    {
+      "t": 28.0,
+      "bitis": 36.0,
+      "metin": "4 · İki vites birden: 55,6 ister, fark 24,4 km/h — 1,83 katı"
+    },
+    {
+      "t": 36.0,
+      "bitis": 45.0,
+      "metin": "5 · Islakta istek aynı, bütçe küçük: aynı hareket aynı 13,3"
+    },
+    {
+      "t": 45.0,
+      "bitis": 55.0,
+      "metin": "6 · Erken, tek tek, gazla eşle: devri sen ver, teker vermesin"
+    }
+  ],
+  "youtube": {
+    "baslik": "Motor Freninin Faturası: Yavaşlamanın Bedelini Arka Teker Öder | Yol Okulu #37 #Shorts",
+    "aciklama": "Motor freni ücretsiz görünür. Gaz kapanır, motosiklet yavaşlar,\nfren balatası aşınmaz. Ama o yavaşlama yola bir yerden dokunmak\nzorunda ve dokunduğu yer tek: ARKA TEKER.\n\nZincir arka tekeri çevirir. Gaz kapanınca motor onu yavaşlatır.\nÖn tekerde böyle bir bağ yoktur — motor freni ön tekere hiç\ngitmez. Dahası, yavaşlarken ağırlık öne gider (ders 01), yani\nmotor freni tam da en hafif tekerden geçmek zorunda kalır.\n\nVİTES KÜÇÜLTMENİN ÖLÇÜLEBİLİR BEDELİ\n\nYol hızın v, komşu vitesler arası oran k olsun. Bir vites\nküçülttüğünde aynı motor devri yeni viteste v/k yol hızına denk\ngelir. Aktarma organları arka tekerden o hızı ister. Aradaki fark,\ntekerin kayması istenen miktardır:\n\n    uyumsuzluk = v · (1 − 1/k)\n\nk = 1,20 varsayımıyla, 80 km/h'te:\n\n· bir vites  : 80 / 1,20 = 66,7 km/h  →  fark 13,3 km/h  (%16,7)\n· iki vites  : 80 / 1,44 = 55,6 km/h  →  fark 24,4 km/h  (%30,6)\n  iki vites tek vitesin 1,83 katı\n· devir tarafından aynı şey: 4.000 d/dk × 1,20 = 4.800 d/dk,\n  yani 800 devir. O 800 devri ya gazla sen verirsin ya arka\n  teker verir.\n\nOran hızdan bağımsız: %16,7 her hızda aynı. Hızı büyüten tek şey\nv, yani 40'ta 6,7 km/h olan fark 100'de 16,7 km/h oluyor.\n\nk BİR VARSAYIM, VE BUNU SAKLAMIYORUM\n\nGerçek şanzıman oranlarını yayınlanmış bir kaynaktan çekemedim.\nO yüzden k ekranda \"varsayım\" diye yazıyor ve formül de ekranda\nduruyor: kendi motosikletinin oranlarıyla aynı hesabı yapabilesin\ndiye. k'yi 1,15 ile 1,35 arasında taradım, uyumsuzluk %13,0 ile\n%25,9 arasında kalıyor. Yani sayı varsayıma bağlı, yön değil.\n\nNE SÖYLEMİYORUM\n\nArka tekerin üzerindeki yükü hesaplamıyorum. Onun için ağırlık\nmerkezi yüksekliği gerekir ve bu seride o yükseklik hiç ölçülmedi\n(ders 22 varsaymayı açıkça reddetmişti). Bu yüzden \"şu kadar\nuyumsuzluk tekeri kilitler\" DEMİYORUM: kilitlenme eşiği tutuş\nbütçesine bağlı, o bütçeyi ölçmedim. Söylediğim tek şey, istek\nbüyüyor, bütçe aynı.\n\n\"Motor freni kullanma\" da demiyorum. Ders 20 uzun inişte vitesi\nküçültmeyi öneriyor ve o öneri yerinde: fren dinlenir, ısınmaz.\nBu ders o önerinin bedelini ölçüyor, kendisini değil. İkisi\nçelişmiyor; biri diğerinin faturası.\n\nABS de bu işi çözmez. ABS fren basıncını yönetir, motor freninden\ngelen arka kaymayı değil.\n\nNE YAPILIR\n\n· Erken küçült. Yavaşlamaya frenle başla, vitesle bitir.\n· Tek tek küçült. İki vites birden farkı 1,83 katına çıkarıyor.\n· Devri gazla eşle. O 800 devri sen verirsen teker vermez.\n· Islakta ve soğukta daha erken, daha yumuşak.\n· Yatıktayken vites küçültme: tutuş bütçesi zaten viraja gidiyor.\n\nBu video genel bilgilendirmedir, birebir eğitim yerine geçmez.\nBoş bir alanda, tam ekipmanla, düşük hızdan başlayarak çalış.\n\nHesap: v · (1 − 1/k). Ölçüm betiği depoda: scripts/olcum/hes37.py",
+    "etiketler": [
+      "motosiklet",
+      "sürüş eğitimi",
+      "motor freni",
+      "vites düşürme",
+      "arka teker",
+      "yol okulu",
+      "motovlog",
+      "sürüş tekniği"
+    ],
+    "kategori": "2",
+    "gizlilik": "private"
+  },
+  "instagram": {
+    "caption": "MOTOR FRENİNİN FATURASI\n\nGaz kapanır, motosiklet yavaşlar, balata aşınmaz. Ama o yavaşlama\nyola bir yerden dokunmak zorunda — ve dokunduğu yer tek: ARKA TEKER.\nZincir arka tekeri çevirir; ön tekerde böyle bir bağ yok.\n\nÜstelik yavaşlarken ağırlık öne gider (ders 01). Yani motor freni\ntam da en hafif tekerden geçmek zorunda.\n\nVİTES KÜÇÜLTMENİN BEDELİ — hesap ekranda:\nuyumsuzluk = v · (1 − 1/k)\n\nk = 1,20 varsayımıyla, 80 km/h'te:\n· bir vites: 80 → 66,7 km/h · fark 13,3 km/h (%16,7)\n· iki vites: 80 → 55,6 km/h · fark 24,4 km/h (%30,6) — 1,83 katı\n· devir tarafından: 4.000 → 4.800 d/dk, yani 800 devir\n\nO 800 devri ya gazla sen verirsin ya arka teker verir.\n\nk bir VARSAYIM ve bunu saklamıyorum: gerçek şanzıman oranlarını\nyayınlanmış bir kaynaktan çekemedim. Formül ekranda duruyor,\nkendi oranlarınla aynı hesabı yapabilirsin. k 1,15-1,35 arasında\nuyumsuzluk %13-26 arasında kalıyor: sayı varsayıma bağlı, yön değil.\n\nNE DEMİYORUM: \"şu kadar fark tekeri kilitler\" demiyorum —\nkilitlenme eşiği tutuş bütçesine bağlı, o bütçeyi ölçmedim.\n\"Motor freni kullanma\" da demiyorum: ders 20 uzun inişte vites\nküçültmeyi öneriyor, bu ders onun faturasını gösteriyor.\n\nNE YAPILIR: erken küçült · tek tek küçült · devri gazla eşle ·\nıslakta daha yumuşak · yatıktayken hiç.\n\nGenel bilgilendirmedir. Boş alanda, tam ekipmanla, düşük hızdan.\n\n#motosiklet #sürüşeğitimi #motorfreni #vitesdüşürme #arkateker\n#yolokulu #motovlog #sürüştekniği #motosikletgüvenliği\n#ikitekerlek #motorcu #güvenlisürüş #motosikleteğitimi",
+    "feed_de_paylas": true,
+    "kapak_url": ""
+  },
+  "genislik": 1080,
+  "yukseklik": 1920,
+  "sure_sn": 55.0
+}

@@ -1126,6 +1126,250 @@ def golge(s, x, z, uzun=2.3, genis=0.52, zemin=None, aci=0.0, yuk=0.004):
     s.yuzey(noktalar, renk, katman=2)
 
 
+def ufuk_silueti(d, gok, cim, y_ufuk, derinlik=52, tohum=19, sis=0.80,
+                 olcek=1):
+    """Ufuk cizgisine oturan uzak agac/tepe silueti. s.ciz'den ONCE.
+
+    3B AGAC DENENDI VE BIRAKILDI. Bu kadrajin odagi 2363 px: 10 m'lik
+    bir agac 100 m'de ekranda 236 px ediyor, yani ufuk silueti degil ON
+    PLAN agaci oluyor (biri gidon hizasina dusmustu). 30-40 px'e inmesi
+    icin agacin ~600 m'de olmasi gerekirdi; orada da sis (22-95 m) onu
+    tamamen goge karistirir, yani hicbir ayarda istenen sey cikmiyor.
+    Sis araligini genisletmek ise ZEMINI de aciyor - bedeli sahnenin
+    geri kalani oduyordu.
+
+    Bu yuzden siluet 2B: dogrudan ufuk y'sine cizilen testere disi bir
+    serit. s.ciz'den once cizildigi icin cimen alt kismini kendiliginden
+    ortuyor; maske yok.
+
+    KAMERA SABIT OLDUGU ICIN gecerli. Salinan kamerali bir sahnede ufuk
+    y'si kare kare degisir, o zaman bu fonksiyon degil 3B geometri lazim.
+    """
+    import random as _r
+    rg = _r.Random(tohum)
+    # Renk: cim ile gok arasinda, sis oraninda. Duz koyu yesil denendi,
+    # ufukta kesilmis karton gibi duruyordu - uzak sey DOYGUN OLMAZ.
+    c = tuple(int(k * (1 - sis) + g * sis) for k, g in zip(cim, gok))
+    k = float(olcek)
+    yu = y_ufuk * k
+    x = -40.0 * k
+    while x < (G + 40) * k:
+        en = rg.randint(34, 96) * k
+        h = rg.randint(13, derinlik) * k
+        tur = rg.random()
+        if tur < 0.42:                       # sivri (igne yaprakli)
+            d.polygon([(x, yu + 6 * k), (x + en / 2, yu - h),
+                       (x + en, yu + 6 * k)], fill=c)
+        else:                                # yuvarlak (genis yaprakli/tepe)
+            d.ellipse([x, yu - h, x + en, yu + h * 0.72], fill=c)
+        x += en * rg.uniform(0.44, 0.86)
+
+
+def alan_derinligi(im, odak_ust, odak_alt, gecis=150, en_cok=3.4):
+    """Odak bandinin disini kademeli bulaniklastirir (dikey DOF).
+
+    NEDEN DIKEY: bu cizicide derinlik haritasi yok, yani piksel basina
+    mesafe bilinmiyor. Ama yatay bakan bir kamerada zemin ekranda
+    dogrudan derinlik tasiyor - ufka yakin piksel uzak, kameranin dibi
+    yakin. Yani dikey bir maske, bu kadrajda gercek DOF'un yaptigi seyi
+    yapiyor.
+
+    SAHNE3B'DE, SINEMA.PY'DE DEGIL. sinema.son_islem her derste
+    calisiyor ve gunluk yayin kuyruktaki dersleri yayin aninda YENIDEN
+    RENDER EDIYOR: oraya konan her sey onaylanmis videolari da
+    degistirirdi. Bu katman yalnizca onu cagiran sahneye ait.
+
+    Panel ve etiketler bundan SONRA ciziliyor, yani yazi hic bulanmaz.
+    """
+    from PIL import ImageFilter
+    import numpy as _np
+    g, y = im.size
+    ust = max(0, int(odak_ust - gecis))
+    alt = min(y, int(odak_alt + gecis))
+    # Tek bir buyuk bulanik kopya + dikey agirlik maskesi. Bant bant
+    # ayri filtre denendi: her bandin kenarinda gorunur bir dikis kaldi.
+    bul = im.filter(ImageFilter.GaussianBlur(en_cok))
+    a = _np.asarray(im, dtype=_np.float32)
+    b = _np.asarray(bul, dtype=_np.float32)
+    m = _np.zeros(y, dtype=_np.float32)
+    if ust > 0:
+        m[:ust] = 1.0
+        m[ust:int(odak_ust)] = _np.linspace(1.0, 0.0, int(odak_ust) - ust)
+    if alt < y:
+        m[alt:] = 1.0
+        m[int(odak_alt):alt] = _np.linspace(0.0, 1.0, alt - int(odak_alt))
+    m = m[:, None, None]
+    return Image.fromarray((a * (1 - m) + b * m).astype(_np.uint8))
+
+
+def bulut_ciz(d, gok, ufuk=960, yogunluk=1.0, tohum=7, olcek=1):
+    """Gokyuzune bulut. s.ciz'den ONCE cagrilacak.
+
+    NEDEN ONCE: uc_boyut.Sahne.ciz arka plani DOLDURMUYOR, yalnizca
+    poligon ciziyor. Buluttan sonra cizilen zemin ve motosiklet onlari
+    dogal olarak ortuyor, yani bulutun ufkun altina tasan kismi
+    kendiliginden kayboluyor - maske gerekmiyor.
+
+    Bulutlar KARE KARE SABIT (tohum sabit, t almiyor). Suruklenme
+    denenmedi cunku bu sahnelerde kamera da motosiklet de duruyor:
+    kayan bulut, duran her seyin yaninda yanlis okunur - ve H.264'e
+    bedava degil.
+    """
+    import random as _r
+    rg = _r.Random(tohum)
+    # Bulut rengi gok renginden turetiliyor. Duz beyaz denendi: gokyuzu
+    # mavisinin uzerinde kesik kesik duruyordu, bulut degil leke gibi.
+    ak = tuple(min(255, int(k + (255 - k) * 0.80)) for k in gok)
+    for _ in range(int(14 * yogunluk)):
+        # ufka yaklastikca basiklasip soluyorlar - perspektifin yaptigi sey
+        k = float(olcek)
+        cy = rg.randint(40, ufuk - 30)
+        yakinlik = (cy - 40) / float(max(1, ufuk - 70))     # 0 tepe, 1 ufuk
+        cy *= k
+        cx = rg.randint(-180, G + 180) * k
+        en = rg.randint(170, 430) * (1.0 + 0.5 * yakinlik) * k
+        boy = rg.randint(26, 58) * (1.0 - 0.55 * yakinlik) * k
+        alfa = int((48 + rg.randint(0, 46)) * (1.0 - 0.45 * yakinlik))
+        # her bulut ust uste binen bir kac elips: tek elips balon gibiydi
+        for i in range(rg.randint(3, 6)):
+            ox = rg.uniform(-0.34, 0.34) * en
+            oy = rg.uniform(-0.30, 0.30) * boy
+            ee = en * rg.uniform(0.34, 0.62)
+            eb = boy * rg.uniform(0.62, 1.15)
+            d.ellipse([cx + ox - ee / 2, cy + oy - eb / 2,
+                       cx + ox + ee / 2, cy + oy + eb / 2],
+                      fill=ak + (alfa,))
+
+
+def _ton(i, j, genlik):
+    """Karo (i, j) icin DETERMINISTIK ton sapmasi, -genlik..+genlik.
+
+    NEDEN random.Random DEGIL: sinema.py'deki asfalt_doku modul duzeyinde
+    tek bir ureteci sirayla tuketiyor. Sahne her karede bastan kuruluyor
+    ama ureteci sifirlanmiyor, yani ayni karo her karede BASKA ton
+    aliyor. Doku titriyor, H.264'un zamansal tahmini cokuyor: olculmus
+    maliyet 55 saniyeye +7 ila +10,5 MB.
+
+    Bu hash karo indisinden turetiyor: ayni karo her karede ayni ton.
+    Kamera sabitken doku da tamamen sabit kaliyor, kodlayici onu bir kez
+    kodlayip geciyor.
+    """
+    h = (i * 73856093) ^ (j * 19349663)
+    h = (h * 2654435761) & 0xFFFFFFFF
+    return ((h >> 13) % (2 * genlik + 1)) - genlik
+
+
+def zemin_zengin(s, cim, asfalt, z0=-30.0, z1=120.0, yari=4.2,
+                 karo_z=3.0, karo_x=1.4, oynama_asfalt=9, oynama_cim=11,
+                 banket=0.42, cizgi=(205, 205, 200), islak=False, gok=None):
+    """Cim + asfalt + banket + kenar cizgisi, hepsi dokulu.
+
+    Oncesinde zemin uc duz yuzeydi: tek yesil, tek gri, tek beyaz serit.
+    Plastik gibi duruyordu ve yol KAYMIYOR gibi gorunuyordu - uzaklikta
+    hicbir desen yok ki hareket okunsun.
+
+    Karolar perspektifte doludizgin kuculuyor, yani doku uzakta kendiligiden
+    sikisiyor. Tonlar _ton() ile karo indisinden geliyor: kare kare sabit.
+
+    BANKET asfalt ile cim arasina giriyor. Gercek yolda o gecis keskin
+    degildir; keskin oldugunda asfalt yesilin uzerine yapistirilmis gibi
+    duruyordu.
+    """
+    # BANKET RENGI. Ilk deneme (cim * 0,78 + 46) ekranin altinda dev bir
+    # HARDAL bant birakiyordu: kameraya 4 m mesafede 0,9 m genislik
+    # perspektifte 180 px ediyor. Hem inceldi (0,42 m) hem de asfalt ile
+    # cim arasinda bir ara tona cekildi - gecis olmali, uclu bir renk degil.
+    toprak = tuple(int(0.46 * a_ + 0.40 * c_ + 22)
+                   for a_, c_ in zip(asfalt, cim))
+    j = 0
+    z = z0
+    while z < z1:
+        z2 = z + karo_z
+        # cim: iki yan ayri karolaniyor, yoksa 190 m genisliginde tek
+        # yuzey kaliyor ve doku gorunmuyor
+        for yan, i0 in ((-1, 0), (1, 40)):
+            xa = yari + banket
+            k = 0
+            while xa < 95:
+                # KARO GENISLIGI MESAFEYE GORE. Sabit 9 m iken kameraya
+                # yakin karolar ekrani dolduruyor (dokusu gorunmuyor),
+                # uzaktakiler bir piksele siginiyordu (dokusu titriyor).
+                xb = min(95.0, xa + max(1.8, 0.42 * xa))
+                c = tuple(max(0, min(255, v + _ton(i0 + k, j, oynama_cim)))
+                          for v in cim)
+                s.yuzey([[yan * xa, 0, z], [yan * xb, 0, z],
+                         [yan * xb, 0, z2], [yan * xa, 0, z2]], c, katman=0)
+                xa = xb
+                k += 1
+        # banket
+        for yan in (-1, 1):
+            c = tuple(max(0, min(255, v + _ton(yan * 7, j, 5)))
+                      for v in toprak)
+            s.yuzey([[yan * yari, 0.005, z], [yan * (yari + banket), 0.005, z],
+                     [yan * (yari + banket), 0.005, z2], [yan * yari, 0.005, z2]],
+                    c, katman=0)
+        # ASFALT. Yalnizca karo tonu yetmedi: oynama 9'da bile ekranda
+        # duz gri kaliyordu, cunku komsu karolarin farki asfaltin kendi
+        # koyulugunda kayboluyor. Ucuncu bir katman geldi: TAMIR YAMASI.
+        # Gercek asfalti "kullanilmis" gosteren sey ton gurultusu degil,
+        # farkli yaslardaki yamalar.
+        i = 0
+        x = -yari
+        while x < yari:
+            x2 = min(yari, x + karo_x)
+            o = _ton(i, j, oynama_asfalt)
+            # yama: karolarin ~%9'u belirgin daha koyu/acik bir blok
+            y_ = _ton(i * 5 + 11, j * 3 + 7, 50)
+            if y_ > 41:
+                o += 16          # yeni dokulmus, acik
+            elif y_ < -41:
+                o -= 13          # eski tamir, koyu
+            c = tuple(max(0, min(255, v + o)) for v in asfalt)
+            if islak and gok is not None:
+                # ISLAK ASFALT YANSITIR. Once yalnizca koyulastiriyordum
+                # (asfalt * 0,72) ve islak faz "karanlik" goruluyordu,
+                # ISLAK degil - gece karesiyle karistirilabilirdi.
+                #
+                # Yansima acisi mesafeyle artiyor: ayaginin dibindeki
+                # asfalta tepeden bakarsin, oraya gok yansimaz; uzaga
+                # ise siyirarak bakarsin ve orasi aynalasir. Kamera +x'te
+                # oldugu icin "uzak" = x'in kuculmesi.
+                yans = 0.46 * (1.0 - (x + yari) / (2.0 * yari)) ** 1.6
+                # birikinti: bazi karolar dolu su, daha cok yansitir
+                if _ton(i * 7 + 3, j * 11 + 5, 50) > 36:
+                    yans = min(0.72, yans + 0.30)
+                c = tuple(int(v * (1 - yans) + g * yans)
+                          for v, g in zip(c, gok))
+            s.yuzey([[x, 0.01, z], [x2, 0.01, z], [x2, 0.01, z2], [x, 0.01, z2]],
+                    c, katman=1)
+            x = x2
+            i += 1
+        # KENAR KIRI. Asfaltin kenarinda toz, kum ve kopmus taneler
+        # birikir; temiz kenar yolu cizim gibi gosteriyordu.
+        for yan in (-1, 1):
+            c = tuple(max(0, min(255, int(v * 0.88) + 26 + _ton(yan * 3, j, 7)))
+                      for v in asfalt)
+            s.yuzey([[yan * yari, 0.012, z], [yan * (yari - 0.5), 0.012, z],
+                     [yan * (yari - 0.5), 0.012, z2], [yan * yari, 0.012, z2]],
+                    c, katman=1)
+        j += 1
+        z = z2
+    # KENAR CIZGISI. Oncesinde tek duz beyazdi; gercek yolda cizgi
+    # asinir, yer yer silinir. Asinma da _ton ile, yani kare kare sabit.
+    for yan in (-1, 1):
+        n = 0
+        zz = z0
+        while zz < z1 - 30:
+            z2 = zz + 4.0
+            as_ = _ton(yan * 31, n, 26) - 10
+            c = tuple(max(0, min(255, v + as_)) for v in cizgi)
+            s.yuzey([[yan * yari, 0.02, zz], [yan * (yari - 0.16), 0.02, zz],
+                     [yan * (yari - 0.16), 0.02, z2], [yan * yari, 0.02, z2]],
+                    c, katman=2)
+            zz = z2
+            n += 1
+
+
 def _yol_cubugu(s, z, renk, yari=4.2, kalin=1.3):
     """Yola enlemesine isaret cubugu."""
     s.yuzey([[-yari, 0.04, z], [yari, 0.04, z],
@@ -4978,7 +5222,16 @@ def bas_donustur(bar, t1, t2):
 
 
 BAS_NOKTA = {
-    "avuc":  ("İKİ AVUÇ KADAR YER", "alan = yük / basınç", None, ""),
+    # "iki avuc kadar" diye yazmistim: avuc ici alanini HIC OLCMEDIM,
+    # yani kaynagi olmayan bir sayiydi. Kredi karti zaten ekranda
+    # cizili ve olculu: 2,5 barda on+arka 98,1 cm2 = 2,12 kart.
+    "avuc":  ("İKİ KREDİ KARTI KADAR YER", "alan = yük / basınç", None,
+              # "2,5 barda" SART: bu fazda basinc 1,65 ile 2,88 arasinda
+              # salinarak alanin nasil buyuyup kuculdugunu gosteriyor,
+              # yani ekrandaki anlik toplam 85 ile 148 cm2 arasi. Sabit
+              # "98 cm2" notu hangi basinca ait oldugunu soylemeden
+              # yazilinca ekrandaki sayiyla celisiyordu.
+              "2,5 barda ön + arka 98 cm² · kart 46 cm²"),
     "dusuk": ("2,5 YERİNE 2,0 BAR", "alan tam %25 büyüyor", 2.0,
               "basınç %20 düştü · alan %25 büyüdü"),
     "sicak": ("SICAK LASTİK YÜKSEK GÖSTERİR", "5°C'de 2,5 → 45°C'de 3,00",
@@ -5153,14 +5406,31 @@ def kare_basinc3b(t):
     s2.yazi(d, (G / 2, 330), etiket, 40, ust_renk, ortala=True)
     s2.yazi(d, (G / 2, 404), aciklama, 28, (176, 182, 190), ortala=True)
 
+    # KAYNAK BILGISI PANEL BASLIGINDA, ROZET BANDINDA DEGIL.
+    # Once ders 35/36 gibi rozet bandina (y 1150-1196) koydum ve
+    # kareye bakinca gordum: o bant bu sahnede BOS DEGIL, motosiklet
+    # tam oradan geciyor, rozet govdenin ustunu kesiyordu. Olctum,
+    # baska temiz yer de yok: panel 806'da bitiyor, motor 840-1300
+    # arasini dolduruyor, 1300 sonrasi alt serit.
+    # Cozum: bilgiyi panel basligina aldim. "· HEPSİ HESAP" ile
+    # baslik 697 px'te bitiyor, bar sayisi 762'de basliyor - 65 px
+    # bosluk kaliyor, cakismiyor.
     # Yerlesim: sayilar USTTE iki satir, cizim ALTTA kadraj boyu. Ilk
     # denemede baslik ile varsayim satiri ayni satirdaydi ve ust uste
     # biniyordu; cizim de dar bir kutuya sikisip okunmuyordu.
     px, py, pw, ph = 62, 450, G - 124, 356
     d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 212),
                         outline=(92, 102, 112), width=4)
-    sag = px + pw - 26
-    s2.yazi(d, (px + 26, py + 14), "YERE DEĞEN YER · GERÇEK ÖLÇEK", 22,
+    # 992 idi: saga dayali iki yazi panelin ic sag kenarini (ev
+    # standardi 990) asiyordu ve tasma37.py bunu 200 ornekte yakaladi.
+    # Bu sahne hic yayinlanmadigi icin hic olculmemisti.
+    # 28 de yetmedi: textlength ADVANCE olcer, textbbox ise son glifin
+    # gercek sag kenarini — aradaki fark bu yazi tipinde 0,406 px, yani
+    # saga textlength ile dayanan her yazi yarim piksel tasiyor. 30 ile
+    # 2 px pay birakildi; gozle fark edilmiyor, kontrol temiz geciyor.
+    sag = px + pw - 30
+    s2.yazi(d, (px + 26, py + 14),
+            "YERE DEĞEN YER · GERÇEK ÖLÇEK · HEPSİ HESAP", 22,
             (150, 155, 162))
     metin = f"{bar:.2f}".replace(".", ",") + " bar"
     s2.yazi(d, (sag - d.textlength(metin, font=s2.font(48)), py + 6), metin,
@@ -10686,6 +10956,391 @@ def kare_banket3b(t):
     return im
 
 
+# ---------------------------------------------------------------------------
+# DERS 37 - MOTOR FRENI
+#
+# DERSIN CEKIRDEGI: motor freni zincirden gecer, yani yola YALNIZ ARKA
+# TEKERDEN dokunur. Yavaslarken agirlik one gittigi icin arka teker tam
+# da en hafif oldugu anda butun motor frenini tasimak zorunda kaliyor.
+# Vites kucultmek o yuku bir anda buyutuyor.
+#
+# OLCULEBILIR KISIM, tek varsayimla: komsu vitesler arasi oran k. Yol
+# hizi v iken bir vites kucultursen, ayni motor devri yeni viteste v/k
+# yol hizina denk gelir. Aktarma organlari arka tekerden o hizi ISTER;
+# aradaki fark tekerin kaymasi gereken miktardir.
+#
+#     uyumsuzluk_orani = 1 - 1/k          (hizdan BAGIMSIZ)
+#     uyumsuzluk_hizi  = v * (1 - 1/k)
+#
+# k = 1,20 ve v = 80 km/h ile: 80/1,20 = 66,667 -> 13,333 km/h (%16,67).
+# Iki vites birden: k^2 = 1,44 -> 80/1,44 = 55,556 -> 24,444 km/h (%30,56),
+# tek vitesin 1,83 kati. Hepsi scripts/olcum/hes37.py'de sahneden bagimsiz
+# yeniden hesaplandi ve capraz kontrol edildi.
+#
+# NE HESAPLAMIYORUZ - VE NEDEN: arka tekerin uzerindeki YUK. Onun icin
+# agirlik merkezi YUKSEKLIGI gerekir. Ders 22 o yuksekligi varsaymayi
+# acikca reddetmisti ("yukseklik derste NITEL veriliyor, rakam
+# verilmiyor"), cunku modelin kendi agirlik merkezi olculmedi. Ayni cizgi
+# burada da duruyor: arka tekerin bosaldigi NITEL soyleniyor, kac kilo
+# bosaldigi soylenmiyor. Dolayisiyla "su kadar uyumsuzluk tekeri
+# KILITLER" de DEMIYORUZ - kilitlenme esigi tutus butcesine bagli ve o
+# butceyi olcmedik. Soylenen sey: istek buyuyor, butce ayni.
+#
+# K NEDEN VARSAYIM: gercek sanziman oranlarini yayinlanmis bir kaynaktan
+# cekemedim (uretici siteleri ag listesinde yok, NHTSA 403 verdi,
+# ResearchGate indirmeyi reddetti). Okumadigim makaleyi kaynak
+# gostermektense k'yi EKRANDA varsayim diye yazip formulu de ekrana
+# koyuyorum: kendi motosikletinin oranlariyla ayni hesabi yapabilsin.
+# hes37.py k'yi 1,15-1,35 arasinda tarayip gosteriyor: uyumsuzluk %13,0
+# ile %25,9 arasinda kaliyor, yani SAYI varsayima bagli, YON degil.
+MFR_KAT = 3          # supersampling kati (1 = kapali), olcum sahnenin icinde
+MFR_K = 1.20                      # komsu vites orani (VARSAYIM, ekranda)
+MFR_HIZ = 80.0                    # yol hizi, km/h (dersin referansi)
+
+
+def mfr_uyumsuzluk(v, k):
+    """Arka tekerin kaymasi istenen hiz farki, km/h."""
+    return v * (1.0 - 1.0 / k)
+
+
+MFR_NOKTA = {
+    # (etiket, aciklama, vites_adedi, not)
+    # vites_adedi None ise o fazda uyumsuzluk hesabi gosterilmiyor.
+    "tekteker": ("MOTOR FRENİ TEK TEKERDEN", "zincir yalnız arkayı çevirir",
+                 None, "ön tekerde motor freni YOK"),
+    "bosalir":  ("YAVAŞLARKEN ARKA BOŞALIR", "ağırlık öne gider · ders 01",
+                 None, "ne kadar boşaldığı ÖLÇÜLMEDİ: ağırlık merkezi yüksekliği"),
+    "birvites": ("BİR VİTES: 13,3 km/h", "80 → 66,7 km/h", 1,
+                 "uyumsuzluk = 1 − 1/1,20 = %16,7"),
+    "ikivites": ("İKİ VİTES BİRDEN: 24,4 km/h", "80 → 55,6 km/h", 2,
+                 "tek vitesin 1,83 katı · %30,6"),
+    "islak":    ("ISLAKTA İSTEK AYNI", "tutuş bütçesi küçüldü · ders 05",
+                 1, "aynı hareket, aynı 13,3 km/h"),
+    "kural":    ("ERKEN · TEK TEK · GAZLA EŞLE", "devri sen ver, teker vermesin",
+                 1, "yavaşlamaya frenle başla, vitesle bitir"),
+}
+MFR_SIRA = list(MFR_NOKTA)
+MFR_FAZ = [(4.0, "tekteker")]
+
+
+def mfr_faz_ayarla(metin):
+    """sahne_fazlari: "4:tekteker, 12:bosalir, ..." """
+    global MFR_FAZ
+    if not metin:
+        return
+    f = []
+    for parca in metin.split(","):
+        t_str, _, ad = parca.strip().partition(":")
+        ad = ad.strip()
+        if ad not in MFR_NOKTA:
+            raise SystemExit(f"HATA: bilinmeyen motor freni noktasi '{ad}'")
+        f.append((float(t_str), ad))
+    MFR_FAZ = sorted(f)
+
+
+def mfr_evre(t):
+    ad, bas = MFR_FAZ[0][1], MFR_FAZ[0][0]
+    for z, a in MFR_FAZ:
+        if t >= z:
+            ad, bas = a, z
+    return ad, bas
+
+
+def _mfr_serit(d, x0, y0, genislik, v, k, islak):
+    """Iki hizi AYNI olcekte yan yana cizer: yol hizi ve aktarmanin istedigi.
+
+    Aradaki bosluk uyumsuzlugun KENDISI. Sayiyi yazmak yetmiyordu; ayni
+    olcekte iki cubuk gorununce fark okunuyor. Olcek: genislik piksel =
+    v km/h, yani 1 km/h = genislik/v piksel.
+    """
+    olcek = genislik / v
+    istenen = v / k
+    fark = v - istenen
+    ren = KIRMIZI if islak else (TURUNCU if fark > 20.0 else YESIL)
+
+    # ust cubuk: yol hizi
+    d.rounded_rectangle([x0, y0, x0 + v * olcek, y0 + 40], 8,
+                        fill=(48, 56, 66, 230), outline=(140, 148, 158),
+                        width=3)
+    s2.yazi(d, (x0 + 12, y0 + 7), "YOL HIZI", 22, (190, 196, 204))
+    # SABIT 96 PX PAY YAZMISTIM: "80 km/h" 24 punto ile 96'dan genis,
+    # yazi cubugun sag ucunu asip panelin ic sag kenarini (990) 11 px
+    # geciyordu. tasma.py 100 ornekte 64 kez yakaladi. Genisligi OLCUP
+    # saga dayiyorum; 12 px ic pay kaliyor.
+    hiz_metin = f"{v:.0f} km/h"
+    hiz_tw = d.textlength(hiz_metin, font=s2.font(24))
+    s2.yazi(d, (x0 + v * olcek - hiz_tw - 12, y0 + 6), hiz_metin, 24, KREM)
+
+    # alt cubuk: aktarmanin istedigi hiz, kendi sayisi icinde saga dayali
+    d.rounded_rectangle([x0, y0 + 52, x0 + istenen * olcek, y0 + 92], 8,
+                        fill=(48, 56, 66, 230), outline=ren, width=3)
+    s2.yazi(d, (x0 + 12, y0 + 59), "AKTARMANIN İSTEDİĞİ", 22, (190, 196, 204))
+    ist_metin = f"{istenen:.1f} km/h".replace(".", ",")
+    ist_tw = d.textlength(ist_metin, font=s2.font(24))
+    s2.yazi(d, (x0 + istenen * olcek - ist_tw - 12, y0 + 58), ist_metin, 24,
+            KREM)
+
+    # fark bandi: iki cubugun ucu arasindaki bosluk
+    d.rounded_rectangle([x0 + istenen * olcek, y0 + 52, x0 + v * olcek,
+                         y0 + 92], 8, fill=ren + (110,), outline=ren, width=3)
+
+    # FARK ETIKETI KENDI SATIRINDA. Ilk surumde etiket ya dar banda
+    # sikisiyor ya da bandin USTUNE cikiyordu - ustune cikinca da ust
+    # cubugun "80 km/h" yazisinin hemen altina dusuyor, ikisi goz icin
+    # tek blok haline geliyordu. Simdi cubuklarin ALTINDA, bandin
+    # ortasina hizali ve panel icine kenetli.
+    etiket = f"fark {fark:.1f} km/h".replace(".", ",")
+    fo = s2.font(26)
+    tw = d.textlength(etiket, font=fo)
+    orta = x0 + (istenen + v) * olcek / 2
+    ex = max(x0, min(orta - tw / 2, x0 + genislik - tw))
+    # bandin ortasindan etikete inen kisa kilavuz cizgi
+    d.line([(orta, y0 + 92), (orta, y0 + 104)], fill=ren, width=3)
+    s2.yazi(d, (ex, y0 + 106), etiket, 26, ren)
+    return fark
+
+
+def kare_motorfreni3b(t):
+    """Yan gorus: arka teker isaretli, panelde iki hiz ayni olcekte."""
+    anahtar, faz_bas = mfr_evre(t)
+    etiket, aciklama, vites, notu = MFR_NOKTA[anahtar]
+    islak = (anahtar == "islak")
+    k = MFR_K ** vites if vites else MFR_K
+    gok, cim, asfalt = _palet()
+    # SUPERSAMPLING. Bu cizicide anti-aliasing YOK: her poligon kenari
+    # basamakli cikiyor ve "ucuz cizim" hissinin en buyuk kaynagi buydu.
+    # 3B katman MFR_KAT katinda cizilip LANCZOS ile kuculuyor.
+    #
+    # OLCULDU (kare basina): 1x 0,30 sn · 2x 0,39 · 3x 0,50. Cizim
+    # suresi 2x'te bile AYNI (0,30): darbogaz piksel doldurma degil,
+    # Python'daki poligon dongusu. Artan tek sey kucultme.
+    # 1650 kare icin 8 / 11 / 14 dk.
+    KAT = MFR_KAT
+    gg, yy = G * KAT, Y * KAT
+    im = Image.new("RGB", (gg, yy), gok)
+    d = ImageDraw.Draw(im, "RGBA")
+    s = Sahne()
+
+    global _mfr_tek
+    _mfr_tek = (globals().get("_mfr_tek", 0.0) + 0.16) % (2 * math.pi)
+
+    # Islak fazda asfalt koyulasiyor: ayni sahne, degisen tek sey zemin.
+    # GOK DE GRILESIYOR: parlak mavi gok altinda islak yol tutarsiz
+    # goruluyordu - yagmur yagmis ama hava acik demek oluyordu. Gok
+    # hafifce doygunlugunu kaybediyor, bulut ve ufuk silueti o renkten
+    # turedigi icin onlar da kendiliginden uyuyor.
+    if islak:
+        asfalt = tuple(int(c * 0.72) for c in asfalt)
+        ort = sum(gok) / 3.0
+        gok = tuple(int(c * 0.72 + ort * 0.22) for c in gok)
+
+    # ZEMIN. Oncesinde uc duz yuzeydi (tek yesil, tek gri, tek beyaz
+    # serit) ve plastik gibi duruyordu. zemin_zengin karolu doku, banket
+    # ve asinmis kenar cizgisi veriyor; tonlar karo indisinden turedigi
+    # icin kare kare SABIT, yani kodlayici onlari bir kez kodluyor.
+    zemin_zengin(s, cim, asfalt, islak=islak, gok=gok)
+
+    # GOLGE. Bu cizicide golge haritasi yok; golgesiz motosiklet yerin
+    # USTUNDE duruyor gibiydi. golge() 13 sahnede vardi, bu sahne onu
+    # cagirmiyordu - motorun havada durma hissinin sebebi buydu.
+    golge(s, 0.0, 0.0, zemin=asfalt)
+
+    model, _, _ = motosiklet(0.0, _mfr_tek, 0.0, surucu=False)
+    s.ekle(model, t=[0.0, 0.0, 0.0])
+
+    # KADRAJ: ders 37'nin (basinc) kadraji ile ayni denklemler. Tam dik
+    # yan gorus, yer 1285 px, motorun tepesi 840 px. Arka teker temasi
+    # z=-0,73, on teker z=+0,74.
+    # KAMERA HAREKETI. Sabit kamera sahneyi fotograf gibi gosteriyordu.
+    # Sinematik hissin kaynagi hareketin kendisi degil PARALLAX: on plan
+    # arka plandan hizli kayinca goz derinligi okuyor.
+    #
+    # Cok hafif tutuldu ve yumusak girip yumusak cikiyor (kosinus).
+    # Kadrajin olculen degerleri (yer 1285 px, motor tepesi 840 px)
+    # kamera mesafesine bagli; 0,32 m'lik push-in onlari birkac piksel
+    # oynatiyor, panel ve etiket bantlarina dokunmuyor. Daha genis bir
+    # hareket denenmedi: bu seride kadraj OLCU tasiyor, gosteri degil.
+    #
+    # Odak ve goz yuksekligi SABIT 9,0'a gore hesaplaniyor; kamerayla
+    # birlikte degisselerdi push-in zoom'a donerdi ve perspektif
+    # degismezdi - parallax tam da perspektifin degismesi demek.
+    ilerle = min(1.0, max(0.0, t / 55.0))
+    MFR_D = 9.0 - 0.32 * (1.0 - math.cos(math.pi * ilerle)) / 2.0
+    _f = (325.0 * (9.0 - 0.73) + 120.0 * (9.0 - 0.30)) / 1.579
+    MFR_GOZ = 325.0 * (9.0 - 0.73) / _f
+    kamera = Kamera([MFR_D, MFR_GOZ, -0.15], [0.0, MFR_GOZ, -0.15], gg, yy,
+                    fov=2 * math.degrees(math.atan(960.0 / _f)))
+    # BULUT VE UFUK SILUETI s.ciz'DEN ONCE: zemin ve motosiklet uzerine
+    # cizilince ikisinin de ufkun altina tasan kismi kendiliginden
+    # ortuluyor, maske gerekmiyor.
+    bulut_ciz(d, gok, olcek=KAT)
+    # Cim x=-95'te bitiyor, kameraya 95 + MFR_D m. Ufuk y'si oradan:
+    # yatay bakista merkez Y/2, cim sinirinin dustugu yer merkez + f*goz/u.
+    _u = 95.0 + MFR_D
+    ufuk_silueti(d, gok, cim, Y / 2 + _f * MFR_GOZ / _u, olcek=KAT)
+    # YARIKURE ISIGI. Duz ortam isigi yukari bakan yuzeyle asagi bakani
+    # ayni aydinlatiyordu; depo ustu ile motor altinin ayni tonda olmasi
+    # modeli yassi gosteriyordu. Ustten gok mavisi, alttan asfalttan
+    # donen sicak yansima. Varsayilani KAPALI (uc_boyut ortak dosya,
+    # kuyruktaki dersler yayin aninda yeniden render ediliyor).
+    _yer = tuple(int(v * 0.42) for v in asfalt)
+    s.ciz(d, kamera, gok, yarikure=(gok, _yer, 0.30))
+
+    # 3B BITTI: kucult, 2B gostergeleri TAM cozunurlukte ciz. Panelleri
+    # de buyutup kucultmek metni ikinci kez yumusatip okunakligi
+    # dusururdu - PIL yaziyi zaten kendi yumusatmasiyla basiyor.
+    if KAT != 1:
+        im = im.resize((G, Y), Image.LANCZOS)
+    # ALAN DERINLIGI. Odak bandi motosikletin durdugu yer: tepesi 840,
+    # tekerin yere dokundugu yer 1285. Ufuk ve kameranin dibi yumusuyor.
+    im = alan_derinligi(im, 840, 1300)
+    d = ImageDraw.Draw(im, "RGBA")
+
+    # ARKA TEKERI ISARETLE. Halka bir OLCU DEGIL, isaret: "motor freni
+    # yola buradan dokunuyor" diyor. On tekere de soluk bir halka
+    # koyuluyor ve ustune "motor freni YOK" yaziliyor - iki halkanin
+    # farki dersin birinci cumlesi.
+    for zc, arka in ((-0.73, True), (0.74, False)):
+        kose = np.array([[-0.09, 0.012, zc - 0.07], [0.09, 0.012, zc - 0.07],
+                         [0.09, 0.012, zc + 0.07], [-0.09, 0.012, zc + 0.07]])
+        ek = kamera.ekrana(kamera.kameraya(kose))
+        # kamera buyutulmus kareye gore cizdi: tam cozunurluge indir
+        mx = float(ek[:, 0].mean()) / KAT
+        my = float(ek[:, 1].mean()) / KAT
+        # ETIKETLER ZEMIN UZERINDE OKUNMUYORDU: gri asfaltin uzerine gri
+        # yazi dusuyordu ve "YOK" tek basina ne demek oldugu belirsizdi.
+        # Simdi ikisi de kendi koyu kutusunda ve tam cumle.
+        if arka:
+            ren = KIRMIZI if islak else TURUNCU
+            d.ellipse([mx - 34, my - 34, mx + 34, my + 34], outline=ren,
+                      width=6)
+            satir, renk, punto = ("MOTOR FRENİ", "BURADAN"), ren, 24
+        else:
+            d.ellipse([mx - 26, my - 26, mx + 26, my + 26],
+                      outline=(120, 128, 138), width=3)
+            satir, renk, punto = ("BURADA", "YOK"), (190, 196, 204), 24
+        # ETIKET YERI. ONCE TEKERIN ALTINDAYDI (my + 40 ~ y 1290) ve
+        # ALTYAZI ONU TAMAMEN ORTUYORDU: adim metni tabandan yukari
+        # buyuyor, bu derste 1257'ye kadar cikiyor. Dersin birinci
+        # cumlesini tasiyan iki etiket videoda hic gorunmuyordu - kare
+        # tek basina dogru, VIDEO yanlisti, o yuzden tasma.py sessizdi.
+        #
+        # Guvenli tavan: altyazi tabani 1920-140-320 = 1460 sabit, yukari
+        # dogru buyuyor. 4 satir x 56 punto x 1,3 = 291 -> en kotu 1169.
+        # Etiket alt kenari 1150'de bitiyor, 19 px pay kaliyor.
+        fo = s2.font(punto)
+        tw = max(d.textlength(m, font=fo) for m in satir)
+        yuk = punto * len(satir) + 8 * (len(satir) - 1) + 16
+        alt = 1150.0
+        ust = alt - yuk
+        sol = mx < G / 2
+        ex = 24.0 if sol else G - 24 - tw - 24
+        kutu = [ex - 12, ust, ex + tw + 12, alt]
+        # KILAVUZ CIZGI: etiket tekerden uzaklasinca bag koptu. Kutunun
+        # ic alt kosesinden halkanin kenarina ince bir cizgi, hangi
+        # tekerden soz ettigini tekrar baglıyor.
+        ux = kutu[2] if sol else kutu[0]
+        d.line([ux, alt - 10, mx + (-40 if sol else 40), my - 26], fill=renk,
+               width=3)
+        d.rounded_rectangle(kutu, 8, fill=(0, 0, 0, 205), outline=renk, width=3)
+        for i, m in enumerate(satir):
+            s2.yazi(d, (ex, ust + 8 + i * (punto + 8)), m, punto, renk)
+
+    # --- 2B gostergeler -----------------------------------------------------
+    ust_renk = KIRMIZI if islak else TURUNCU
+    fo = s2.font(40)
+    tw = d.textlength(etiket, font=fo)
+    d.rounded_rectangle([(G - tw) / 2 - 28, 318, (G + tw) / 2 + 28, 396], 16,
+                        fill=(0, 0, 0, 190), outline=ust_renk, width=5)
+    s2.yazi(d, (G / 2, 330), etiket, 40, ust_renk, ortala=True)
+    # ALT BASLIK GOKYUZUNUN UZERINDE DURUYOR: (176,182,190) acik mavi
+    # zeminde okunmuyordu. Kendi koyu seridine alindi.
+    fo2 = s2.font(28)
+    aw = d.textlength(aciklama, font=fo2)
+    d.rounded_rectangle([(G - aw) / 2 - 18, 400, (G + aw) / 2 + 18, 442], 10,
+                        fill=(0, 0, 0, 150))
+    s2.yazi(d, (G / 2, 404), aciklama, 28, KREM, ortala=True)
+
+    # PANEL. Ev standardi: px=62, pw=G-124 -> ic sag kenar 990.
+    # Baslik bandi kaynak bilgisini tasiyor (rozet bandi y 1150-1196 bu
+    # sahnede de BOS DEGIL - motosiklet oradan geciyor, ders 37-basinc'ta
+    # olculmustu).
+    # PANEL YUKSEKLIGI FAZA GORE. 356 SABITTI: ilk iki fazda cubuk blogu
+    # yok ama metin cubuklarin altindaki yerinde duruyordu, araya 110 px
+    # bos panel giriyordu. tasma.py bunu goremez - bosluk bir kusur
+    # degil, olcusu yok; kareye bakinca goruldu. Simdi cubuksuz fazlar
+    # kendi icerigi kadar panel aliyor.
+    ph = 356 if vites else (244 if anahtar == "tekteker" else 276)
+    px, py, pw = 62, 450, G - 124
+    d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 212),
+                        outline=(92, 102, 112), width=4)
+    # 30 px pay: textlength ADVANCE olcer, textbbox son glifin gercek sag
+    # kenarini; fark bu yazi tipinde 0,406 px.
+    sag = px + pw - 30
+    ic = px + 26
+    # BASLIK BANDI FAZA GORE. Ilk yazimda her fazda "VITES ORANINDAN ·
+    # HEPSI HESAP" yaziyordu ve formul de her fazda duruyordu - oysa ilk
+    # iki fazda ortada vites orani da hesap da YOK. Kareye bakinca
+    # goruldu: panel, gosterdiginden fazlasini vaat ediyordu.
+    s2.yazi(d, (ic, py + 14),
+            "VİTES ORANINDAN · HEPSİ HESAP" if vites else "MOTOR FRENİ NEREDEN GEÇER",
+            22, (150, 155, 162))
+
+    if vites:
+        metin = f"%{100 * (1.0 - 1.0 / k):.1f}".replace(".", ",")
+        s2.yazi(d, (sag - d.textlength(metin, font=s2.font(48)), py + 6),
+                metin, 48, ust_renk)
+        s2.yazi(d, (ic, py + 46),
+                f"varsayım: komşu vites oranı k = {MFR_K:.2f}".replace(".", ",")
+                + ("  ·  iki vites: k²" if vites == 2 else ""),
+                19, (124, 132, 142))
+        s2.yazi(d, (ic, py + 74), "uyumsuzluk = v · (1 − 1/k)", 24,
+                (190, 196, 204))
+        if notu:
+            s2.yazi(d, (ic, py + 106), notu, 22, ust_renk)
+        _mfr_serit(d, ic, py + 146, pw - 56, MFR_HIZ, k, islak)
+        # 268/302 IDI: "fark ... km/h" etiketi py+252-278 arasinda
+        # duruyor, aciklamanin ilk satiri py+268'de basliyordu. Kutu
+        # kesismiyordu (x araliklari ayri, o yuzden tasma.py sessiz
+        # kaldi) ama GOZ ikisini ayni satirda goruyordu. 286'ya indirdim:
+        # son satir py+340'ta bitiyor, panel py+356'da - 16 px pay.
+        s2.yazi(d, (ic, py + 286),
+                "Farkı ya gazla sen verirsin ya arka teker verir.",
+                24, KREM)
+        s2.yazi(d, (ic, py + 318),
+                "Kilitlenme eşiği DEĞİL: tutuş bütçesi ölçülmedi.",
+                22, (150, 158, 168))
+    else:
+        # IKI FAZ AYNI PANELI GOSTERIYORDU. Ilk surumde her iki faz da
+        # dort satirin hepsini basiyordu, yani "bosalir" fazi ekrana
+        # hicbir yeni sey eklemiyordu - yalnizca rozet degisiyordu.
+        # Simdi her faz kendi iki cumlesini gosteriyor.
+        # OFSETLER 150'DEN BASLIYORDU: cubuklarin birakacagi yeri
+        # atliyorlardi, ama bu fazlarda cubuk yok. Basligin hemen altina
+        # cekildi; panel de yukaridaki ph ile birlikte kisaldi.
+        if anahtar == "tekteker":
+            satirlar = [
+                (66, "Zincir arka tekeri çevirir. Gaz kapanınca", 26, KREM),
+                (102, "motor onu yavaşlatır.", 26, KREM),
+                (148, "Ön tekerde böyle bir bağ YOK: motor freni", 26, ust_renk),
+                (184, "oraya hiç gitmez.", 26, ust_renk),
+            ]
+        else:
+            satirlar = [
+                (66, "Yavaşlarken ağırlık öne gider (ders 01).", 26, KREM),
+                (112, "Yani motor freni tam da en hafif tekerden", 26, ust_renk),
+                (148, "geçmek zorunda kalıyor.", 26, ust_renk),
+                (196, "Kaç kilo boşaldığını söylemiyoruz: ağırlık", 22,
+                 (150, 158, 168)),
+                (222, "merkezi yüksekliğini ölçmedik (ders 22).", 22,
+                 (150, 158, 168)),
+            ]
+        for dy, metin, punto, renk in satirlar:
+            s2.yazi(d, (ic, py + dy), metin, punto, renk)
+
+    return im
+
+
 def main():
     ap = argparse.ArgumentParser(description="AAE 3 boyutlu sahne uretici")
     ap.add_argument("--sahne",
@@ -10696,7 +11351,7 @@ def main():
                              "tutus", "basinc", "kamber", "cizgi", "gorus", "grup", "donus",
                              "stabilize", "tepki", "ekipman", "siluet",
                              "beceri", "bekleme", "anilik",
-                             "banket"),
+                             "banket", "motorfreni"),
                     required=True)
     ap.add_argument("--sure", type=float, default=60.0)
     ap.add_argument("--fazlar", default="")
@@ -10782,6 +11437,9 @@ def main():
     elif args.sahne == "banket":
         bnk_faz_ayarla(args.fazlar)
         cizer = kare_banket3b
+    elif args.sahne == "motorfreni":
+        mfr_faz_ayarla(args.fazlar)
+        cizer = kare_motorfreni3b
     elif args.sahne == "ruzgar":
         ruzgar_faz_ayarla(args.fazlar)
         cizer = kare_ruzgar3b
