@@ -1,0 +1,249 @@
+# MOTOSİKLET YOL OKULU · DERS 37
+#
+# BU DERSİN ÇEKİRDEĞİ, TEK CÜMLEYLE: motor freni zincirden geçer, yani
+# yola yalnız ARKA TEKERDEN dokunur — ve yavaşlarken ağırlık öne gittiği
+# için tam da en hafif tekerden geçmek zorunda kalır. Vites küçültmek o
+# tekerden istenen şeyi bir anda büyütür.
+#
+# ÖLÇÜLEBİLİR KISIM (tek varsayımla, formül ekranda):
+#   Yol hızı v iken bir vites küçültürsen, aynı motor devri yeni viteste
+#   v/k yol hızına denk gelir (k = komşu vitesler arası oran). Aktarma
+#   organları arka tekerden o hızı İSTER; aradaki fark tekerin kayması
+#   istenen miktardır.
+#
+#       uyumsuzluk_oranı = 1 − 1/k          (hızdan BAĞIMSIZ)
+#       uyumsuzluk_hızı  = v · (1 − 1/k)
+#
+#   k = 1,20 ve v = 80 km/h ile:
+#       bir vites : 80 / 1,20 = 66,667  →  13,333 km/h   (%16,67)
+#       iki vites : k² = 1,44 · 80 / 1,44 = 55,556  →  24,444 km/h (%30,56)
+#                   tek vitesin 1,83 katı
+#       devir tarafından: 4.000 d/dk × 1,20 = 4.800 d/dk, yani 800 devir
+#
+#   ÜÇ SAYIYI DA scripts/olcum/hes37.py SAHNEDEN BAĞIMSIZ YENİDEN
+#   HESAPLIYOR ve çapraz kontrol ediyor: V−V/k ile V·(1−1/k) aynı
+#   çıkmalı, devir çarpanı ile hız bölücüsü aynı k olmalı. İkisi de
+#   tutuyor. Sahne de aynı sayıları üretiyor (13,333 / 24,444).
+#
+# k NEDEN VARSAYIM, VE BUNU NEDEN EKRANDA YAZIYORUM:
+#   Gerçek şanzıman oranlarını yayınlanmış bir kaynaktan ÇEKEMEDİM.
+#   Üretici siteleri ağ listesinde yok; NHTSA 403 verdi; ResearchGate
+#   indirmeyi reddetti. Okumadığım bir makaleyi kaynak göstermektense
+#   k'yi ekranda "varsayım" diye yazıp FORMÜLÜ DE ekrana koyuyorum —
+#   kendi motosikletinin oranlarıyla aynı hesabı yapabilesin diye.
+#   hes37.py k'yi 1,15 ile 1,35 arasında tarıyor: uyumsuzluk %13,0 ile
+#   %25,9 arasında kalıyor. Yani SAYI varsayıma bağlı, YÖN değil.
+#
+# NE HESAPLAMIYORUM — VE NEDEN:
+#   Arka tekerin üzerindeki YÜKÜ. Onun için ağırlık merkezi YÜKSEKLİĞİ
+#   gerekir. Ders 22 o yüksekliği varsaymayı açıkça reddetmişti
+#   ("yükseklik derste NİTEL veriliyor, rakam verilmiyor"), çünkü
+#   modelin kendi ağırlık merkezi hiç ölçülmedi. Aynı çizgi burada da
+#   duruyor: arka tekerin boşaldığı NİTEL söyleniyor, kaç kilo boşaldığı
+#   söylenmiyor. Bu yüzden ders "şu kadar uyumsuzluk tekeri KİLİTLER"
+#   DEMİYOR — kilitlenme eşiği tutuş bütçesine bağlı ve o bütçe
+#   ölçülmedi. Söylenen şey yalnızca: istek büyüyor, bütçe aynı.
+#   Ekranda da bu cümle yazıyor ("Bu bir kilitlenme eşiği DEĞİL").
+#
+# NE İDDİA ETMİYORUM:
+#   1. "Motor freni kullanma" demiyorum. Ders 20 uzun inişte vitesi
+#      küçültmeyi öneriyor ve o öneri yerinde duruyor — bu ders onun
+#      BEDELİNİ ölçüyor, kendisini değil.
+#   2. Kilitlenme eşiği vermiyorum (yukarıda).
+#   3. Islakta tutuşun ne kadar düştüğünü rakamla vermiyorum; ders 05'in
+#      konusu o. Burada yalnız "bütçe küçüldü, istek aynı" deniyor.
+#   4. k = 1,20'nin senin motosikletinde geçerli olduğunu söylemiyorum.
+#   5. ABS bu işi çözmez: ABS fren basıncını yönetir, motor freninden
+#      gelen arka kaymayı değil. Onu çözen şey kaydırmalı kavrama ya da
+#      motor freni kontrolü — ekranda da iddia edilmiyor.
+#
+# ÖNCEKİ DERSLERLE İLİŞKİSİ (tekrar değil, tamamlayıcı):
+#   Ders 01 ağırlık transferini anlatıyor: yavaşlarken yük öne gider.
+#   Bu ders o olgunun motor freni tarafındaki sonucunu anlatıyor.
+#   Ders 05 ıslak zemini, ders 20 uzun inişte vites küçültmeyi anlatıyor
+#   — ders 20'nin altı fazından biri "UZUN İNİŞTE VİTES KÜÇÜLT, fren
+#   dinlensin, ısınmasın" diyor. O bir DEĞİNME: dersin konusu eğim.
+#   Bu ders vites küçültmenin kendisini konu ediyor ve ters yönden
+#   bakıyor: ders 20 "kullan" diyor, bu ders "bedeli arka tekerden
+#   ödeniyor" diyor. İkisi çelişmiyor, biri diğerinin faturası.
+#
+# ÇAKIŞMA KONTROLÜ (scripts/cakisma.py):
+#   Dış kanaldaki "Ellerin İşi" (08.10.2026) videosunun anahtarları
+#   arasında "debriyaj" ve "kavrama" var. Geniş bir kelime torbasıyla
+#   denediğimde kod 2 döndü — yani başlıkta geçerse KONU çakışması.
+#   Bu yüzden başlık, alt başlık ve YouTube başlığında ikisi de GEÇMİYOR;
+#   dersin konusu arka tekerin tutuş bütçesi, elin işi değil. Gövdede
+#   bir kez değiniliyor, o da cakisma.py'nin ders 09'dan beri taşıdığı
+#   kurala göre değinmedir, çakışma değil.
+#
+# BAŞLIK KALIBI: ilk hâli "Motor Freni Bedava Değil" idi. cakisma.py
+#   ders 31 ile "degil" ortaklığını işaretledi; bakınca gördüm ki seride
+#   ZATEN üç başlık o kalıbı kullanıyor — 18 "Hız: İki Katı Değil, Dört
+#   Katı", 31 "Kaza Bir An Değil", 35 "Sert Değil, Ani". Dördüncüsü
+#   kalıbı klişeye çevirirdi. Çakışma değil, üslup tekrarı; yine de
+#   düzelttim.
+#
+# ÖLÇÜM BETİKLERİ:
+#   scripts/olcum/hes37.py    — üç sayıyı sahneden bağımsız hesaplar
+#   scripts/olcum/tasma.py 37 — panel taşma + üst üste binme taraması
+
+ders_no: 37
+slug: motor-freni
+baslik: "Motor Freninin Faturası"
+alt_baslik: "Yavaşlamanın bedelini arka teker ödüyor"
+seri: "MOTOSİKLET YOL OKULU"
+surum: 1
+
+kaynak: ""
+
+sahne: motorfreni
+boyut: 3
+kamera: takip
+gunduz: true
+baslangic: 0
+sure: 55
+kaynak_ses: 0.012
+muzik: assets/muzik/aae_yol.mp3
+muzik_ses: 0.36
+sahne_fazlari: "4:tekteker, 12:bosalir, 20:birvites, 28:ikivites, 36:islak, 45:kural"
+kapanis: "Devri sen ver, teker vermesin"
+
+adimlar:
+  - t: 4
+    sure: 8
+    metin: "1 · Motor freni zincirden geçer: ön tekerde böyle bir bağ yok"
+  - t: 12
+    sure: 8
+    metin: "2 · Yavaşlarken ağırlık öne gider — arka teker en hafif anında"
+  - t: 20
+    sure: 8
+    metin: "3 · 80'de bir vites: aktarma 66,7 ister, fark 13,3 km/h (%17)"
+  - t: 28
+    sure: 8
+    metin: "4 · İki vites birden: 55,6 ister, fark 24,4 km/h — 1,83 katı"
+  - t: 36
+    sure: 9
+    metin: "5 · Islakta istek aynı, bütçe küçük: aynı hareket aynı 13,3"
+  - t: 45
+    sure: 10
+    metin: "6 · Erken, tek tek, gazla eşle: devri sen ver, teker vermesin"
+
+youtube:
+  baslik: "Motor Freninin Faturası: Yavaşlamanın Bedelini Arka Teker Öder | Yol Okulu #37 #Shorts"
+  aciklama: |
+    Motor freni ücretsiz görünür. Gaz kapanır, motosiklet yavaşlar,
+    fren balatası aşınmaz. Ama o yavaşlama yola bir yerden dokunmak
+    zorunda ve dokunduğu yer tek: ARKA TEKER.
+
+    Zincir arka tekeri çevirir. Gaz kapanınca motor onu yavaşlatır.
+    Ön tekerde böyle bir bağ yoktur — motor freni ön tekere hiç
+    gitmez. Dahası, yavaşlarken ağırlık öne gider (ders 01), yani
+    motor freni tam da en hafif tekerden geçmek zorunda kalır.
+
+    VİTES KÜÇÜLTMENİN ÖLÇÜLEBİLİR BEDELİ
+
+    Yol hızın v, komşu vitesler arası oran k olsun. Bir vites
+    küçülttüğünde aynı motor devri yeni viteste v/k yol hızına denk
+    gelir. Aktarma organları arka tekerden o hızı ister. Aradaki fark,
+    tekerin kayması istenen miktardır:
+
+        uyumsuzluk = v · (1 − 1/k)
+
+    k = 1,20 varsayımıyla, 80 km/h'te:
+
+    · bir vites  : 80 / 1,20 = 66,7 km/h  →  fark 13,3 km/h  (%16,7)
+    · iki vites  : 80 / 1,44 = 55,6 km/h  →  fark 24,4 km/h  (%30,6)
+      iki vites tek vitesin 1,83 katı
+    · devir tarafından aynı şey: 4.000 d/dk × 1,20 = 4.800 d/dk,
+      yani 800 devir. O 800 devri ya gazla sen verirsin ya arka
+      teker verir.
+
+    Oran hızdan bağımsız: %16,7 her hızda aynı. Hızı büyüten tek şey
+    v, yani 40'ta 6,7 km/h olan fark 100'de 16,7 km/h oluyor.
+
+    k BİR VARSAYIM, VE BUNU SAKLAMIYORUM
+
+    Gerçek şanzıman oranlarını yayınlanmış bir kaynaktan çekemedim.
+    O yüzden k ekranda "varsayım" diye yazıyor ve formül de ekranda
+    duruyor: kendi motosikletinin oranlarıyla aynı hesabı yapabilesin
+    diye. k'yi 1,15 ile 1,35 arasında taradım, uyumsuzluk %13,0 ile
+    %25,9 arasında kalıyor. Yani sayı varsayıma bağlı, yön değil.
+
+    NE SÖYLEMİYORUM
+
+    Arka tekerin üzerindeki yükü hesaplamıyorum. Onun için ağırlık
+    merkezi yüksekliği gerekir ve bu seride o yükseklik hiç ölçülmedi
+    (ders 22 varsaymayı açıkça reddetmişti). Bu yüzden "şu kadar
+    uyumsuzluk tekeri kilitler" DEMİYORUM: kilitlenme eşiği tutuş
+    bütçesine bağlı, o bütçeyi ölçmedim. Söylediğim tek şey, istek
+    büyüyor, bütçe aynı.
+
+    "Motor freni kullanma" da demiyorum. Ders 20 uzun inişte vitesi
+    küçültmeyi öneriyor ve o öneri yerinde: fren dinlenir, ısınmaz.
+    Bu ders o önerinin bedelini ölçüyor, kendisini değil. İkisi
+    çelişmiyor; biri diğerinin faturası.
+
+    ABS de bu işi çözmez. ABS fren basıncını yönetir, motor freninden
+    gelen arka kaymayı değil.
+
+    NE YAPILIR
+
+    · Erken küçült. Yavaşlamaya frenle başla, vitesle bitir.
+    · Tek tek küçült. İki vites birden farkı 1,83 katına çıkarıyor.
+    · Devri gazla eşle. O 800 devri sen verirsen teker vermez.
+    · Islakta ve soğukta daha erken, daha yumuşak.
+    · Yatıktayken vites küçültme: tutuş bütçesi zaten viraja gidiyor.
+
+    Bu video genel bilgilendirmedir, birebir eğitim yerine geçmez.
+    Boş bir alanda, tam ekipmanla, düşük hızdan başlayarak çalış.
+
+    Hesap: v · (1 − 1/k). Ölçüm betiği depoda: scripts/olcum/hes37.py
+  etiketler:
+    - motosiklet
+    - sürüş eğitimi
+    - motor freni
+    - vites düşürme
+    - arka teker
+    - yol okulu
+    - motovlog
+    - sürüş tekniği
+
+instagram:
+  caption: |
+    MOTOR FRENİNİN FATURASI
+
+    Gaz kapanır, motosiklet yavaşlar, balata aşınmaz. Ama o yavaşlama
+    yola bir yerden dokunmak zorunda — ve dokunduğu yer tek: ARKA TEKER.
+    Zincir arka tekeri çevirir; ön tekerde böyle bir bağ yok.
+
+    Üstelik yavaşlarken ağırlık öne gider (ders 01). Yani motor freni
+    tam da en hafif tekerden geçmek zorunda.
+
+    VİTES KÜÇÜLTMENİN BEDELİ — hesap ekranda:
+    uyumsuzluk = v · (1 − 1/k)
+
+    k = 1,20 varsayımıyla, 80 km/h'te:
+    · bir vites: 80 → 66,7 km/h · fark 13,3 km/h (%16,7)
+    · iki vites: 80 → 55,6 km/h · fark 24,4 km/h (%30,6) — 1,83 katı
+    · devir tarafından: 4.000 → 4.800 d/dk, yani 800 devir
+
+    O 800 devri ya gazla sen verirsin ya arka teker verir.
+
+    k bir VARSAYIM ve bunu saklamıyorum: gerçek şanzıman oranlarını
+    yayınlanmış bir kaynaktan çekemedim. Formül ekranda duruyor,
+    kendi oranlarınla aynı hesabı yapabilirsin. k 1,15-1,35 arasında
+    uyumsuzluk %13-26 arasında kalıyor: sayı varsayıma bağlı, yön değil.
+
+    NE DEMİYORUM: "şu kadar fark tekeri kilitler" demiyorum —
+    kilitlenme eşiği tutuş bütçesine bağlı, o bütçeyi ölçmedim.
+    "Motor freni kullanma" da demiyorum: ders 20 uzun inişte vites
+    küçültmeyi öneriyor, bu ders onun faturasını gösteriyor.
+
+    NE YAPILIR: erken küçült · tek tek küçült · devri gazla eşle ·
+    ıslakta daha yumuşak · yatıktayken hiç.
+
+    Genel bilgilendirmedir. Boş alanda, tam ekipmanla, düşük hızdan.
+
+    #motosiklet #sürüşeğitimi #motorfreni #vitesdüşürme #arkateker
+    #yolokulu #motovlog #sürüştekniği #motosikletgüvenliği
+    #ikitekerlek #motorcu #güvenlisürüş #motosikleteğitimi

@@ -10712,6 +10712,320 @@ def kare_banket3b(t):
     return im
 
 
+# ---------------------------------------------------------------------------
+# DERS 37 - MOTOR FRENI
+#
+# DERSIN CEKIRDEGI: motor freni zincirden gecer, yani yola YALNIZ ARKA
+# TEKERDEN dokunur. Yavaslarken agirlik one gittigi icin arka teker tam
+# da en hafif oldugu anda butun motor frenini tasimak zorunda kaliyor.
+# Vites kucultmek o yuku bir anda buyutuyor.
+#
+# OLCULEBILIR KISIM, tek varsayimla: komsu vitesler arasi oran k. Yol
+# hizi v iken bir vites kucultursen, ayni motor devri yeni viteste v/k
+# yol hizina denk gelir. Aktarma organlari arka tekerden o hizi ISTER;
+# aradaki fark tekerin kaymasi gereken miktardir.
+#
+#     uyumsuzluk_orani = 1 - 1/k          (hizdan BAGIMSIZ)
+#     uyumsuzluk_hizi  = v * (1 - 1/k)
+#
+# k = 1,20 ve v = 80 km/h ile: 80/1,20 = 66,667 -> 13,333 km/h (%16,67).
+# Iki vites birden: k^2 = 1,44 -> 80/1,44 = 55,556 -> 24,444 km/h (%30,56),
+# tek vitesin 1,83 kati. Hepsi scripts/olcum/hes37.py'de sahneden bagimsiz
+# yeniden hesaplandi ve capraz kontrol edildi.
+#
+# NE HESAPLAMIYORUZ - VE NEDEN: arka tekerin uzerindeki YUK. Onun icin
+# agirlik merkezi YUKSEKLIGI gerekir. Ders 22 o yuksekligi varsaymayi
+# acikca reddetmisti ("yukseklik derste NITEL veriliyor, rakam
+# verilmiyor"), cunku modelin kendi agirlik merkezi olculmedi. Ayni cizgi
+# burada da duruyor: arka tekerin bosaldigi NITEL soyleniyor, kac kilo
+# bosaldigi soylenmiyor. Dolayisiyla "su kadar uyumsuzluk tekeri
+# KILITLER" de DEMIYORUZ - kilitlenme esigi tutus butcesine bagli ve o
+# butceyi olcmedik. Soylenen sey: istek buyuyor, butce ayni.
+#
+# K NEDEN VARSAYIM: gercek sanziman oranlarini yayinlanmis bir kaynaktan
+# cekemedim (uretici siteleri ag listesinde yok, NHTSA 403 verdi,
+# ResearchGate indirmeyi reddetti). Okumadigim makaleyi kaynak
+# gostermektense k'yi EKRANDA varsayim diye yazip formulu de ekrana
+# koyuyorum: kendi motosikletinin oranlariyla ayni hesabi yapabilsin.
+# hes37.py k'yi 1,15-1,35 arasinda tarayip gosteriyor: uyumsuzluk %13,0
+# ile %25,9 arasinda kaliyor, yani SAYI varsayima bagli, YON degil.
+MFR_K = 1.20                      # komsu vites orani (VARSAYIM, ekranda)
+MFR_HIZ = 80.0                    # yol hizi, km/h (dersin referansi)
+
+
+def mfr_uyumsuzluk(v, k):
+    """Arka tekerin kaymasi istenen hiz farki, km/h."""
+    return v * (1.0 - 1.0 / k)
+
+
+MFR_NOKTA = {
+    # (etiket, aciklama, vites_adedi, not)
+    # vites_adedi None ise o fazda uyumsuzluk hesabi gosterilmiyor.
+    "tekteker": ("MOTOR FRENİ TEK TEKERDEN", "zincir yalnız arkayı çevirir",
+                 None, "ön tekerde motor freni YOK"),
+    "bosalir":  ("YAVAŞLARKEN ARKA BOŞALIR", "ağırlık öne gider · ders 01",
+                 None, "ne kadar boşaldığı ÖLÇÜLMEDİ: ağırlık merkezi yüksekliği"),
+    "birvites": ("BİR VİTES: 13,3 km/h", "80 → 66,7 km/h", 1,
+                 "uyumsuzluk = 1 − 1/1,20 = %16,7"),
+    "ikivites": ("İKİ VİTES BİRDEN: 24,4 km/h", "80 → 55,6 km/h", 2,
+                 "tek vitesin 1,83 katı · %30,6"),
+    "islak":    ("ISLAKTA İSTEK AYNI", "tutuş bütçesi küçüldü · ders 05",
+                 1, "aynı hareket, aynı 13,3 km/h"),
+    "kural":    ("ERKEN · TEK TEK · GAZLA EŞLE", "devri sen ver, teker vermesin",
+                 1, "yavaşlamaya frenle başla, vitesle bitir"),
+}
+MFR_SIRA = list(MFR_NOKTA)
+MFR_FAZ = [(4.0, "tekteker")]
+
+
+def mfr_faz_ayarla(metin):
+    """sahne_fazlari: "4:tekteker, 12:bosalir, ..." """
+    global MFR_FAZ
+    if not metin:
+        return
+    f = []
+    for parca in metin.split(","):
+        t_str, _, ad = parca.strip().partition(":")
+        ad = ad.strip()
+        if ad not in MFR_NOKTA:
+            raise SystemExit(f"HATA: bilinmeyen motor freni noktasi '{ad}'")
+        f.append((float(t_str), ad))
+    MFR_FAZ = sorted(f)
+
+
+def mfr_evre(t):
+    ad, bas = MFR_FAZ[0][1], MFR_FAZ[0][0]
+    for z, a in MFR_FAZ:
+        if t >= z:
+            ad, bas = a, z
+    return ad, bas
+
+
+def _mfr_serit(d, x0, y0, genislik, v, k, islak):
+    """Iki hizi AYNI olcekte yan yana cizer: yol hizi ve aktarmanin istedigi.
+
+    Aradaki bosluk uyumsuzlugun KENDISI. Sayiyi yazmak yetmiyordu; ayni
+    olcekte iki cubuk gorununce fark okunuyor. Olcek: genislik piksel =
+    v km/h, yani 1 km/h = genislik/v piksel.
+    """
+    olcek = genislik / v
+    istenen = v / k
+    fark = v - istenen
+    ren = KIRMIZI if islak else (TURUNCU if fark > 20.0 else YESIL)
+
+    # ust cubuk: yol hizi
+    d.rounded_rectangle([x0, y0, x0 + v * olcek, y0 + 40], 8,
+                        fill=(48, 56, 66, 230), outline=(140, 148, 158),
+                        width=3)
+    s2.yazi(d, (x0 + 12, y0 + 7), "YOL HIZI", 22, (190, 196, 204))
+    # SABIT 96 PX PAY YAZMISTIM: "80 km/h" 24 punto ile 96'dan genis,
+    # yazi cubugun sag ucunu asip panelin ic sag kenarini (990) 11 px
+    # geciyordu. tasma.py 100 ornekte 64 kez yakaladi. Genisligi OLCUP
+    # saga dayiyorum; 12 px ic pay kaliyor.
+    hiz_metin = f"{v:.0f} km/h"
+    hiz_tw = d.textlength(hiz_metin, font=s2.font(24))
+    s2.yazi(d, (x0 + v * olcek - hiz_tw - 12, y0 + 6), hiz_metin, 24, KREM)
+
+    # alt cubuk: aktarmanin istedigi hiz, kendi sayisi icinde saga dayali
+    d.rounded_rectangle([x0, y0 + 52, x0 + istenen * olcek, y0 + 92], 8,
+                        fill=(48, 56, 66, 230), outline=ren, width=3)
+    s2.yazi(d, (x0 + 12, y0 + 59), "AKTARMANIN İSTEDİĞİ", 22, (190, 196, 204))
+    ist_metin = f"{istenen:.1f} km/h".replace(".", ",")
+    ist_tw = d.textlength(ist_metin, font=s2.font(24))
+    s2.yazi(d, (x0 + istenen * olcek - ist_tw - 12, y0 + 58), ist_metin, 24,
+            KREM)
+
+    # fark bandi: iki cubugun ucu arasindaki bosluk
+    d.rounded_rectangle([x0 + istenen * olcek, y0 + 52, x0 + v * olcek,
+                         y0 + 92], 8, fill=ren + (110,), outline=ren, width=3)
+
+    # FARK ETIKETI KENDI SATIRINDA. Ilk surumde etiket ya dar banda
+    # sikisiyor ya da bandin USTUNE cikiyordu - ustune cikinca da ust
+    # cubugun "80 km/h" yazisinin hemen altina dusuyor, ikisi goz icin
+    # tek blok haline geliyordu. Simdi cubuklarin ALTINDA, bandin
+    # ortasina hizali ve panel icine kenetli.
+    etiket = f"fark {fark:.1f} km/h".replace(".", ",")
+    fo = s2.font(26)
+    tw = d.textlength(etiket, font=fo)
+    orta = x0 + (istenen + v) * olcek / 2
+    ex = max(x0, min(orta - tw / 2, x0 + genislik - tw))
+    # bandin ortasindan etikete inen kisa kilavuz cizgi
+    d.line([(orta, y0 + 92), (orta, y0 + 104)], fill=ren, width=3)
+    s2.yazi(d, (ex, y0 + 106), etiket, 26, ren)
+    return fark
+
+
+def kare_motorfreni3b(t):
+    """Yan gorus: arka teker isaretli, panelde iki hiz ayni olcekte."""
+    anahtar, faz_bas = mfr_evre(t)
+    etiket, aciklama, vites, notu = MFR_NOKTA[anahtar]
+    islak = (anahtar == "islak")
+    k = MFR_K ** vites if vites else MFR_K
+    gok, cim, asfalt = _palet()
+    im = Image.new("RGB", (G, Y), gok)
+    d = ImageDraw.Draw(im, "RGBA")
+    s = Sahne()
+
+    global _mfr_tek
+    _mfr_tek = (globals().get("_mfr_tek", 0.0) + 0.16) % (2 * math.pi)
+
+    # Islak fazda asfalt koyulasiyor: ayni sahne, degisen tek sey zemin.
+    if islak:
+        asfalt = tuple(int(c * 0.72) for c in asfalt)
+
+    z = -30.0
+    while z < 120:
+        z2 = z + 6.0
+        s.yuzey([[-95, 0, z], [95, 0, z], [95, 0, z2], [-95, 0, z2]], cim,
+                katman=0)
+        s.yuzey([[-4.2, 0.01, z], [4.2, 0.01, z], [4.2, 0.01, z2],
+                 [-4.2, 0.01, z2]], asfalt, katman=1)
+        z = z2
+    for yan in (-1, 1):
+        zz = -30.0
+        while zz < 90:
+            z2 = zz + 4.0
+            s.yuzey([[yan * 4.0, 0.02, zz], [yan * 3.86, 0.02, zz],
+                     [yan * 3.86, 0.02, z2], [yan * 4.0, 0.02, z2]],
+                    (205, 205, 200), katman=2)
+            zz = z2
+
+    model, _, _ = motosiklet(0.0, _mfr_tek, 0.0, surucu=False)
+    s.ekle(model, t=[0.0, 0.0, 0.0])
+
+    # KADRAJ: ders 37'nin (basinc) kadraji ile ayni denklemler. Tam dik
+    # yan gorus, yer 1285 px, motorun tepesi 840 px. Arka teker temasi
+    # z=-0,73, on teker z=+0,74.
+    MFR_D = 9.0
+    _f = (325.0 * (MFR_D - 0.73) + 120.0 * (MFR_D - 0.30)) / 1.579
+    MFR_GOZ = 325.0 * (MFR_D - 0.73) / _f
+    kamera = Kamera([MFR_D, MFR_GOZ, -0.15], [0.0, MFR_GOZ, -0.15], G, Y,
+                    fov=2 * math.degrees(math.atan(960.0 / _f)))
+    s.ciz(d, kamera, gok)
+
+    # ARKA TEKERI ISARETLE. Halka bir OLCU DEGIL, isaret: "motor freni
+    # yola buradan dokunuyor" diyor. On tekere de soluk bir halka
+    # koyuluyor ve ustune "motor freni YOK" yaziliyor - iki halkanin
+    # farki dersin birinci cumlesi.
+    for zc, arka in ((-0.73, True), (0.74, False)):
+        kose = np.array([[-0.09, 0.012, zc - 0.07], [0.09, 0.012, zc - 0.07],
+                         [0.09, 0.012, zc + 0.07], [-0.09, 0.012, zc + 0.07]])
+        ek = kamera.ekrana(kamera.kameraya(kose))
+        mx, my = float(ek[:, 0].mean()), float(ek[:, 1].mean())
+        # ETIKETLER ZEMIN UZERINDE OKUNMUYORDU: gri asfaltin uzerine gri
+        # yazi dusuyordu ve "YOK" tek basina ne demek oldugu belirsizdi.
+        # Simdi ikisi de kendi koyu kutusunda ve tam cumle.
+        if arka:
+            ren = KIRMIZI if islak else TURUNCU
+            d.ellipse([mx - 34, my - 34, mx + 34, my + 34], outline=ren,
+                      width=6)
+            metin, renk, punto = "MOTOR FRENİ BURADAN", ren, 24
+        else:
+            d.ellipse([mx - 26, my - 26, mx + 26, my + 26],
+                      outline=(120, 128, 138), width=3)
+            metin, renk, punto = "BURADA YOK", (190, 196, 204), 24
+        fo = s2.font(punto)
+        tw = d.textlength(metin, font=fo)
+        ex = max(16, min(mx - tw / 2, G - 16 - tw))
+        d.rounded_rectangle([ex - 12, my + 40, ex + tw + 12, my + 40 + punto + 16],
+                            8, fill=(0, 0, 0, 200), outline=renk, width=3)
+        s2.yazi(d, (ex, my + 46), metin, punto, renk)
+
+    # --- 2B gostergeler -----------------------------------------------------
+    ust_renk = KIRMIZI if islak else TURUNCU
+    fo = s2.font(40)
+    tw = d.textlength(etiket, font=fo)
+    d.rounded_rectangle([(G - tw) / 2 - 28, 318, (G + tw) / 2 + 28, 396], 16,
+                        fill=(0, 0, 0, 190), outline=ust_renk, width=5)
+    s2.yazi(d, (G / 2, 330), etiket, 40, ust_renk, ortala=True)
+    # ALT BASLIK GOKYUZUNUN UZERINDE DURUYOR: (176,182,190) acik mavi
+    # zeminde okunmuyordu. Kendi koyu seridine alindi.
+    fo2 = s2.font(28)
+    aw = d.textlength(aciklama, font=fo2)
+    d.rounded_rectangle([(G - aw) / 2 - 18, 400, (G + aw) / 2 + 18, 442], 10,
+                        fill=(0, 0, 0, 150))
+    s2.yazi(d, (G / 2, 404), aciklama, 28, KREM, ortala=True)
+
+    # PANEL. Ev standardi: px=62, pw=G-124 -> ic sag kenar 990.
+    # Baslik bandi kaynak bilgisini tasiyor (rozet bandi y 1150-1196 bu
+    # sahnede de BOS DEGIL - motosiklet oradan geciyor, ders 37-basinc'ta
+    # olculmustu).
+    # PANEL YUKSEKLIGI FAZA GORE. 356 SABITTI: ilk iki fazda cubuk blogu
+    # yok ama metin cubuklarin altindaki yerinde duruyordu, araya 110 px
+    # bos panel giriyordu. tasma.py bunu goremez - bosluk bir kusur
+    # degil, olcusu yok; kareye bakinca goruldu. Simdi cubuksuz fazlar
+    # kendi icerigi kadar panel aliyor.
+    ph = 356 if vites else (244 if anahtar == "tekteker" else 276)
+    px, py, pw = 62, 450, G - 124
+    d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 212),
+                        outline=(92, 102, 112), width=4)
+    # 30 px pay: textlength ADVANCE olcer, textbbox son glifin gercek sag
+    # kenarini; fark bu yazi tipinde 0,406 px.
+    sag = px + pw - 30
+    ic = px + 26
+    # BASLIK BANDI FAZA GORE. Ilk yazimda her fazda "VITES ORANINDAN ·
+    # HEPSI HESAP" yaziyordu ve formul de her fazda duruyordu - oysa ilk
+    # iki fazda ortada vites orani da hesap da YOK. Kareye bakinca
+    # goruldu: panel, gosterdiginden fazlasini vaat ediyordu.
+    s2.yazi(d, (ic, py + 14),
+            "VİTES ORANINDAN · HEPSİ HESAP" if vites else "MOTOR FRENİ NEREDEN GEÇER",
+            22, (150, 155, 162))
+
+    if vites:
+        metin = f"%{100 * (1.0 - 1.0 / k):.1f}".replace(".", ",")
+        s2.yazi(d, (sag - d.textlength(metin, font=s2.font(48)), py + 6),
+                metin, 48, ust_renk)
+        s2.yazi(d, (ic, py + 46),
+                f"varsayım: komşu vites oranı k = {MFR_K:.2f}".replace(".", ",")
+                + ("  ·  iki vites: k²" if vites == 2 else ""),
+                19, (124, 132, 142))
+        s2.yazi(d, (ic, py + 74), "uyumsuzluk = v · (1 − 1/k)", 24,
+                (190, 196, 204))
+        if notu:
+            s2.yazi(d, (ic, py + 106), notu, 22, ust_renk)
+        _mfr_serit(d, ic, py + 146, pw - 56, MFR_HIZ, k, islak)
+        # 268/302 IDI: "fark ... km/h" etiketi py+252-278 arasinda
+        # duruyor, aciklamanin ilk satiri py+268'de basliyordu. Kutu
+        # kesismiyordu (x araliklari ayri, o yuzden tasma.py sessiz
+        # kaldi) ama GOZ ikisini ayni satirda goruyordu. 286'ya indirdim:
+        # son satir py+340'ta bitiyor, panel py+356'da - 16 px pay.
+        s2.yazi(d, (ic, py + 286),
+                "Farkı ya gazla sen verirsin ya arka teker verir.",
+                24, KREM)
+        s2.yazi(d, (ic, py + 318),
+                "Kilitlenme eşiği DEĞİL: tutuş bütçesi ölçülmedi.",
+                22, (150, 158, 168))
+    else:
+        # IKI FAZ AYNI PANELI GOSTERIYORDU. Ilk surumde her iki faz da
+        # dort satirin hepsini basiyordu, yani "bosalir" fazi ekrana
+        # hicbir yeni sey eklemiyordu - yalnizca rozet degisiyordu.
+        # Simdi her faz kendi iki cumlesini gosteriyor.
+        # OFSETLER 150'DEN BASLIYORDU: cubuklarin birakacagi yeri
+        # atliyorlardi, ama bu fazlarda cubuk yok. Basligin hemen altina
+        # cekildi; panel de yukaridaki ph ile birlikte kisaldi.
+        if anahtar == "tekteker":
+            satirlar = [
+                (66, "Zincir arka tekeri çevirir. Gaz kapanınca", 26, KREM),
+                (102, "motor onu yavaşlatır.", 26, KREM),
+                (148, "Ön tekerde böyle bir bağ YOK: motor freni", 26, ust_renk),
+                (184, "oraya hiç gitmez.", 26, ust_renk),
+            ]
+        else:
+            satirlar = [
+                (66, "Yavaşlarken ağırlık öne gider (ders 01).", 26, KREM),
+                (112, "Yani motor freni tam da en hafif tekerden", 26, ust_renk),
+                (148, "geçmek zorunda kalıyor.", 26, ust_renk),
+                (196, "Kaç kilo boşaldığını söylemiyoruz: ağırlık", 22,
+                 (150, 158, 168)),
+                (222, "merkezi yüksekliğini ölçmedik (ders 22).", 22,
+                 (150, 158, 168)),
+            ]
+        for dy, metin, punto, renk in satirlar:
+            s2.yazi(d, (ic, py + dy), metin, punto, renk)
+
+    return im
+
+
 def main():
     ap = argparse.ArgumentParser(description="AAE 3 boyutlu sahne uretici")
     ap.add_argument("--sahne",
@@ -10722,7 +11036,7 @@ def main():
                              "tutus", "basinc", "kamber", "cizgi", "gorus", "grup", "donus",
                              "stabilize", "tepki", "ekipman", "siluet",
                              "beceri", "bekleme", "anilik",
-                             "banket"),
+                             "banket", "motorfreni"),
                     required=True)
     ap.add_argument("--sure", type=float, default=60.0)
     ap.add_argument("--fazlar", default="")
@@ -10808,6 +11122,9 @@ def main():
     elif args.sahne == "banket":
         bnk_faz_ayarla(args.fazlar)
         cizer = kare_banket3b
+    elif args.sahne == "motorfreni":
+        mfr_faz_ayarla(args.fazlar)
+        cizer = kare_motorfreni3b
     elif args.sahne == "ruzgar":
         ruzgar_faz_ayarla(args.fazlar)
         cizer = kare_ruzgar3b

@@ -204,7 +204,32 @@ def sag_tasan(kay):
     return [k for k in kay if k[0] >= 62 and k[1] > SAG]
 
 
-def alt_tasan(kay):
+def panel_bul(kay_k):
+    """Her kare icin panel dikdortgenini SAHNEDEN bulur: {kare: (ust, alt)}.
+
+    PANEL_ALT eskiden 462+384=846 diye SABIT yaziliydi. Ders 37 (motor
+    freni) bunu ortaya cikardi: o sahnenin paneli py=450, ph=356, yani
+    806'da bitiyor. Panelin dibine tasan son satir 800 civarindaydi -
+    846'nin altinda, yani kontrol onu GORMEDI ve "0 bayrak" dedi. Kareye
+    bakinca tasma gozle goruluyordu. Ders 37-basinc da ayni geometriyi
+    kullaniyor (450/356), yani o ders de yanlis cizgiye karsi olculmustu.
+
+    Dogrusu: panel her karede zaten ciziliyor ve biz artik butun
+    dikdortgenleri yakaliyoruz. Panel, ev standardina gore x0~62 ve
+    x1~G-62=1018 olan, 200 pikselden yuksek dikdortgen. Onu bulup KENDI
+    alt kenarini olcuyoruz; sabit sayiya guvenmiyoruz.
+    """
+    out = {}
+    for x0, x1, y0, y1, kare in kay_k:
+        if 55 <= x0 <= 70 and 1008 <= x1 <= 1028 and (y1 - y0) > 200:
+            onceki = out.get(kare)
+            # Birden fazla aday varsa EN BUYUGUNU al.
+            if onceki is None or (y1 - y0) > (onceki[1] - onceki[0]):
+                out[kare] = (y0, y1)
+    return out
+
+
+def alt_tasan(kay, paneller):
     """Panel ICINDE baslayip panelin ALTINA tasan yazi.
 
     Eski olcut "470 < y1 <= 1000" idi, yani yalnizca yazinin BITTIGI yere
@@ -215,14 +240,19 @@ def alt_tasan(kay):
     (Eski tasma32.py bu kontrolu hic tasimadigi icin gorulmemisti;
     kontrol ders 33'te eklenmis, geriye uygulanmamisti.)
 
-    Dogru olcut: yazi panelin icinde BASLAYACAK (462 <= y0 < 846) ve
-    panelin altinda BITECEK. Ders 33'un yakalanan gercek durumu - varsayim
-    fazinin altinci satiri tam sinirda - bu olcute uyuyor, cunku o satir
-    panelin icinde basliyor.
+    Dogru olcut: yazi O KARENIN panelinin icinde BASLAYACAK ve ayni
+    panelin altinda BITECEK. Panel sinirlari artik sahneden okunuyor
+    (panel_bul), sabit degil.
     """
-    PANEL_UST = 462
-    return [k for k in kay
-            if PANEL_UST <= k[2] < PANEL_ALT and k[3] > PANEL_ALT and k[0] >= 62]
+    out = []
+    for k in kay:
+        p = paneller.get(k[6])
+        if p is None:
+            continue
+        ust, alt = p
+        if ust <= k[2] < alt and k[3] > alt and k[0] >= 62:
+            out.append(k)
+    return out
 
 
 # --- rapor ----------------------------------------------------------------
@@ -281,10 +311,11 @@ def main():
     def yaz_alt(bayraklar):
         gor = {}
         for x0, x1, y0, y1, m, p, kare in bayraklar:
-            gor.setdefault(m[:50], (y1, p))
-        for m, (y1, p) in sorted(gor.items(), key=lambda kv: -kv[1][0]):
-            print("  %4.0f px (tasma %+.0f) · %2dpt · %s"
-                  % (y1, y1 - PANEL_ALT, p, m))
+            alt = paneller.get(kare, (0, 0))[1]
+            gor.setdefault(m[:50], (y1, p, alt))
+        for m, (y1, p, alt) in sorted(gor.items(), key=lambda kv: -kv[1][0]):
+            print("  %4.0f px (panel alti %.0f · tasma %+.0f) · %2dpt · %s"
+                  % (y1, alt, y1 - alt, p, m))
         print("  TOPLAM BAYRAK:", len(bayraklar), "·", len(gor), "ayri metin")
 
     def yaz_binen(bayraklar):
@@ -303,8 +334,24 @@ def main():
             print("  %.0f px · yazi x0=%.0f, kutu x0=%.0f · %s" % (ox, x0, cx0, m))
         print("  TOPLAM BAYRAK:", len(bayraklar), "·", len(gor), "ayri metin")
 
+    paneller = panel_bul(kutular)
+    alt_bayrak = alt_tasan(yazilar, paneller)
+    if paneller:
+        # ILK SURUM TEK PANEL YAZIYORDU (sorted(...)[0]). Ders 37'de panel
+        # yuksekligi faza gore degisiyor; arac uc ayri panele karsi olcup
+        # ekrana bir tanesini yaziyordu. Olcum dogruydu, RAPOR yaniltiyordu.
+        # Simdi hepsi, kac karede gorulduguyle birlikte yaziliyor.
+        sayim = {}
+        for pnl in paneller.values():
+            sayim[pnl] = sayim.get(pnl, 0) + 1
+        print("   panel (sahneden okundu), %d ayri yukseklik:" % len(sayim))
+        for (ust, alt), adet in sorted(sayim.items()):
+            print("     y %4.0f - %4.0f  (%3.0f px) · %d karede" %
+                  (ust, alt, alt - ust, adet))
     bolum("PANEL SAG IC KENARI (%d)" % SAG, sag_tasan(yazilar), len(yazilar), yaz_sag)
-    bolum("PANEL ALT KENARI (%d)" % PANEL_ALT, alt_tasan(yazilar), len(yazilar), yaz_alt)
+    # Girdi sayisi: panel BULUNAMADIYSA kontrol hic kosmamistir, 0 ver.
+    bolum("PANEL ALT KENARI (sahneden)", alt_bayrak,
+          len(yazilar) if paneller else 0, yaz_alt)
     bolum("YAZI USTUNE YAZI", binen_yazilar(yazilar), len(yazilar), yaz_binen)
     bolum("YAZI DIKDORTGENIN SOLUNDA", yazi_kutu(yazilar, kutular),
           min(len(yazilar), len(kutular)), yaz_kutu)
@@ -328,11 +375,13 @@ def main():
     # sinama daraltmanin dogru yerden daralttigini gostermiyordu.
     s_alt_yakala = [(90.0, 400.0, 820.0, 860.0, "SAHTE-ALT-TASAN", 24, 0)]
     s_alt_gecme = [(90.0, 400.0, 948.0, 969.0, "SAHTE-SAHNE-ETIKETI", 24, 0)]
+    # Sinama paneli: ev standardi 462-846, sahte kareye (0) baglandi.
+    s_panel = {0: (462.0, 846.0)}
     k = [len(sag_tasan(s_yazi)),
-         len(alt_tasan(s_alt_yakala)),
+         len(alt_tasan(s_alt_yakala, s_panel)),
          len(binen_yazilar(s_yazi)),
          len(yazi_kutu(s_yazi, s_kutu))]
-    yanlis_alarm = len(alt_tasan(s_alt_gecme))
+    yanlis_alarm = len(alt_tasan(s_alt_gecme, s_panel))
     adlar = ["sag kenar", "alt kenar", "yazi-yazi", "yazi-dikdortgen"]
     dusen = 0
     for ad, n in zip(adlar, k):
