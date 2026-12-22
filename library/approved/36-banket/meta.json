@@ -11,8 +11,16 @@
   "muzik": "assets/muzik/aae_yol.mp3",
   "muzik_ses": 0.36,
   "kaynak_ses": 0.012,
-  "onay_tarihi": "2026-12-22T20:32:40+00:00",
+  "onay_tarihi": "2026-12-22T22:30:00+00:00",
   "yml_sha256": "b366327fc67bbc3c0efaa8977a1f444e8518ade8388c5129654881b7aed6b80f",
+  "kod_sha256": "4a6a627850ac94df3aeb8d7dbc0304d9926ad3007787fb52381d157987d4a1e1",
+  "kod_dosyalari": [
+    "uc_boyut.py",
+    "sinema.py",
+    "sahne_uret.py",
+    "adv_motor.py",
+    "sahne3b.py:kare_<sahne>3b"
+  ],
   "durum": "onaylandi",
   "adimlar": [
     {

@@ -82,6 +82,63 @@ def _yml_ozeti(yol: str) -> str:
         return hashlib.sha256(f.read()).hexdigest()
 
 
+BETIK_DIZINI = os.path.dirname(os.path.abspath(__file__))
+KOD_DOSYALARI = ("uc_boyut.py", "sinema.py", "sahne_uret.py", "adv_motor.py")
+
+
+def _kod_ozeti(sahne: str) -> str:
+    """Dersin GORUNTUSUNU belirleyen kodun ozeti - onay ANINDAKI hali.
+
+    NEDEN: yml_sha256 onayi METNE bagliyor, resme degil. 22 Aralik'ta
+    3B motorun isik hesabi duzeltilip kenar yumusatma eklendi; kuyrukta
+    bekleyen dokuz dersin kutuphane kopyasi o anda sessizce yanlis oldu.
+    Yayinlanacak video artik onaylanan videoya benzemiyordu ve hicbir
+    kontrol bunu soyleyemiyordu - yml_sha256 tertemizdi, cunku metin
+    degismemisti. Bu ozet onu soyluyor.
+
+    HANGI DOSYALAR: motor (uc_boyut), son islem (sinema), 2B yardimcilar
+    ve ses (sahne_uret), motosiklet modeli (adv_motor) butunuyle; artı
+    sahne3b'den YALNIZ bu dersin kendi kare fonksiyonunun govdesi.
+
+    NEDEN sahne3b BUTUNUYLE DEGIL: bu depoya neredeyse her gun yeni bir
+    ders ekleniyor ve her ekleme sahne3b'yi degistiriyor. Butun dosyayi
+    ozetleseydim her gun butun dersler "kod degismis" derdi; surekli
+    calan alarm hic calmayandan beterdir. Olculdu: yeni bir kare
+    fonksiyonu eklenince mevcut 39 dersin 39'unun ozeti aynen kaliyor,
+    uc_boyut'ta tek satir degisince 39'unun 39'u degisiyor, tek bir
+    sahne degisince yalnizca o ders degisiyor.
+
+    BILINEN BOSLUK: sahne3b icindeki ORTAK yardimcilar (motosiklet,
+    golge, _palet gibi) bu ozetin disinda - onlar degisirse resim
+    degisir ama ozet degismez. Ortak yardimciya dokunan, kuyruktaki
+    dersleri elle gozden gecirmeli.
+    """
+    import ast
+    import hashlib
+    h = hashlib.sha256()
+    for ad in KOD_DOSYALARI:
+        yol = os.path.join(BETIK_DIZINI, ad)
+        h.update(ad.encode("utf-8"))
+        if os.path.exists(yol):
+            with open(yol, "rb") as f:
+                h.update(f.read())
+    govde = ""
+    if sahne:
+        s3 = os.path.join(BETIK_DIZINI, "sahne3b.py")
+        if os.path.exists(s3):
+            with open(s3, encoding="utf-8") as f:
+                kaynak = f.read()
+            satirlar = kaynak.splitlines()
+            hedef = "kare_%s3b" % sahne
+            for d in ast.parse(kaynak).body:
+                if isinstance(d, ast.FunctionDef) and d.name == hedef:
+                    govde = "\n".join(satirlar[d.lineno - 1:d.end_lineno])
+                    break
+    h.update(("|%s|" % (sahne or "")).encode("utf-8"))
+    h.update(govde.encode("utf-8"))
+    return h.hexdigest()
+
+
 def onayla(ders_yolu: str, video: str = "") -> dict:
     ders = lesson.yukle(ders_yolu)
     ad = _ad(ders)
@@ -123,6 +180,9 @@ def onayla(ders_yolu: str, video: str = "") -> dict:
         # karsilastiriyor. Tarih karsilastirmak ise yaramiyor: dosyalar bu
         # dala bir merge ile geldigi icin git 23 dersi "degismis" gosteriyor.
         "yml_sha256": _yml_ozeti(ders_yolu),
+        # Videoyu ureten kodun ozeti. yml_sha256 metni, bu RESMI korur.
+        "kod_sha256": _kod_ozeti(ders.get("sahne") or ""),
+        "kod_dosyalari": list(KOD_DOSYALARI) + ["sahne3b.py:kare_<sahne>3b"],
         "durum": "onaylandi",
         "adimlar": ders["adimlar"],
         "youtube": ders["youtube"],
