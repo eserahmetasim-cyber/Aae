@@ -82,7 +82,11 @@ def sahne_oneki(sahne):
     for d in ast.parse(kaynak).body:
         if isinstance(d, ast.FunctionDef) and d.name == hedef:
             govde = "\n".join(satirlar[d.lineno - 1:d.end_lineno])
-            onekler = sorted(set(re.findall(r"\b([a-z]{3,4})_evre\(", govde)))
+            # {2,5}: ders 39'un oneki "ot" idi ve {3,4} onu GORMEDI.
+            # Sonuc sessiz bir basarisizlikti - asagidaki guard da
+            # "onek yoksa" diye atlandigi icin tarama altı fazin
+            # yalnizca birini olcup "0 bayrak" dedi.
+            onekler = sorted(set(re.findall(r"\b([a-z]{2,5})_evre\(", govde)))
             if not onekler:
                 return None
             return onekler[0]
@@ -107,9 +111,21 @@ def kur(yol):
 
     onek = sahne_oneki(sahne)
     kurulan = None
-    if onek and fazlar:
+    if fazlar:
+        # YAML FAZ VERIYORSA KURULMASI SART. Onceden bu blok "onek varsa"
+        # diye kosulluydu; onek bulunamayinca sessizce atlaniyor ve
+        # tarama butun ornekleri AYNI fazda cizip "0 bayrak" diyordu.
+        # Olcmeyen kontrol temiz rapor vermemeli - dosyanin kendi kurali.
+        if not onek:
+            raise SystemExit(
+                "faz oneki bulunamadi (kare_%s3b icinde <onek>_evre( yok): "
+                "YAML %d faz veriyor ama kurulamaz, tarama anlamsiz olurdu"
+                % (sahne, len([q for q in fazlar.split(",") if q.strip()])))
         ayarla = getattr(s3, "%s_faz_ayarla" % onek, None)
-        if ayarla is not None:
+        if ayarla is None:
+            raise SystemExit("%s_faz_ayarla yok: faz cizelgesi kurulamiyor"
+                             % onek)
+        if True:
             ayarla(fazlar)
             kurulan = getattr(s3, "%s_FAZ" % onek.upper(), None)
             # FAZ CIZELGESI SART: kare fonksiyonu fazi modul durumundan

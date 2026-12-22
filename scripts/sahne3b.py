@@ -11797,6 +11797,591 @@ def kare_ray3b(t):
     return im
 
 
+
+
+# ================= DERS 39: DONUSTE ARKA AKSIN ICERI KESMESI ===============
+# TEPEDEN PLAN GORUNUMU. Dersin olctugu sey iki IZ arasindaki yanal
+# mesafe; ne yan gorus ne surucu gorusu bunu gosterebiliyor.
+#
+# IKI YONTEM, BIRBIRINI DENETLIYOR (ayrintisi scripts/olcum/hes39.py)
+#   KAPALI FORMUL  kesme = R - sqrt(R^2 - L_etkin^2),  L_etkin =
+#       sqrt(L1^2 + L2^2 + ...). Bu bir SINIR degeri: arac sonsuza
+#       kadar ayni yaricapta donuyor varsayiyor.
+#   BENZETIM (tractrix)  oncu her adimda ilerlerken ardindaki nokta
+#       ondan L uzakta, kendi ESKI yerine dogru kaliyor.
+#
+# EKRANDAKI SAYI BENZETIMDEN GELIYOR. Cunku 90 derecelik bir kosede
+# dorse sinira YETISEMIYOR: olculen 2,30 m, kapali formulun verdigi
+# 3,90 m degil - %59'u. Formulu oldugu gibi yazsaydik kose dersinde
+# sayiyi %70 sisirmis olurduk. Iki yontem 360 derecede bulusuyor
+# (3,893 / 3,903); ikisinin de dogrulamasi bu.
+#
+# CIZIM HESABA UYDURULMUYOR, HESAPTAN TURUYOR: cekicinin ve dorsenin
+# govdeleri benzetimin verdigi uc noktaya (on aks, kral boynu, dorse
+# aksi) oturtuluyor.
+OT_R = 12.0          # on aksin donus yaricapi (serit ekseni)
+OT_ACI = 90.0        # kosenin donus acisi (derece)
+OT_L1 = 3.80         # cekici dingil mesafesi (VARSAYIM, ekranda)
+OT_L2 = 8.00         # dorse kral boynu - aks (VARSAYIM, ekranda)
+OT_MOTO_L = 1.470    # modelin KAYITLI aks konumlarindan (varsayim degil)
+OT_SERIT = 3.50
+OT_ADIM = 0.005      # benzetim adimi (m); 0,0025'e kadar sonuc 1 mm icinde
+OT_KAT = 3           # supersampling kati
+OT_IC, OT_DIS = 7.60, OT_R + 1.5 * OT_SERIT      # yol kaplamasinin sinirlari
+OT_SER_IC = OT_R - OT_SERIT / 2                  # 10,25 - seridin ic kenari
+
+# (etiket, aciklama, arac, notu)
+OT_NOKTA = {
+    "iz":     ("ARKA AKS AYNI İZDEN GELMEZ", "içerideki daha kısa yolu keser",
+               "tir", "r = √(R² − L²) · saf geometri, dış kaynak yok"),
+    "moto":   ("SENİNKİ DOKUZ SANTİM", "1,47 m dingil · 90° köşede 0,09 m",
+               "moto", "dingil mesafesi modelin kayıtlı aks konumlarından"),
+    "tir":    ("TIR 2,91 m KESİYOR", "aynı köşe, aynı hesap · 32 kat fark",
+               "tir", "etkin dingil √(3,80² + 8,00²) = 8,86 m (varsayım)"),
+    "ada":    ("DÖNDÜKÇE BÜYÜYOR", "90° köşede 2,91 m · adada 3,85 m",
+               "tir", "dorse ancak dönmeye devam ettikçe sınıra yaklaşıyor"),
+    "bosluk": ("İÇ TARAF ONUN YOLU", "şerit 10,25'te başlıyor, dorse 9,09'dan geçiyor",
+               "ikisi", "şeritte kalsan dorse senin içinden geçmezdi"),
+    "kural":  ("UZUN ARACIN ARKASINDA KAL", "dönüşü bitsin, sonra geç",
+               "arkada", "iç tarafı hiç seçme: kesme hep oraya doğru"),
+}
+
+OT_FAZ = [(4.0, "iz")]
+_OT_IZ = {}          # benzetim onbellegi: her karede bastan kosmasin
+
+
+def ot_faz_ayarla(metin):
+    """sahne_fazlari: "4:iz, 12:moto, 20:tir, 28:ada, 36:bosluk, 45:kural" """
+    global OT_FAZ
+    if not metin:
+        return
+    f = []
+    for parca in metin.split(","):
+        t_str, _, ad = parca.strip().partition(":")
+        ad = ad.strip()
+        if ad not in OT_NOKTA:
+            raise SystemExit(f"HATA: bilinmeyen off-track noktasi '{ad}'")
+        f.append((float(t_str), ad))
+    OT_FAZ = sorted(f)
+
+
+def ot_evre(t):
+    ad, bas = OT_FAZ[0][1], OT_FAZ[0][0]
+    for z, a in OT_FAZ:
+        if t >= z:
+            ad, bas = a, z
+    return ad, bas
+
+
+def ot_etkin(dingiller):
+    return math.sqrt(sum(x * x for x in dingiller))
+
+
+def ot_kapali(R, dingiller):
+    """Tam gelismis (sinir) kesme. R <= L_etkin ise donus tek hamlede yok."""
+    L = ot_etkin(dingiller)
+    return None if R <= L else R - math.sqrt(R * R - L * L)
+
+
+def _ot_on_yolu(R, don_aci, duz=40.0, cikis=25.0, adim=OT_ADIM):
+    """Duz giris, R yaricapli yay, DUZ CIKIS.
+
+    CIKIS DUZLUGU NEDEN SART: dorse kosenin bittigi yerde durmuyor,
+    duze ciktiktan sonra da iceri kesmeye devam ediyor. Olcum yayin
+    sonunda kesilirse 2,30 m cikiyor; gercek deger 2,91 m. Ilk surumde
+    cikis yoktu ve ekrandaki sayi %21 eksikti.
+    """
+    yol = [(-R, -duz + i * adim) for i in range(int(duz / adim) + 1)]
+    for i in range(1, int(math.radians(don_aci) * R / adim) + 1):
+        a = math.pi - i * adim / R
+        yol.append((R * math.cos(a), R * math.sin(a)))
+    bx, bz = yol[-1]
+    ux = math.sin(math.radians(don_aci))
+    uz = math.cos(math.radians(don_aci))
+    for i in range(1, int(cikis / adim) + 1):
+        yol.append((bx + i * adim * ux, bz + i * adim * uz))
+    return yol
+
+
+def _ot_izle(yol, L):
+    """Tractrix: ardindaki nokta onculden L uzakta, kendi eski yerine dogru."""
+    bx, bz = yol[0][0], yol[0][1] - L
+    iz = [(bx, bz)]
+    for ax, az in yol[1:]:
+        dx, dz = ax - bx, az - bz
+        n = math.hypot(dx, dz) or 1.0
+        bx, bz = ax - L * dx / n, az - L * dz / n
+        iz.append((bx, bz))
+    return iz
+
+
+def ot_izler(R, dingiller, don_aci=OT_ACI):
+    """On aks + her dingilin izi; ilk eleman on aksin yolu. Onbellekli."""
+    k = (R, dingiller, don_aci)
+    if k not in _OT_IZ:
+        hepsi = [_ot_on_yolu(R, don_aci)]
+        for L in dingiller:
+            hepsi.append(_ot_izle(hepsi[-1], L))
+        _OT_IZ[k] = hepsi
+    return _OT_IZ[k]
+
+
+def ot_kesme(R, dingiller, don_aci=OT_ACI):
+    """Son dingilin merkeze EN COK yaklastigi yerdeki kesme (m)."""
+    son = ot_izler(R, dingiller, don_aci)[-1]
+    return R - min(math.hypot(x, z) for x, z in son)
+
+
+def _ot_nokta(yaricap, teta_derece):
+    a = math.radians(teta_derece)
+    return np.array([yaricap * math.cos(a), 0.0, yaricap * math.sin(a)])
+
+
+def _ot_duzlem(p):
+    """Benzetimin (x, z) ikilisini sahne noktasina cevirir."""
+    return np.array([p[0], 0.0, p[1]])
+
+
+def _ot_yay(s, ic, dis, renk, katman, t0=88.0, t1=182.0, adim=3.0,
+            oynama=0, tohum=0):
+    """Viraj merkezli halka dilimi. Tonlar karo indisinden turedigi icin
+    kare kare SABIT (ders 37'de olculdu: hareketsiz kamerada dokunun
+    dosya maliyeti +0,0 MB)."""
+    i, t = 0, t0
+    while t < t1 - 1e-9:
+        tb = min(t1, t + adim)
+        c = renk
+        if oynama:
+            o = _ton(i * 3 + 7, tohum, oynama)
+            c = tuple(max(0, min(255, v + o)) for v in renk)
+        s.yuzey([_ot_nokta(ic, t).tolist(), _ot_nokta(dis, t).tolist(),
+                 _ot_nokta(dis, tb).tolist(), _ot_nokta(ic, tb).tolist()],
+                c, katman=katman)
+        t, i = tb, i + 1
+
+
+def _ot_duz(s, x0, x1, z0, z1, renk, katman, karo=3.0, oynama=0, tohum=0):
+    j, x = 0, x0
+    while x < x1 - 1e-9:
+        xb = min(x1, x + karo)
+        i, z = 0, z0
+        while z < z1 - 1e-9:
+            zb = min(z1, z + karo)
+            c = renk
+            if oynama:
+                o = _ton(i * 3 + 7, j * 5 + tohum, oynama)
+                c = tuple(max(0, min(255, v + o)) for v in renk)
+            s.yuzey([[x, 0.0, z], [xb, 0.0, z], [xb, 0.0, zb], [x, 0.0, zb]],
+                    c, katman=katman)
+            z, i = zb, i + 1
+        x, j = xb, j + 1
+
+
+def _ot_serit_izi(s, iz, yaricap_en_az, renk, katman, kalin=0.11,
+                  en_alt=-0.5):
+    """Benzetimin verdigi izi serit serit cizer (yay degil: gercek yol).
+
+    en_alt: bundan geride cizilmiyor. Duz kuyruk kadrajin altina kadar
+    iniyor ve ekranda bir SERIT CIZGISI gibi okunuyordu.
+    """
+    for i in range(0, len(iz) - 1, 6):
+        a, b = iz[i], iz[min(i + 6, len(iz) - 1)]
+        if a[1] < en_alt or a[0] > 11.0:
+            continue
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        n = math.hypot(dx, dz)
+        if n < 1e-9:
+            continue
+        nx, nz = -dz / n * kalin, dx / n * kalin
+        s.yuzey([[a[0] + nx, 0.0, a[1] + nz], [b[0] + nx, 0.0, b[1] + nz],
+                 [b[0] - nx, 0.0, b[1] - nz], [a[0] - nx, 0.0, a[1] - nz]],
+                renk, katman=katman)
+
+
+def _ot_kutu(s, p0, p1, genis, renk, katman, on=0.0, arka=0.0):
+    """Plan gorunumunde arac govdesi: p0 (arka) - p1 (on) ekseni boyunca."""
+    eks = p1 - p0
+    boy = float(np.linalg.norm(eks))
+    if boy < 1e-9:
+        return
+    u = eks / boy
+    n = np.array([u[2], 0.0, -u[0]])
+    a, b = p0 - u * arka, p1 + u * on
+    s.yuzey([(a + n * genis / 2).tolist(), (b + n * genis / 2).tolist(),
+             (b - n * genis / 2).tolist(), (a - n * genis / 2).tolist()],
+            renk, katman=katman)
+    s.yuzey([(a + n * genis * 0.30).tolist(), (b + n * genis * 0.30).tolist(),
+             (b + n * genis * 0.14).tolist(), (a + n * genis * 0.14).tolist()],
+            tuple(int(v * 0.84) for v in renk), katman=katman + 1)
+
+
+def _ot_teker(s, merkez, yon, yan=1.08):
+    u = yon / float(np.linalg.norm(yon))
+    n = np.array([u[2], 0.0, -u[0]])
+    for s_ in (-1, 1):
+        m = merkez + n * (s_ * yan)
+        s.yuzey([(m + u * 0.48 + n * 0.17).tolist(),
+                 (m - u * 0.48 + n * 0.17).tolist(),
+                 (m - u * 0.48 - n * 0.17).tolist(),
+                 (m + u * 0.48 - n * 0.17).tolist()], (26, 26, 28), katman=5)
+
+
+def _ot_cubuk(d, x0, y0, genislik, kesme, ren):
+    """Seridin genisligi ile arka aksin kestigi mesafeyi AYNI olcekte
+    yan yana koyar.
+
+    Ders 38'den gelen iki ders burada bastan uygulandi, ucuncusu
+    ders 39'un ilk karesinde cikti:
+      - sayi cubuga sigmiyorsa cubugun DISINA, kendi koyu zeminiyle.
+      - fark bandi iki durumda AYNI renkte dolu cizilirse anlam
+        tersine donuyor.
+      - fark bandi ikinci cubugun USTUNE biniyor; sayi bandin basladigi
+        yerin SOLUNDA kalmali, yoksa bandin altinda okunmuyor.
+    """
+    en = max(OT_SERIT, kesme)
+    olcek = genislik / en
+    u_ser, u_kes = x0 + OT_SERIT * olcek, x0 + kesme * olcek
+    YES = (120, 214, 140)
+    bant_bas = min(u_ser, u_kes)
+
+    def cubuk(y, uc, etiket, deger, cerceve, etiket_renk, sinir):
+        d.rounded_rectangle([x0, y, max(uc, x0 + 6), y + 44], 8,
+                            fill=(48, 56, 66, 230), outline=cerceve, width=3)
+        dw = d.textlength(deger, font=s2.font(24))
+        ew = d.textlength(etiket, font=s2.font(22))
+        ic_sag = min(uc, sinir) - 12
+        if uc - x0 < ew + 36:
+            # Cubuk etiketi bile almiyor (motosiklette %3): once sayi,
+            # sonra etiket, ikisi de cubugun DISINDA. Ilk surumde etiket
+            # cubuga sigmadigi halde iceri yaziliyordu ve sayi kutusu
+            # tam onun ustune biniyordu.
+            vx = uc + 14
+            d.rounded_rectangle([vx - 8, y + 4, vx + dw + 8, y + 40], 6,
+                                fill=(16, 20, 26, 235))
+            s2.yazi(d, (vx, y + 8), deger, 24, cerceve)
+            s2.yazi(d, (vx + dw + 20, y + 9), etiket, 22, etiket_renk)
+        elif ic_sag - (x0 + 12 + ew) >= dw + 14:
+            s2.yazi(d, (x0 + 12, y + 9), etiket, 22, etiket_renk)
+            s2.yazi(d, (ic_sag - dw, y + 8), deger, 24, KREM)
+        else:
+            s2.yazi(d, (x0 + 12, y + 9), etiket, 22, etiket_renk)
+            vx = min(uc + 14, x0 + genislik - dw)
+            d.rounded_rectangle([vx - 8, y + 4, vx + dw + 8, y + 40], 6,
+                                fill=(16, 20, 26, 235))
+            s2.yazi(d, (vx, y + 8), deger, 24, cerceve)
+
+    cubuk(y0, u_ser, "ŞERİT GENİŞLİĞİ", "3,50 m", YES, (150, 224, 168),
+          x0 + genislik)
+    cubuk(y0 + 56, u_kes, "ARKA AKS BU KADAR KESİYOR",
+          f"{kesme:.2f} m".replace(".", ","), ren, (190, 196, 204), bant_bas)
+
+    sag_ = max(u_ser, u_kes)
+    asiyor = kesme > OT_SERIT
+    bren = ren if asiyor else YES
+    if sag_ - bant_bas > 2:
+        if asiyor:
+            d.rounded_rectangle([bant_bas, y0 + 56, sag_, y0 + 100], 8,
+                                fill=bren + (110,), outline=bren, width=3)
+        else:
+            d.rounded_rectangle([bant_bas, y0 + 56, sag_, y0 + 100], 8,
+                                outline=bren + (190,), width=3)
+            x = bant_bas + 10
+            while x < sag_ - 4:
+                d.line([(x, y0 + 97), (min(x + 13, sag_ - 3), y0 + 59)],
+                       fill=bren + (90,), width=2)
+                x += 15
+
+    fm = (f"şeridin %{100.0 * kesme / OT_SERIT:.0f}'ini yutuyor" if not asiyor
+          else f"ŞERİTTEN {kesme - OT_SERIT:.2f} m GENİŞ".replace(".", ","))
+    tw = d.textlength(fm, font=s2.font(26))
+    o = (bant_bas + sag_) / 2
+    ex = max(x0, min(o - tw / 2, x0 + genislik - tw))
+    d.line([(o, y0 + 100), (o, y0 + 112)], fill=bren, width=3)
+    s2.yazi(d, (ex, y0 + 114), fm, 26, bren)
+
+
+def _ot_buyume(d, x0, y0, genislik, ren):
+    """Donus acisi arttikca kesmenin sinira yaklasmasi. Dort degerin
+    dordu de benzetimden; sinir kapali formulden."""
+    sinir = ot_kapali(OT_R, (OT_L1, OT_L2))
+    satir = [("90° köşe", ot_kesme(OT_R, (OT_L1, OT_L2), 90.0), ren),
+             ("180° dönüş", ot_kesme(OT_R, (OT_L1, OT_L2), 180.0), TURUNCU),
+             ("ada (270°)", ot_kesme(OT_R, (OT_L1, OT_L2), 270.0), KIRMIZI),
+             ("sınır · formül", sinir, (150, 158, 168))]
+    # Etiket sutunu 150 px'ti ve "sinir (formul)" 14 px tasiyordu
+    # (tasma.py yakaladi). 178 px en uzun etiketi de aliyor.
+    ETI = 178
+    olcek = (genislik - ETI - 110) / sinir      # 110 px sagdaki sayiya
+    for i, (ad, v, c) in enumerate(satir):
+        y = y0 + i * 34
+        s2.yazi(d, (x0, y + 3), ad, 22, (170, 176, 184))
+        bx = x0 + ETI
+        kesik = (i == 3)
+        if kesik:
+            d.rounded_rectangle([bx, y, bx + v * olcek, y + 26], 5,
+                                outline=c + (200,), width=3)
+        else:
+            d.rounded_rectangle([bx, y, bx + v * olcek, y + 26], 5,
+                                fill=c + (150,), outline=c, width=2)
+        s2.yazi(d, (bx + v * olcek + 12, y + 1),
+                f"{v:.2f} m".replace(".", ","), 22, c)
+    # serit genisliginin nerede oldugunu gosteren dikey cizgi
+    sx = x0 + ETI + OT_SERIT * olcek
+    d.line([(sx, y0 - 6), (sx, y0 + 4 * 34 - 2)], fill=(150, 224, 168), width=3)
+    s2.yazi(d, (sx + 8, y0 + 4 * 34 - 2), "şerit 3,50 m", 20, (150, 224, 168))
+
+
+def kare_offtrack3b(t):
+    """TEPEDEN: on aksin izi, arka aksin izi ve aradaki fark."""
+    anahtar, faz_bas = ot_evre(t)
+    etiket, aciklama, arac, notu = OT_NOKTA[anahtar]
+    dingil = (OT_MOTO_L,) if arac == "moto" else (OT_L1, OT_L2)
+    izler = ot_izler(OT_R, dingil)
+    kesme = ot_kesme(OT_R, dingil)
+    r_arka = OT_R - kesme
+    ren = YESIL if arac == "moto" else (KIRMIZI if kesme > OT_SERIT else TURUNCU)
+    gok, cim, asfalt = _palet()
+
+    KAT = OT_KAT
+    gg, yy = G * KAT, Y * KAT
+    im = Image.new("RGB", (gg, yy), cim)
+    d = ImageDraw.Draw(im, "RGBA")
+    s = Sahne()
+
+    # --- zemin -------------------------------------------------------------
+    # Ic kenar 7,60 m: seridin ic kenari 10,25 m, arada KAPLI BANKET var.
+    # Boyle bir virajda banketin genis olmasinin sebebi zaten bu ders:
+    # dorse seride sigmiyor. Banket olmasaydi dorse cime basardi ve kare
+    # "cizim bozuk" gibi okunurdu - oysa geometri dogruydu.
+    karsi = tuple(int(c * 0.94) for c in asfalt)
+    bank = tuple(int(c * 0.88) for c in asfalt)
+    orta = OT_R + OT_SERIT / 2
+    _ot_duz(s, -26.0, 17.0, -16.0, 26.0, cim, 0, karo=2.4, oynama=5, tohum=3)
+    _ot_yay(s, OT_IC - 1.2, OT_DIS + 1.2, cim, 0, oynama=5, tohum=11)
+    _ot_yay(s, OT_IC, OT_SER_IC, bank, 1, oynama=6, tohum=29)
+    _ot_yay(s, OT_SER_IC, orta, asfalt, 1, oynama=7, tohum=23)
+    _ot_yay(s, orta, OT_DIS, karsi, 1, oynama=7, tohum=19)
+    for a, b, c in ((-OT_DIS, -orta, karsi), (-orta, -OT_SER_IC, asfalt),
+                    (-OT_SER_IC, -OT_IC, bank)):
+        _ot_duz(s, a, b, -16.0, 0.0, c, 1, karo=2.2, oynama=7, tohum=19)
+    for a, b, c in ((OT_IC, OT_SER_IC, bank), (OT_SER_IC, orta, asfalt),
+                    (orta, OT_DIS, karsi)):
+        _ot_duz(s, 0.0, 15.0, a, b, c, 1, karo=2.2, oynama=7, tohum=23)
+    for yar in (OT_SER_IC, OT_DIS):
+        _ot_yay(s, yar - 0.07, yar + 0.07, (198, 198, 193), 2)
+        _ot_duz(s, -yar - 0.07, -yar + 0.07, -16.0, 0.0, (198, 198, 193), 2)
+        _ot_duz(s, 0.0, 15.0, yar - 0.07, yar + 0.07, (198, 198, 193), 2)
+    for k in range(14):
+        t0 = 90.0 + k * 6.6
+        _ot_yay(s, orta - 0.07, orta + 0.07, (205, 205, 200), 2,
+                t0=t0, t1=min(182.0, t0 + 3.4), adim=3.4)
+    for k in range(6):
+        z0 = -1.6 - k * 2.8
+        _ot_duz(s, -orta - 0.07, -orta + 0.07, z0 - 1.4, z0, (205, 205, 200),
+                2, karo=1.4)
+        x0 = 1.6 + k * 2.8
+        _ot_duz(s, x0, x0 + 1.4, orta - 0.07, orta + 0.07, (205, 205, 200),
+                2, karo=1.4)
+
+    # --- IZLER: benzetimin verdigi gercek yollar ---------------------------
+    # LUN NEDEN HALKA DEGIL: ilk denemede r_arka ile R arasini duz bir
+    # halka dilimi olarak boyamistim. O, dorsenin HIC GECMEDIGI yeri de
+    # supurulmus gosteriyordu - donusun basinda dorse hala disarida.
+    # Dogrusu: her acida ic yaricap, dorsenin O ACIDAN gecerken sahip
+    # oldugu yaricap. Benzetim zaten onu veriyor.
+    lun = tuple(int(k * 0.42 + z_ * 0.58) for k, z_ in zip(ren, asfalt))
+    son_iz = izler[-1]
+    adm = max(1, len(son_iz) // 420)
+    onc = None
+    for i in range(0, len(son_iz), adm):
+        x_, z_ = son_iz[i]
+        yar = math.hypot(x_, z_)
+        tt = math.degrees(math.atan2(z_, x_))
+        if (onc is not None and abs(tt - onc[1]) < 24.0
+                and OT_R - yar > 0.04 and z_ > -0.5 and x_ < 11.0):
+            s.yuzey([_ot_nokta(onc[0], onc[1]).tolist(),
+                     _ot_nokta(OT_R, onc[1]).tolist(),
+                     _ot_nokta(OT_R, tt).tolist(),
+                     _ot_nokta(yar, tt).tolist()], lun, katman=2)
+        onc = (yar, tt)
+    _ot_serit_izi(s, izler[0], OT_R, MAVI, 2, kalin=0.13)
+    _ot_serit_izi(s, izler[-1], OT_R, ren, 2, kalin=0.13)
+    if anahtar == "ada":
+        # sinir degerinin nereye dustugunu kesikli yayla goster
+        sin_r = OT_R - ot_kapali(OT_R, dingil)
+        for k in range(16):
+            t0 = 90.0 + k * 5.0
+            _ot_yay(s, sin_r - 0.09, sin_r + 0.09, KIRMIZI, 2,
+                    t0=t0, t1=t0 + 2.6, adim=2.6)
+
+    # --- araclar: govdeler benzetimin UC NOKTASINA oturuyor ----------------
+    global _ot_tek
+    _ot_tek = (globals().get("_ot_tek", 0.0) + 0.20) % (2 * math.pi)
+    # "bosluk" fazinda TIR donusun SONUNDA degil, %90'inda duruyor:
+    # cekici motosikleti gecmis (teta 118°), dorse daha varmamis
+    # (teta 179°, yaricap 10,85 m). Sonda cizilince motosiklet dorsenin
+    # USTUNE dusuyordu ve kare "bisiklet dorsenin damında" gibi
+    # okunuyordu - oysa anlatilmak istenen tam tersi: HENUZ gelmedi.
+    # DURUS ANI: yolun sonu degil, kesmenin EN COK oldugu an - cizilen
+    # bosluk ile yazilan sayi o zaman ayni seyi gosteriyor.
+    # "bosluk" fazinda yolun %66'si: cekici motosikleti gecmis
+    # (teta 107° < 118°), dorsenin govdesi 1,13 m otede ve KAPANIYOR.
+    # Daha gec bir anda motosiklet dorsenin govdesinin icinde kaliyor,
+    # daha erken anda cekici henuz gecmemis oluyor; aralik dar, cunku
+    # gercekte de dar.
+    son_i = izler[-1]
+    i_son = min(range(len(son_i)), key=lambda k: math.hypot(*son_i[k]))
+    # TIR sabit durmuyor: faz boyunca 7 saniyede yolun bir parcasini
+    # yavasca aliyor, sonra duruyor. Bitis durusu kesmenin EN COK
+    # oldugu an - cizilen bosluk ile yazilan sayi orada ayni sey.
+    # "bosluk" fazinda dorse motosiklete VARMADAN duruyor (%62): daha
+    # ileride govde motosikletin uzerine biniyor ve kare "cizim bozuk"
+    # gibi okunuyor, oysa anlatilan sey yaklasmasi.
+    N_iz = len(son_i) - 1
+    u = min(1.0, max(0.0, (t - faz_bas) / 7.0))
+    u = u * u * (3.0 - 2.0 * u)                     # yumusak giris-cikis
+    bas_pay = 0.50 if anahtar == "bosluk" else 0.62
+    bit = int(N_iz * 0.645) if anahtar == "bosluk" else i_son
+    i_arac = int(N_iz * bas_pay + (bit - N_iz * bas_pay) * u)
+    if arac in ("tir", "ikisi", "arkada"):
+        F, K, T = (_ot_duzlem(izler[0][i_arac]), _ot_duzlem(izler[1][i_arac]),
+                   _ot_duzlem(izler[2][i_arac]))
+        _ot_kutu(s, T, K, 2.55, (188, 190, 196), 3, on=1.40, arka=1.60)
+        _ot_kutu(s, K, F, 2.50, (196, 86, 58), 3, on=1.25, arka=0.45)
+        _ot_teker(s, T, K - T)
+        _ot_teker(s, K, F - K, yan=0.98)
+        _ot_teker(s, F, F - K, yan=0.98)
+    if arac in ("moto", "ikisi", "arkada"):
+        if arac == "moto":
+            P = _ot_duzlem(izler[0][i_son])
+            ileri = np.array([1.0, 0.0, 0.0])
+        elif arac == "ikisi":
+            # Motosiklet SERITTE DEGIL, bankette: ic tarafa suzulmus.
+            # Serit 10,25 m'de basliyor, dorse 9,09 m'den geciyor - yani
+            # seritte kalan bir surucuyu dorse ALMIYOR. Tehlike tam
+            # olarak ic tarafa gecmekte; kare de onu gostermeli.
+            P = _ot_nokta(9.30, 100.0)
+            ileri = _ot_nokta(9.30, 99.0) - P
+        else:
+            P, ileri = _ot_nokta(OT_R, 175.0), _ot_nokta(OT_R, 174.0) - _ot_nokta(OT_R, 175.0)
+        aci = math.atan2(float(ileri[0]), float(ileri[2]))
+        golge(s, float(P[0]), float(P[2]), zemin=asfalt, aci=aci)
+        model, _, _ = motosiklet(0.0, _ot_tek, 0.0)
+        s.ekle(model, R=donus([0, 1, 0], aci),
+               t=[float(P[0]), 0.02, float(P[2])])
+
+    # --- kamera: tam tepeden -----------------------------------------------
+    # Olcek faza gore: motosiklet 1,47 m, TIR 13,6 m. Ayni olcekte biri
+    # okunmuyor; faz kesmesi zaten var, kamera da orada degisiyor.
+    OLCEK, HEDEF = ((100.0, (0.0, 12.70)) if arac == "moto"
+                    else (34.0, (-4.7, 8.11)))
+    kamera = Kamera([HEDEF[0], 60.0, HEDEF[1]], [HEDEF[0], 0.0, HEDEF[1]],
+                    gg, yy,
+                    fov=2 * math.degrees(math.atan(960.0 / (OLCEK * 60.0))),
+                    yukari=(0, 0, 1))
+    _yer = tuple(int(v * 0.42) for v in asfalt)
+    s.ciz(d, kamera, cim, yarikure=(gok, _yer, 0.22))
+
+    if KAT != 1:
+        im = im.resize((G, Y), Image.LANCZOS)
+    d = ImageDraw.Draw(im, "RGBA")
+
+    def ekr(p):
+        e = kamera.ekrana(kamera.kameraya(np.array([p])))
+        return float(e[0][0]) / KAT, float(e[0][1]) / KAT
+
+    # --- kesme olcusu: arka aksin merkeze EN COK yaklastigi yerde ----------
+    # Iki uc da AYNI yaricap dogrultusunda; aradaki mesafe tam olarak
+    # (R - r). Ekranda egri bir sey olculmuyor.
+    son = izler[-1]
+    i_yakin = min(range(len(son)), key=lambda i: math.hypot(*son[i]))
+    t_yakin = math.degrees(math.atan2(son[i_yakin][1], son[i_yakin][0]))
+    if kesme * OLCEK > 26:
+        a = ekr(_ot_nokta(OT_R, t_yakin).tolist())
+        b = ekr(_ot_nokta(r_arka, t_yakin).tolist())
+        d.line([a, b], fill=ren, width=5)
+        for q, yon in ((a, 1), (b, -1)):
+            ux, uy = b[0] - a[0], b[1] - a[1]
+            nn = math.hypot(ux, uy) or 1.0
+            ux, uy = ux / nn * yon, uy / nn * yon
+            d.polygon([(q[0], q[1]),
+                       (q[0] + 16 * ux - 8 * uy, q[1] + 16 * uy + 8 * ux),
+                       (q[0] + 16 * ux + 8 * uy, q[1] + 16 * uy - 8 * ux)],
+                      fill=ren)
+        m = f"{kesme:.2f} m içeri".replace(".", ",")
+        tw = d.textlength(m, font=s2.font(28))
+        mx = max(22, min((a[0] + b[0]) / 2 - tw - 34, G - 22 - tw))
+        my = max(812, min((a[1] + b[1]) / 2 - 56, 1176))
+        d.line([(mx + tw + 10, my + 18), ((a[0] + b[0]) / 2 - 4,
+                                          (a[1] + b[1]) / 2 - 4)],
+               fill=ren + (170,), width=3)
+        d.rounded_rectangle([mx - 12, my - 6, mx + tw + 12, my + 38], 8,
+                            fill=(0, 0, 0, 212), outline=ren, width=3)
+        s2.yazi(d, (mx, my), m, 28, ren)
+
+    # --- 2B gostergeler -----------------------------------------------------
+    tw = d.textlength(etiket, font=s2.font(40))
+    d.rounded_rectangle([(G - tw) / 2 - 28, 318, (G + tw) / 2 + 28, 396], 16,
+                        fill=(0, 0, 0, 190), outline=ren, width=5)
+    s2.yazi(d, (G / 2, 330), etiket, 40, ren, ortala=True)
+    aw = d.textlength(aciklama, font=s2.font(28))
+    d.rounded_rectangle([(G - aw) / 2 - 18, 400, (G + aw) / 2 + 18, 442], 10,
+                        fill=(0, 0, 0, 150))
+    s2.yazi(d, (G / 2, 404), aciklama, 28, KREM, ortala=True)
+
+    # PANEL. Ev standardi: px=62, pw=G-124 -> ic sag kenar 990.
+    cubuklu, buyume = anahtar in ("moto", "tir"), anahtar == "ada"
+    ph = 300 if (cubuklu or buyume) else 236
+    px, py, pw = 62, 450, G - 124
+    d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 212),
+                        outline=(92, 102, 112), width=4)
+    sag, ic = px + pw - 30, px + 26
+    s2.yazi(d, (ic, py + 14),
+            "GEOMETRİ · BENZETİMLE ÖLÇÜLDÜ" if (cubuklu or buyume)
+            else "ARKA AKSIN İZİ", 22, (150, 155, 162))
+
+    if cubuklu:
+        yuzde = f"%{100.0 * kesme / OT_SERIT:.0f}"
+        s2.yazi(d, (sag - d.textlength(yuzde, font=s2.font(48)), py + 6),
+                yuzde, 48, ren)
+        s2.yazi(d, (ic, py + 46),
+                f"R = {OT_R:.0f} m · 90° köşe + düz çıkış · dingil "
+                f"{ot_etkin(dingil):.2f} m".replace(".", ","),
+                19, (124, 132, 142))
+        _ot_cubuk(d, ic, py + 82, pw - 56, kesme, ren)
+        s2.yazi(d, (ic, py + 222), notu, 21, (150, 158, 168))
+        s2.yazi(d, (ic, py + 254),
+                "Düşük hız geometrisi: lastik kayması ÖLÇÜLMEDİ.",
+                21, (150, 158, 168))
+    elif buyume:
+        s2.yazi(d, (ic, py + 44), "Dorse sınıra ancak dönmeye devam ettikçe "
+                "yaklaşıyor:", 24, KREM)
+        _ot_buyume(d, ic, py + 84, pw - 56, ren)
+        s2.yazi(d, (ic, py + 254),
+                "Sınır: R − √(R² − L²). Benzetim 360°'de ona oturuyor.",
+                21, (150, 158, 168))
+    else:
+        if anahtar == "iz":
+            satirlar = [("Gövde arka tekerin dairesine teğettir; o yüzden", KREM),
+                        ("arka aks daha küçük bir daire çizer.", KREM),
+                        ("Aradaki fark senin durduğun yere düşer —", ren),
+                        ("hep virajın İÇ tarafına doğru.", ren)]
+        elif anahtar == "bosluk":
+            satirlar = [("Şeritte kalsan dorse senin içinden geçmezdi.", KREM),
+                        ("Burası şerit değil, banket — onun yolu.", KREM),
+                        ("Şeridin iç kenarı 10,25 m; dorse 9,09 m'den", ren),
+                        ("geçiyor. İç tarafa geçen onun yoluna girer.", ren)]
+        else:
+            satirlar = [("Uzun aracın yanında durma. Arkasında kal,", KREM),
+                        ("dönüşü bitsin, sonra geç.", KREM),
+                        ("İç tarafı hiç seçme: kesme hep oraya doğru", ren),
+                        ("ve ne kadar olacağını sen bilmiyorsun.", ren)]
+        for i, (metin, renk) in enumerate(satirlar):
+            s2.yazi(d, (ic, py + 62 + i * 36 + (12 if i >= 2 else 0)),
+                    metin, 26, renk)
+
+    return im
+
 def main():
     ap = argparse.ArgumentParser(description="AAE 3 boyutlu sahne uretici")
     ap.add_argument("--sahne",
@@ -11807,7 +12392,7 @@ def main():
                              "tutus", "basinc", "kamber", "cizgi", "gorus", "grup", "donus",
                              "stabilize", "tepki", "ekipman", "siluet",
                              "beceri", "bekleme", "anilik",
-                             "banket", "motorfreni", "ray"),
+                             "banket", "motorfreni", "ray", "offtrack"),
                     required=True)
     ap.add_argument("--sure", type=float, default=60.0)
     ap.add_argument("--fazlar", default="")
@@ -11899,6 +12484,9 @@ def main():
     elif args.sahne == "ray":
         ray_faz_ayarla(args.fazlar)
         cizer = kare_ray3b
+    elif args.sahne == "offtrack":
+        ot_faz_ayarla(args.fazlar)
+        cizer = kare_offtrack3b
     elif args.sahne == "ruzgar":
         ruzgar_faz_ayarla(args.fazlar)
         cizer = kare_ruzgar3b
