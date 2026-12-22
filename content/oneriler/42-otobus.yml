@@ -1,0 +1,55 @@
+oneri_no: 42
+slug: otobus
+baslik: "Otobüsün Önünden Çıkan"
+alt_baslik: "Burada yana kaymak 2 santim kazandırıyor"
+
+kanca: >-
+  Duran otobüsü geçerken şeridin soluna kayıyorsun. Kazandığın görüş:
+  iki santim.
+
+ozet: |
+  Ders 26 kör virajda şeridin dışına kaymanın görüşü 9 metreden 23,8
+  metreye, 2,6 KATINA çıkardığını gösterdi. Buradaki refleks oradan
+  geliyor: duran otobüsü geçerken sola kay, önünü gör.
+
+  Geometri bunu çürütüyor. Sen (y, 0), otobüsün ön sol köşesi (2,55 · D),
+  yaya otobüsün 1 metre önünde. Yaya ancak bakış çizgin köşeyi geçince
+  görünüyor, kazancın (y − 2,55) · a / D kadar:
+    şeridin solunda, otobüsün önü 20 m ileride  → 0,048 m
+    komşu şeritte,   otobüsün önü 20 m ileride  → 0,098 m
+  Yani yana kaymak burada HİÇBİR ŞEY kazandırmıyor. Sebebi basit: kör
+  virajda engel ile hedef arasında onlarca metre var, burada bir metre.
+
+  Geriye tek kaldıraç kalıyor: hız. Yaya otobüsün ön hizasında beliriyor,
+  elindeki mesafe o kadar:
+    10 m varsa en çok 22,2 km/h ile gidebilirsin
+    15 m varsa 29,6 km/h · 20 m varsa 36,0 km/h · 25 m varsa 41,7 km/h
+  50 km/h ile gelirsen durmak 33,2 metre istiyor.
+
+  Dersin değeri bir refleksi düzeltmesi: doğru olan alışkanlık (yana
+  kay, görüşünü aç) bu durumda işe yaramıyor ve yanlış bir güven veriyor.
+
+kaynak:
+  tur: "kendi içinde kapalı geometri + daha önce kaynaklanmış sayılar"
+  kitap_sayfa: null
+  aciklama: >-
+    Kitap sayfası VEREMİYORUM. Görüş geometrisi benzer üçgenlerden
+    türetildi, kendi içinde kapalı. Tepki süresi (1,0 s) ve yavaşlama
+    (5,0 m/s²) bu seride daha önce kaynaklanmış sayılar (ders 30 ve
+    01/18); yeni bir iddia getirmiyor. Otobüs genişliği 2,55 m ve yayanın
+    otobüs önündeki 1 metresi VARSAYIM, ekranda öyle yazılacak — ama
+    sonuç varsayıma dayanmıyor: kazanç her makul değerde santim
+    mertebesinde kalıyor. Tutarlılık denetimi geçti: 33,2 m mesafe
+    formülden 50,0 km/h veriyor, ders 18'in durma mesafesiyle birebir.
+    Hesap scripts/olcum/hes42.py ile bağımsız doğrulanacak.
+
+onerilen_tarih: "2027-01-03"
+durum: "bekliyor"
+
+cakisma_taramasi:
+  dis_yayin: "temiz"
+  dersler: >-
+    temiz ama AKRABA — ders 26 aynı aileden (görüş geometrisi). Örtüşme
+    değil, kasıtlı karşıtlık: 26 yana kaymanın İŞE YARADIĞI durum, bu
+    ders YARAMADIĞI durum. Panelde bu bilinerek onaylanmalı.
+  tarih: "2026-12-22"

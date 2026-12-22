@@ -1,0 +1,72 @@
+{
+  "aciklama": "AAE'nin panelinin okudugu oneri akisi. Uretim, bir oneri 'onaylandi' olmadan BASLAMAZ.",
+  "uretildi": "scripts/oneri.py",
+  "oneri_sayisi": 3,
+  "bekleyen": 3,
+  "oneriler": [
+    {
+      "oneri_no": 40,
+      "slug": "u-donusu",
+      "baslik": "Bu Şeritte Dönemezsin",
+      "alt_baslik": "U dönüşü 5,1 metre ister, şerit 3,5",
+      "kanca": "Şeridin ortasında U dönüşüne başlıyorsun — ama şerit, motorunun çizeceği daireden 1,6 metre dar.",
+      "ozet": "Ders 07 düşük hızda manevranın TEKNİĞİNİ anlatıyor: baş çevir,\ndebriyajı sürtünme bölgesinde tut, arka frene hafif bas, ön frene\ndokunma. Hiçbir yerde \"bu alan yeter mi\" demiyor. Bu ders onu söylüyor.\n\nDönüş çapı = 2 × dingil mesafesi / sin(kilit açısı)\nDingil 1,470 m. Kilit 35° iken çap 5,13 m; şerit 3,50 m — açık 1,63 m.\n\nDersin asıl gücü: sonuç varsayıma bağlı DEĞİL. Kilit açısını 30-45°\narasında nereye koyarsan koy tek şerit yetmiyor — 30°'de 5,88 m,\n35°'de 5,13 m, 40°'de 4,57 m, 45°'de bile 4,16 m. İki şerit (7,00 m)\nher açıda yetiyor.\n\nPratik sonuç: tek şeritte U dönüşü ayak basmadan ya da kaldırıma\nçıkmadan olmuyor. Ya iki şeridi kullanacaksın, ya üç hamleli\ndöneceksin, ya da dönecek yeri başka yerde arayacaksın.",
+      "kaynak": {
+        "tur": "kendi içinde kapalı geometri",
+        "kitap_sayfa": null,
+        "aciklama": "Kitap sayfası VEREMİYORUM; uydurmak yerine durumu yazıyorum. Hesap kendi içinde kapalı, ders 38 (ray açısı) ve 39 (TIR) gibi saf geometri. Dingil 1,470 m uydurma değil: onaylı motor modelinin KAYITLI aks konumlarından ölçüldü (adv_motor_ucgen.npz), ders 39'da da aynı veri kullanıldı. Direksiyon kilidi açısı varsayım — ekranda \"varsayım\" diye yazılacak ve 30-45° aralığının TAMAMI gösterilecek, çünkü sonuç aralığın her yerinde aynı. Hesap bağımsız bir ölçüm betiğiyle (scripts/olcum/hes40.py) doğrulanacak."
+      },
+      "onerilen_tarih": "2027-01-01",
+      "durum": "bekliyor",
+      "cakisma_taramasi": {
+        "dis_yayin": "temiz",
+        "dersler": "temiz — ders 07 tekniği anlatıyor, gereken alanı değil",
+        "tarih": "2026-12-22",
+        "not": "İlk adayım park halindeki aracın kapısıydı (dooring). Tarama DURDURDU: dış yayın listesinde \"Kapının Bekçisi\" 14 Ekim'de planlı."
+      },
+      "dosya": "content/oneriler/40-u-donusu.yml"
+    },
+    {
+      "oneri_no": 41,
+      "slug": "sari-isik",
+      "baslik": "Ne Durabilirsin Ne Geçebilirsin",
+      "alt_baslik": "Sarı ışıkta 5,6 metrelik bir bant var",
+      "kanca": "Sarı yandığında iki seçeneğin var sanıyorsun: dur ya da geç. Bazı mesafelerde ikisi de yok.",
+      "ozet": "Kavşağa yaklaşırken sarı yanıyor. İki hesap var:\n  durabilmek için gereken  = v·t_tepki + v²/(2a)\n  geçebilmek için gereken  = v·sarı_süresi − (kavşak + motor boyu)\nBirincisi ikincisinden büyükse arada bir bant kalıyor: o bantta ne\ndurabiliyorsun ne geçebiliyorsun.\n\n50 km/h, 3 saniye sarı, 12 m kavşak: durmak 33,2 m ister, geçmek 27,6 m\n— arada 5,6 metrelik bant. 70 km/h'ta bant 13,0 metreye çıkıyor.\n\nDersin can alıcı yeri: bu bandı SEN yaratmıyorsun, sinyal süresi\nyaratıyor. Sarı 4 saniye olsa bant yok oluyor (geçmek 41,5 m, durmak\n33,2 m). 5 saniyede hiç yok. Yani kavşağın kendisi seni tuzağa\nsokabiliyor ve sen sarının kaç saniye olduğunu bilmiyorsun.\n\nBundan çıkan tek dürüst kural: süresini bilmediğin kavşağa, bandın\nkapanacağı hızda yaklaş. Çözüm gaz değil, erken yavaşlamak.",
+      "kaynak": {
+        "tur": "kendi içinde kapalı kinematik + daha önce kaynaklanmış sayılar",
+        "kitap_sayfa": null,
+        "aciklama": "Kitap sayfası VEREMİYORUM. Hesap kinematik, kendi içinde kapalı. Tepki süresi (1,0 s) ve yavaşlama (5,0 m/s²) bu seride DAHA ÖNCE kaynaklanmış sayılar — ders 30 (tepki) ve ders 01/18 (fren) onları zaten ekranda kaynağıyla gösteriyor; bu ders onları yeniden kullanıyor, yeni bir iddia getirmiyor. Sarı süresi ve kavşak genişliği VARSAYIM; ekranda \"varsayım\" diye yazılacak ve 3/4/5 saniyenin ÜÇÜ birden gösterilecek — çünkü dersin sonucu zaten \"süre değişince bant kayboluyor\". Hesap scripts/olcum/hes41.py ile bağımsız doğrulanacak."
+      },
+      "onerilen_tarih": "2027-01-02",
+      "durum": "bekliyor",
+      "cakisma_taramasi": {
+        "dis_yayin": "temiz",
+        "dersler": "temiz — ders 12 kavşakta boşluk ve göz teması, ders 34 durunca bekleme. Hiçbiri sarı ışık zamanlamasına girmiyor.",
+        "tarih": "2026-12-22"
+      },
+      "dosya": "content/oneriler/41-sari-isik.yml"
+    },
+    {
+      "oneri_no": 42,
+      "slug": "otobus",
+      "baslik": "Otobüsün Önünden Çıkan",
+      "alt_baslik": "Burada yana kaymak 2 santim kazandırıyor",
+      "kanca": "Duran otobüsü geçerken şeridin soluna kayıyorsun. Kazandığın görüş: iki santim.",
+      "ozet": "Ders 26 kör virajda şeridin dışına kaymanın görüşü 9 metreden 23,8\nmetreye, 2,6 KATINA çıkardığını gösterdi. Buradaki refleks oradan\ngeliyor: duran otobüsü geçerken sola kay, önünü gör.\n\nGeometri bunu çürütüyor. Sen (y, 0), otobüsün ön sol köşesi (2,55 · D),\nyaya otobüsün 1 metre önünde. Yaya ancak bakış çizgin köşeyi geçince\ngörünüyor, kazancın (y − 2,55) · a / D kadar:\n  şeridin solunda, otobüsün önü 20 m ileride  → 0,048 m\n  komşu şeritte,   otobüsün önü 20 m ileride  → 0,098 m\nYani yana kaymak burada HİÇBİR ŞEY kazandırmıyor. Sebebi basit: kör\nvirajda engel ile hedef arasında onlarca metre var, burada bir metre.\n\nGeriye tek kaldıraç kalıyor: hız. Yaya otobüsün ön hizasında beliriyor,\nelindeki mesafe o kadar:\n  10 m varsa en çok 22,2 km/h ile gidebilirsin\n  15 m varsa 29,6 km/h · 20 m varsa 36,0 km/h · 25 m varsa 41,7 km/h\n50 km/h ile gelirsen durmak 33,2 metre istiyor.\n\nDersin değeri bir refleksi düzeltmesi: doğru olan alışkanlık (yana\nkay, görüşünü aç) bu durumda işe yaramıyor ve yanlış bir güven veriyor.",
+      "kaynak": {
+        "tur": "kendi içinde kapalı geometri + daha önce kaynaklanmış sayılar",
+        "kitap_sayfa": null,
+        "aciklama": "Kitap sayfası VEREMİYORUM. Görüş geometrisi benzer üçgenlerden türetildi, kendi içinde kapalı. Tepki süresi (1,0 s) ve yavaşlama (5,0 m/s²) bu seride daha önce kaynaklanmış sayılar (ders 30 ve 01/18); yeni bir iddia getirmiyor. Otobüs genişliği 2,55 m ve yayanın otobüs önündeki 1 metresi VARSAYIM, ekranda öyle yazılacak — ama sonuç varsayıma dayanmıyor: kazanç her makul değerde santim mertebesinde kalıyor. Tutarlılık denetimi geçti: 33,2 m mesafe formülden 50,0 km/h veriyor, ders 18'in durma mesafesiyle birebir. Hesap scripts/olcum/hes42.py ile bağımsız doğrulanacak."
+      },
+      "onerilen_tarih": "2027-01-03",
+      "durum": "bekliyor",
+      "cakisma_taramasi": {
+        "dis_yayin": "temiz",
+        "dersler": "temiz ama AKRABA — ders 26 aynı aileden (görüş geometrisi). Örtüşme değil, kasıtlı karşıtlık: 26 yana kaymanın İŞE YARADIĞI durum, bu ders YARAMADIĞI durum. Panelde bu bilinerek onaylanmalı.",
+        "tarih": "2026-12-22"
+      },
+      "dosya": "content/oneriler/42-otobus.yml"
+    }
+  ]
+}

@@ -272,6 +272,83 @@ def onay_suruklenmesi(dersler, r):
         print(f"  {_renk('ozeti olan derslerde suruklenme yok', YESIL)}")
 
 
+def kod_suruklenmesi(dersler, r):
+    """Kutuphane kopyasi, onay anindaki KODLA mi uretilmis.
+
+    onay_suruklenmesi YML'i, yani METNI koruyor. Bu RESMI koruyor.
+
+    22 Aralik'ta ogrenildi: 3B motorun isik hesabi duzeltilip kenar
+    yumusatma eklendi. Kuyrukta bekleyen dokuz dersin kutuphane kopyasi
+    o anda sessizce yanlis oldu - yayinlanacak video artik onaylanan
+    videoya benzemiyordu. Hicbir kontrol bunu soyleyemedi, cunku
+    yml_sha256 tertemizdi: metin degismemisti ki.
+
+    Gunluk akis kutuphanedeki mp4'u YUKLEMIYOR, yayin aninda yeniden
+    render ediyor. O yuzden kodun degismesi, yayinlanacak seyin
+    degismesi demek.
+
+    1-30 arasi derslerde ozet YOK ve olmayacak: onlar eski kodla
+    uretildi, bugunun ozetini yazmak yalan olurdu. Onlar "olculemiyor"
+    sayiliyor - bilmemek, yanlis bilmekten iyidir.
+    """
+    baslik("KOD SURUKLENMESI (kutuphane kopyasi onay anindaki kodla mi)")
+    import json
+    import sys as _sys
+    _sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
+    try:
+        import onayla
+    except Exception as e:
+        print(f"  {_renk('olculemiyor', SARI)}  onayla.py yuklenemedi: {e}")
+        r.u("kod suruklenmesi olculemedi - onayla.py yuklenemedi")
+        return
+    if not hasattr(onayla, "_kod_ozeti"):
+        print(f"  {_renk('olculemiyor', SARI)}  onayla.py'de _kod_ozeti yok")
+        r.u("kod suruklenmesi olculemedi - onayla.py'de _kod_ozeti yok")
+        return
+    idx = "library/approved/index.json"
+    if not os.path.exists(idx):
+        print(f"  {_renk('kutuphane yok - atlandi', SARI)}")
+        return
+    with open(idx, encoding="utf-8") as f:
+        kayit = json.load(f)
+    olculemeyen, suruklenen, temiz = [], [], 0
+    for k in kayit.get("dersler", []):
+        ad = k["klasor"]
+        meta = os.path.join("library", "approved", ad, "meta.json")
+        yml = os.path.join("content", "dersler", ad + ".yml")
+        if not os.path.exists(meta) or not os.path.exists(yml):
+            continue
+        with open(meta, encoding="utf-8") as f:
+            m = json.load(f)
+        bekleyen = m.get("kod_sha256")
+        if not bekleyen:
+            olculemeyen.append(ad)
+            continue
+        try:
+            d = ys.yukle(yml) if hasattr(ys, "yukle") else None
+            sahne = (d.get("sahne") if isinstance(d, dict) else None) or ""
+        except Exception:
+            sahne = ""
+        if not sahne:
+            import yaml as _y
+            with open(yml, encoding="utf-8") as f:
+                sahne = (_y.safe_load(f) or {}).get("sahne") or ""
+        if onayla._kod_ozeti(sahne) != bekleyen:
+            suruklenen.append(ad)
+        else:
+            temiz += 1
+    print(f"  ozeti olan ve eslesen: {temiz}   ozeti olmayan: {len(olculemeyen)}")
+    for ad in suruklenen:
+        print(f"  {_renk('KOD DEGISMIS', SARI)}  {ad}: kutuphane kopyasi eski kodla uretilmis")
+        r.u(f"{ad}: onaydan sonra kod degismis - yayinlanacak video onaylanan video degil, "
+            f"yeniden render edilip onaylanmali")
+    if olculemeyen:
+        print(f"  {_renk('olculemiyor', SARI)}  kod ozeti yok (onay bu kontrolden onceydi): "
+              f"{len(olculemeyen)} ders")
+    if not suruklenen:
+        print(f"  {_renk('ozeti olan derslerde kod suruklenmesi yok', YESIL)}")
+
+
 def main():
     ap = argparse.ArgumentParser(description="AAE oturum sistemi denetimi")
     ap.add_argument("--kisa", action="store_true", help="yalniz uyari ve cakismalar")
@@ -293,6 +370,7 @@ def main():
         ayni_ders_iki_kez(veri, r)
         kutuphane_tutarliligi(dersler, r)
         onay_suruklenmesi(dersler, r)
+        kod_suruklenmesi(dersler, r)
         konu_cakismasi(r)
     else:
         platform_sahipligi(otr, Rapor())
@@ -305,6 +383,7 @@ def main():
         # vardi, dogru seyi olcuyordu, ama olcmesi gereken yerde
         # degildi.
         onay_suruklenmesi(dersler, r)
+        kod_suruklenmesi(dersler, r)
         konu_cakismasi(r)
 
     baslik("SONUC")

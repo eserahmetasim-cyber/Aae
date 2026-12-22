@@ -13,6 +13,7 @@ Eksen düzeni: X sağ, Y yukarı, Z ileri (gidiş yönü).
 import math
 
 import numpy as np
+from PIL import Image, ImageDraw
 
 def birim(v):
     n = np.linalg.norm(v)
@@ -46,6 +47,9 @@ def donus(eksen, aci):
 
 class Kamera:
     def __init__(self, konum, hedef, genislik, yukseklik, fov=52.0, yukari=(0, 1, 0)):
+        # Kurulus parametreleri: olcekli() ayni kadrayi baska bir raster
+        # boyutunda yeniden kurabilsin diye saklaniyor.
+        self._kur = (konum, hedef, genislik, yukseklik, fov, yukari)
         self.konum = np.asarray(konum, dtype=float)
         ileri = birim(np.asarray(hedef, dtype=float) - self.konum)
         # DIKKAT: sag = ileri x yukari saggeleni TERS verir (sag ekseni -X'e
@@ -56,6 +60,17 @@ class Kamera:
         # fov DIKEY kenardan olculur. Yatay kenardan olculunce 9:16 karede
         # dikey aci devlesiyor ve yol butun ekrani yutuyordu.
         self.F = (yukseklik / 2) / math.tan(math.radians(fov) / 2)
+
+    def olcekli(self, kat):
+        """Ayni kadraj, kat kat buyuk raster.
+
+        F = (yukseklik/2) / tan(fov/2) ve cx, cy da raster boyutundan
+        turuyor; hepsi birlikte olceklendigi icin cerceve BIREBIR ayni
+        kalir, yalnizca ornekleme sikligi artar. Kenar yumusatma bunun
+        uzerine kuruluyor.
+        """
+        k, h, g, y, f, yu = self._kur
+        return Kamera(k, h, g * kat, y * kat, f, yu)
 
     def kameraya(self, noktalar):
         return (np.asarray(noktalar, dtype=float) - self.konum) @ self.taban.T
@@ -185,8 +200,35 @@ class Sahne:
                 if nn < 1e-9:
                     continue
                 nb = n / nn
-                lam = abs(float(np.dot(nb, ISIK)))
+                # NORMALI GORUNEN YUZE CEVIR. Olculen hata: bir kutunun
+                # alti yuzu UC ayri parlaklik aliyordu, cunku asagidaki
+                # lambert abs() ile hesaplaniyordu - zit bakan iki yuz
+                # ayni cikiyor. Sol 0,681 / sag 0,681; ust 0,896 /
+                # alt 0,896. Yani cisimlerin isik yonu YOKTU; her sey
+                # duz, "oyun grafigi" gibi duruyordu.
+                #
+                # abs() bos yere konmamisti: sarmal yonu her yerde ayni
+                # degil, kutu.kutu()'nun urettigi ust yuzun normali
+                # [0,-1,0] cikiyor - yani ICERI bakiyor. Isaretli
+                # lambert dogrudan takilsaydi ustler kararirdi.
+                # Dogrusu normali atmak degil, DUZELTMEK: poligonun
+                # kameraya bakan tarafi hangisiyse normal odur. Kapali
+                # bir cisimde bu dis normaldir, tek yuzlu bir dortgende
+                # de gordugumuz yuzun normali.
+                if float(np.dot(nb, noktalar[0] - kamera.konum)) > 0.0:
+                    nb = -nb
+                lam = max(0.0, float(np.dot(nb, ISIK)))
                 parlaklik = ORTAM + (1 - ORTAM) * lam
+                # PARLAMA (Blinn-Phong) DENENDI VE ALINMADI, 22.12.
+                # Iki sebep, ikisi de olculdu:
+                # 1) Duz yuzlerde parlama yuz BASINA sabit cikiyor; guclu
+                #    ayarda (0,55 / 14) omuzda patlak beyaz bir leke
+                #    oluyor - isik degil, hata gibi duruyor.
+                # 2) Daha onemlisi OLCUM GRAFIKLERINI de parlatiyor.
+                #    Bu seride sari bandin, turuncu okun, kirmizi
+                #    seridin tonu ANLAM tasiyor; isiga gore degismesi
+                #    izleyiciye yanlis sey soyler. Zayif ayarin (0,30)
+                #    kazanci ise gozle zor secilir.
             derinlik = float(kn[:, 2].mean())
             # sis: uzaktaki yuzeyler arka plana karisir, derinlik hissi verir
             sis = min(1.0, max(0.0, (derinlik - SIS_BASLANGIC) / (SIS_BITIS - SIS_BASLANGIC)))
@@ -208,3 +250,39 @@ class Sahne:
         hazir.sort(key=lambda s: (s[0], -s[1]))      # once katman, sonra arkadan one
         for _, _, ekran, c in hazir:
             d.polygon([tuple(p) for p in ekran], fill=c)
+
+
+def ciz_yumusak(sahne, im, kamera, arka_renk, yarikure=None, kat=3):
+    """3B katmanini kat kat buyuk, SAYDAM bir yuzeye cizip kucultur.
+
+    NEDEN AYRI BIR KATMAN: kareyi butunuyle buyutup kucultmek en kolay
+    yol ama panel yazilarini ikinci kez yumusatiyor - PIL yaziyi zaten
+    kendi kenar yumusatmasiyla basiyor, ustune LANCZOS binince
+    okunakligi dusuyor (ders 37'de olculup not edilmisti). Burada
+    yalnizca 3B geometri buyuk cizilip kucultuluyor; gokyuzu, cim ve
+    butun kaplama TAM cozunurlukte kaliyor.
+
+    SAYDAMLIK NEDEN ISE YARIYOR: poligonlar bos (alfa 0) bir yuzeye tam
+    opak basiliyor. Kucultunce siluetin kenarindaki pikseller KISMI
+    alfa aliyor; im uzerine bindirilince arkadaki gok ya da cim ile
+    dogru oranda karisiyorlar. Yani kenar yumusatma, ayri bir yumusatma
+    adimi olmadan, kucultmenin kendisinden cikiyor.
+
+    SIRA KORUNUYOR: sahne.ciz nerede cagriliyorsa bu da orada cagriliyor;
+    once cizilen 2B arka plan altta, sonra cizilecek paneller ustte
+    kalmaya devam ediyor. Donen deger im'in kendisi, yani cagiranin
+    elindeki ImageDraw gecerliligini koruyor.
+
+    kat=1 verilirse hicbir sey degismez: dogrudan eski yola duser.
+    """
+    if kat <= 1:
+        sahne.ciz(ImageDraw.Draw(im, "RGBA"), kamera, arka_renk,
+                  yarikure=yarikure)
+        return im
+    G, Y = im.size
+    ust = Image.new("RGBA", (G * kat, Y * kat), (0, 0, 0, 0))
+    sahne.ciz(ImageDraw.Draw(ust, "RGBA"), kamera.olcekli(kat), arka_renk,
+              yarikure=yarikure)
+    kucuk = ust.resize((G, Y), Image.LANCZOS)
+    im.paste(kucuk, (0, 0), kucuk)
+    return im

@@ -7,11 +7,20 @@
   "alt_baslik": "40 metredeki motosiklet 90 metredeki araba gibi görünür",
   "handle": "@aae_motorcycle",
   "video": "32-siluet.mp4",
-  "kaynak_render": "output/2026-12-15_ders32_siluet_v1.mp4",
+  "kaynak_render": "output/2026-12-22_ders32_siluet_v1.mp4",
   "muzik": "assets/muzik/aae_yol.mp3",
   "muzik_ses": 0.36,
   "kaynak_ses": 0.012,
-  "onay_tarihi": "2026-12-15T09:46:03+00:00",
+  "onay_tarihi": "2026-12-22T22:29:59+00:00",
+  "yml_sha256": "3427b244b831ba56aab89e1737e9204e71f442073a1ee50ca01f9a9167b036f0",
+  "kod_sha256": "9b11109ddd462564c0bb3a54c21114e59f05eaae566b8ed72f155b7e2106fa87",
+  "kod_dosyalari": [
+    "uc_boyut.py",
+    "sinema.py",
+    "sahne_uret.py",
+    "adv_motor.py",
+    "sahne3b.py:kare_<sahne>3b"
+  ],
   "durum": "onaylandi",
   "adimlar": [
     {

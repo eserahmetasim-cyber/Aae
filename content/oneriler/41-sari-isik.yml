@@ -1,0 +1,50 @@
+oneri_no: 41
+slug: sari-isik
+baslik: "Ne Durabilirsin Ne Geçebilirsin"
+alt_baslik: "Sarı ışıkta 5,6 metrelik bir bant var"
+
+kanca: >-
+  Sarı yandığında iki seçeneğin var sanıyorsun: dur ya da geç. Bazı
+  mesafelerde ikisi de yok.
+
+ozet: |
+  Kavşağa yaklaşırken sarı yanıyor. İki hesap var:
+    durabilmek için gereken  = v·t_tepki + v²/(2a)
+    geçebilmek için gereken  = v·sarı_süresi − (kavşak + motor boyu)
+  Birincisi ikincisinden büyükse arada bir bant kalıyor: o bantta ne
+  durabiliyorsun ne geçebiliyorsun.
+
+  50 km/h, 3 saniye sarı, 12 m kavşak: durmak 33,2 m ister, geçmek 27,6 m
+  — arada 5,6 metrelik bant. 70 km/h'ta bant 13,0 metreye çıkıyor.
+
+  Dersin can alıcı yeri: bu bandı SEN yaratmıyorsun, sinyal süresi
+  yaratıyor. Sarı 4 saniye olsa bant yok oluyor (geçmek 41,5 m, durmak
+  33,2 m). 5 saniyede hiç yok. Yani kavşağın kendisi seni tuzağa
+  sokabiliyor ve sen sarının kaç saniye olduğunu bilmiyorsun.
+
+  Bundan çıkan tek dürüst kural: süresini bilmediğin kavşağa, bandın
+  kapanacağı hızda yaklaş. Çözüm gaz değil, erken yavaşlamak.
+
+kaynak:
+  tur: "kendi içinde kapalı kinematik + daha önce kaynaklanmış sayılar"
+  kitap_sayfa: null
+  aciklama: >-
+    Kitap sayfası VEREMİYORUM. Hesap kinematik, kendi içinde kapalı.
+    Tepki süresi (1,0 s) ve yavaşlama (5,0 m/s²) bu seride DAHA ÖNCE
+    kaynaklanmış sayılar — ders 30 (tepki) ve ders 01/18 (fren) onları
+    zaten ekranda kaynağıyla gösteriyor; bu ders onları yeniden
+    kullanıyor, yeni bir iddia getirmiyor. Sarı süresi ve kavşak
+    genişliği VARSAYIM; ekranda "varsayım" diye yazılacak ve 3/4/5
+    saniyenin ÜÇÜ birden gösterilecek — çünkü dersin sonucu zaten
+    "süre değişince bant kayboluyor". Hesap scripts/olcum/hes41.py ile
+    bağımsız doğrulanacak.
+
+onerilen_tarih: "2027-01-02"
+durum: "bekliyor"
+
+cakisma_taramasi:
+  dis_yayin: "temiz"
+  dersler: >-
+    temiz — ders 12 kavşakta boşluk ve göz teması, ders 34 durunca
+    bekleme. Hiçbiri sarı ışık zamanlamasına girmiyor.
+  tarih: "2026-12-22"

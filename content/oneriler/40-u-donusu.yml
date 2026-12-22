@@ -1,0 +1,49 @@
+oneri_no: 40
+slug: u-donusu
+baslik: "Bu Şeritte Dönemezsin"
+alt_baslik: "U dönüşü 5,1 metre ister, şerit 3,5"
+
+kanca: >-
+  Şeridin ortasında U dönüşüne başlıyorsun — ama şerit, motorunun
+  çizeceği daireden 1,6 metre dar.
+
+ozet: |
+  Ders 07 düşük hızda manevranın TEKNİĞİNİ anlatıyor: baş çevir,
+  debriyajı sürtünme bölgesinde tut, arka frene hafif bas, ön frene
+  dokunma. Hiçbir yerde "bu alan yeter mi" demiyor. Bu ders onu söylüyor.
+
+  Dönüş çapı = 2 × dingil mesafesi / sin(kilit açısı)
+  Dingil 1,470 m. Kilit 35° iken çap 5,13 m; şerit 3,50 m — açık 1,63 m.
+
+  Dersin asıl gücü: sonuç varsayıma bağlı DEĞİL. Kilit açısını 30-45°
+  arasında nereye koyarsan koy tek şerit yetmiyor — 30°'de 5,88 m,
+  35°'de 5,13 m, 40°'de 4,57 m, 45°'de bile 4,16 m. İki şerit (7,00 m)
+  her açıda yetiyor.
+
+  Pratik sonuç: tek şeritte U dönüşü ayak basmadan ya da kaldırıma
+  çıkmadan olmuyor. Ya iki şeridi kullanacaksın, ya üç hamleli
+  döneceksin, ya da dönecek yeri başka yerde arayacaksın.
+
+kaynak:
+  tur: "kendi içinde kapalı geometri"
+  kitap_sayfa: null
+  aciklama: >-
+    Kitap sayfası VEREMİYORUM; uydurmak yerine durumu yazıyorum. Hesap
+    kendi içinde kapalı, ders 38 (ray açısı) ve 39 (TIR) gibi saf
+    geometri. Dingil 1,470 m uydurma değil: onaylı motor modelinin
+    KAYITLI aks konumlarından ölçüldü (adv_motor_ucgen.npz), ders 39'da
+    da aynı veri kullanıldı. Direksiyon kilidi açısı varsayım — ekranda
+    "varsayım" diye yazılacak ve 30-45° aralığının TAMAMI gösterilecek,
+    çünkü sonuç aralığın her yerinde aynı. Hesap bağımsız bir ölçüm
+    betiğiyle (scripts/olcum/hes40.py) doğrulanacak.
+
+onerilen_tarih: "2027-01-01"
+durum: "bekliyor"
+
+cakisma_taramasi:
+  dis_yayin: "temiz"
+  dersler: "temiz — ders 07 tekniği anlatıyor, gereken alanı değil"
+  tarih: "2026-12-22"
+  not: >-
+    İlk adayım park halindeki aracın kapısıydı (dooring). Tarama DURDURDU:
+    dış yayın listesinde "Kapının Bekçisi" 14 Ekim'de planlı.
