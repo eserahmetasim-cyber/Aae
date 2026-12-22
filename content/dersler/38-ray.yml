@@ -1,0 +1,274 @@
+# MOTOSİKLET YOL OKULU · DERS 38
+#
+# BU DERSİN ÇEKİRDEĞİ, TEK CÜMLEYLE: "rayı 90 derecede kes" öğüdünün
+# ölçülebilir bir bedeli var — şeritten yana kaç metre harcamak gerektiği
+# — ve çift hatta o bedel şeridin verdiğinden büyük, yani öğüt çoğu
+# geçitte UYGULANAMIYOR. Uygulanabilen şey diklik.
+#
+# ÖLÇÜLEBİLİR KISIM (tamamı kendi içinde, dış kaynak YOK):
+#   Yol doğrultusu +z, yanal eksen x. Ray çizgisi yolla α açısı yapsın:
+#       ray yönü   = (sin α, 0, cos α)
+#       ray normali= (cos α, 0, −sin α)
+#   Düz giderken (rota (0,0,1)) rayı kesme açın tam olarak α'dır.
+#   Rotayı ρ kadar çevirirsen kesme açısı |ρ − α| olur, yani 90 derece
+#   için ρ = α − 90 = −(90 − α). Dönüş miktarı:
+#
+#       φ = 90° − α
+#
+#   Raya dik ilerlerken raylar arası DİK mesafeyi (tek hatta ekartman g,
+#   çift hatta dış raydan dış raya s+g) kat edersin. Bunun yol
+#   eksenindeki yanal bileşeni, yani 90 derecenin BEDELİ:
+#
+#       yan bedel = (raylar arası dik mesafe) · sin(φ)
+#
+#   g = 1,435 m (standart ekartman), α = 60° → φ = 30°:
+#       tek hat : 1,435 · 0,500 = 0,717 m   (şerit odasının %30'u)
+#       çift hat: 5,435 · 0,500 = 2,717 m   (odanın %113'ü — YETMİYOR)
+#
+#   Tek hatta en kötü durum φ = 90°, yani 1,435 m: oda 2,40 m olduğuna
+#   göre tek hat HER açıda sığıyor. Çift hatta eşik:
+#       sin φ = 2,40 / 5,435 = 0,4416 → φ = 26,2° → α = 63,8°
+#   Yani çift hatta 64 dereceden daha yatık her geçitte, dört rayın
+#   hepsini tek diyagonalde 90 derecede kesmek şeride SIĞMIYOR.
+#
+#   HEPSİNİ scripts/olcum/hes38.py sahneden bağımsız yeniden hesaplıyor
+#   ve assert'lerle doğruluyor. Sahne de aynı sayıları üretiyor
+#   (0,717 / 2,717 — tasma.py koşusunda ekrandan okundu).
+#
+# VARSAYIMLAR VE NEDEN EKRANDA:
+#   1. Hat arası s = 4,00 m. Bu bir ölçüm değil, tipik bir en DAR değer.
+#      Bilerek en bağışlayıcı ucu seçtim: en dar hat aralığında bile
+#      sığmıyorsa, daha geniş olanda zaten sığmaz. Ekranda "varsayım"
+#      diye yazıyor.
+#   2. Şerit 3,50 m, şerit çizgisine bırakılan pay 0,55 m, yani
+#      kullanılabilir yan koridor 2,40 m. Pay bir kuraldan değil, bir
+#      kurgudan geliyor (motor gövde yarısı + marj) — o yüzden ekranda
+#      "oda 2,40 m" diye ADI KONARAK gösteriliyor, gizli sabit değil.
+#   3. Ekartman 1,435 m standart. Dar hatlarda sayı küçülür, yön aynı
+#      kalır.
+#
+# NE HESAPLAMIYORUM — VE NEDEN:
+#   DÖNÜŞÜN KENDİSİNİ. Rotayı 30 derece çevirmek için bir yay çizmen
+#   gerek ve o yayın yarıçapı hıza, yatışa ve tutuşa bağlı. Bu seride
+#   hiçbir ders motosikletin dönüş yarıçapını ölçmedi (ders 03 kontrayı
+#   NİTEL anlatıyor). Bu yüzden "dönüşe şu kadar mesafe ayır" DEMİYORUM;
+#   ekranda da "Dönüşe ayıracağın mesafe ÖLÇÜLMEDİ" yazıyor. Hesaplanan
+#   şey yalnız geçidin KENDİSİNİN istediği yanal metre — gerçek ihtiyaç
+#   bundan büyüktür, küçük değil, yani sonucun yönü güvende.
+#
+#   METALİN KAYGANLIĞINI DA ölçmüyorum. Islak çelik için yayınlanmış bir
+#   sürtünme katsayısı çekemedim. Ders 16 zaten "gereken μ = tan(yatış),
+#   dik duruşta 0,00" diyor ve bu ders o cümleyi KENDİ kaynağı olarak
+#   gösteriyor — yeni bir sayı uydurmuyor.
+#
+# NE İDDİA ETMİYORUM:
+#   1. "Rayı 90 derecede kes" öğüdünün yanlış olduğunu söylemiyorum.
+#      Doğru; söylediğim şey çoğu geçitte UYGULANAMAZ olduğu.
+#   2. Oluğun tekeri yakalayacağını rakamla vermiyorum: oluk genişliği
+#      ile teker genişliğinin ilişkisini ölçmedim. "Çekebilir" diyorum,
+#      "çeker" demiyorum.
+#   3. Şeritten çıkmanın güvenli olduğunu söylemiyorum — dersin kuralı
+#      zaten bunun tersi.
+#   4. Belirli bir hız önermiyorum. Hız bu hesaba hiç girmiyor: yan
+#      bedel tamamen geometrik, hızdan bağımsız.
+#
+# ÖNCEKİ DERSLERLE İLİŞKİSİ (tekrar değil, tamamlayıcı):
+#   Ders 16 "Kaygan Yamalar" rögar, boya ve PLAKA sayıyor; ray da kaygan
+#   bir yamadır ve o tarafı ders 16'nın işi. Bu dersin konusu kayganlık
+#   değil AÇI: oluk, yön ve yanal bütçe — ders 16'da hiç geçmeyen bir
+#   mekanizma. Ekranda da kayganlık açıkça ders 16'ya havale ediliyor.
+#   Ders 14 şerit içi konumu, ders 26 çizginin görüşü nasıl belirlediğini
+#   anlatıyor; bu ders aynı aileden üçüncü bir geometri dersi.
+#
+# ÇAKIŞMA KONTROLÜ:
+#   scripts/cakisma.py --metin ile dış yayın listesine karşı: temiz.
+#   Mevcut 37 derse karşı ayrıca tarandı (cakisma.py --metin YALNIZ dış
+#   listeye bakıyor, derslerin gövdesine bakmıyor — 101-117. satırlar):
+#   başlık çakışması yok, gövdede yalnız "kaygan" ders 05 ve 16'da
+#   geçiyor, o da yukarıda anlatılan kasıtlı havale.
+#
+# ÖLÇÜM BETİKLERİ:
+#   scripts/olcum/hes38.py    — bütün sayıları sahneden bağımsız hesaplar
+#   scripts/olcum/tasma.py 38 — panel taşma + üst üste binme taraması
+
+ders_no: 38
+slug: ray
+baslik: "Doksan Derece Her Zaman Yok"
+alt_baslik: "Açıyı ray belirler, dikliği sen verirsin"
+seri: "MOTOSİKLET YOL OKULU"
+surum: 1
+
+kaynak: ""
+
+sahne: ray
+boyut: 3
+kamera: tepeden
+gunduz: true
+baslangic: 0
+sure: 55
+kaynak_ses: 0.012
+muzik: assets/muzik/aae_yol.mp3
+muzik_ses: 0.36
+sahne_fazlari: "4:aci, 12:donus, 20:bedel, 28:oda, 36:cift, 45:kural"
+kapanis: "Açıyı ray belirler, dikliği sen"
+
+adimlar:
+  - t: 4
+    sure: 8
+    metin: "1 · Ray yolu dik kesmez: bu geçit 60°, düz gidersen 60°'de girersin"
+  - t: 12
+    sure: 8
+    metin: "2 · 90° için rotanı 30° çevirmen gerek — dönüş = 90° eksi ray açısı"
+  - t: 20
+    sure: 8
+    metin: "3 · Bedeli yanal: tek hatta 0,72 m, her 1 m ileri 0,58 m yana"
+  - t: 28
+    sure: 8
+    metin: "4 · Şeritte 2,40 m oda var: tek hat en kötüde 1,44 m, hep sığıyor"
+  - t: 36
+    sure: 9
+    metin: "5 · Çift hat 2,72 m ister — odanın %113'ü, şerit yetmiyor"
+  - t: 45
+    sure: 10
+    metin: "6 · Açıyı kovalama, dikliği koru: gaz sabit, fren yok (ders 16)"
+
+youtube:
+  baslik: "Doksan Derece Her Zaman Yok: Hemzemin Geçitte Ray Açısı | Yol Okulu #38 #Shorts"
+  aciklama: |
+    Her motosiklet kursunda söylenir: "Rayı 90 derecede kes." Öğüt
+    doğru. Bu videoda ölçtüğüm şey öğüdün kendisi değil, BEDELİ —
+    ve çoğu geçitte o bedeli ödeyecek yerin olmadığı.
+
+    AÇININ YANAL BİR FİYATI VAR
+
+    Ray yolu α açısıyla kesiyorsa, düz gittiğinde tekerin raya tam
+    olarak α derecede girer. 90 dereceye çıkmak için rotanı
+    çevirmen gerekir:
+
+        φ = 90° − α
+
+    Çevirdiğin an her metre ileri gidişin bir miktar yana gidiş
+    demek. Raya dik ilerlerken raylar arası dik mesafeyi kat edersin;
+    bunun yanal bileşeni geçidin senden istediği yan metredir:
+
+        yan bedel = (raylar arası dik mesafe) × sin(φ)
+
+    Standart ekartman 1,435 m ve 60 derecelik bir geçitte (φ = 30°):
+
+    · tek hat : 1,435 × 0,500 = 0,72 m
+    · çift hat: 5,44 × 0,500 = 2,72 m
+
+    ŞERİTTE NE KADAR ODA VAR
+
+    3,50 m'lik bir şeritte, çizgilere 0,55 m pay bırakırsan yanal
+    koridorun 2,40 m. Buna göre:
+
+    · Tek hat en kötü durumda (rayla neredeyse paralel bir geçit)
+      1,44 m ister. Yani tek hatta 90 derece HER açıda sığıyor.
+    · Çift hat 60 derecede 2,72 m ister: odanın %113'ü. Sığmıyor.
+    · Çift hatta eşik 63,8 derece. Bundan daha yatık her geçitte,
+      dört rayın hepsini tek diyagonalde 90 derecede kesmek şeride
+      sığmıyor.
+
+    Yani "rayı dik kes" öğüdü tek hatta uygulanabilir, çift hatta
+    çoğu zaman uygulanamaz. Uygulanamayan bir öğüdü kovalamak,
+    kazandığın açının bedelini şeridin dışından ödemek demek.
+
+    PEKİ NE YAPILIR
+
+    · Şeridin verdiği kadar diklen, fazlasını zorlama.
+    · ASIL İŞ DİKLİK: ders 16'nın ölçtüğü gibi, yatışta gereken
+      tutuş tan(yatış) kadardır ve dik duruşta sıfırdır. Metalin
+      üstünde yoldan hiçbir şey istememenin yolu dik durmak.
+    · Üstünden geçerken gaz sabit, fren yok, kavrama gevşek.
+    · Dönüşü geçide girmeden bitir; ray üstünde rota değiştirme.
+
+    VARSAYIMLAR — SAKLAMIYORUM
+
+    Hat arası 4,00 m aldım. Bu bir ölçüm değil, tipik bir en DAR
+    değer: bilerek en bağışlayıcı ucu seçtim, çünkü en dar aralıkta
+    bile sığmıyorsa geniş olanda zaten sığmaz. Şerit 3,50 m, çizgi
+    payı 0,55 m. Ekartman 1,435 m standart; dar hatta sayı küçülür,
+    yön değişmez. Üçü de ekranda yazıyor.
+
+    NE SÖYLEMİYORUM
+
+    Dönüşün kendisini hesaplamıyorum. Rotayı 30 derece çevirmek bir
+    yay çizmek demek ve o yayın yarıçapı hıza, yatışa ve tutuşa
+    bağlı; bu seride motosikletin dönüş yarıçapı hiç ölçülmedi. Yani
+    "dönüşe şu kadar mesafe ayır" demiyorum. Hesapladığım şey yalnız
+    geçidin kendisinin istediği yanal metre — gerçek ihtiyaç bundan
+    büyüktür, küçük değil.
+
+    Metalin ne kadar kaygan olduğunu da ölçmüyorum; ıslak çelik için
+    yayınlanmış bir sürtünme katsayısı bulamadım. Kayganlık ders
+    16'nın konusu, bu dersin konusu açı.
+
+    Oluğun tekeri yakalayacağını da rakamla vermiyorum: oluk
+    genişliği ile teker genişliğinin ilişkisini ölçmedim. "Çekebilir"
+    diyorum, "çeker" demiyorum.
+
+    Hız bu hesaba hiç girmiyor: yan bedel tamamen geometrik.
+
+    Bu video genel bilgilendirmedir, birebir eğitim yerine geçmez.
+    Hemzemin geçitte trafik kurallarına ve uyarı işaretlerine uy.
+
+    Hesap: (raylar arası dik mesafe) × sin(90° − ray açısı).
+    Ölçüm betiği depoda: scripts/olcum/hes38.py
+  etiketler:
+    - motosiklet
+    - sürüş eğitimi
+    - hemzemin geçit
+    - ray
+    - yol okulu
+    - motovlog
+    - sürüş tekniği
+    - geometri
+
+instagram:
+  caption: |
+    DOKSAN DERECE HER ZAMAN YOK
+
+    "Rayı 90 derecede kes" öğüdü doğru. Ölçtüğüm şey öğüt değil,
+    BEDELİ — ve çoğu geçitte o bedeli ödeyecek yerin olmadığı.
+
+    AÇININ YANAL BİR FİYATI VAR — hesap ekranda:
+    yan bedel = (raylar arası dik mesafe) × sin(90° − ray açısı)
+
+    Ray yolu α ile kesiyorsa düz gidince tekerin raya tam α derecede
+    girer. 90'a çıkmak için rotanı φ = 90° − α kadar çevirmen gerek,
+    ve çevirdiğin an her 1 m ileri bir miktar yana demek.
+
+    Ekartman 1,435 m, geçit 60° (φ = 30°):
+    · tek hat : 1,435 × 0,500 = 0,72 m
+    · çift hat: 5,44 × 0,500 = 2,72 m
+
+    ŞERİTTE NE KADAR ODA VAR
+    3,50 m şeritte çizgilere 0,55 m pay bırakınca koridorun 2,40 m.
+    · tek hat en kötüde 1,44 m ister → HER açıda sığıyor
+    · çift hat 60°'de 2,72 m ister → odanın %113'ü, SIĞMIYOR
+    · çift hatta eşik 63,8°: bundan yatık her geçitte dört rayı tek
+      diyagonalde dik kesmek şeride sığmıyor
+
+    Yani öğüt tek hatta uygulanabilir, çift hatta çoğu zaman değil.
+
+    NE YAPILIR: şeridin verdiği kadar diklen · asıl iş DİKLİK —
+    ders 16'nın ölçtüğü gibi yatışta gereken tutuş tan(yatış), dik
+    duruşta sıfır · gaz sabit, fren yok, kavrama gevşek · dönüşü
+    geçide girmeden bitir.
+
+    VARSAYIMLAR: hat arası 4,00 m (tipik EN DAR değer — bilerek en
+    bağışlayıcı uç), şerit 3,50 m, çizgi payı 0,55 m. Üçü de ekranda.
+
+    NE SÖYLEMİYORUM: dönüşün kendisini hesaplamıyorum, yarıçap hıza
+    ve tutuşa bağlı ve bu seride hiç ölçülmedi. Metalin kayganlığını
+    da ölçmüyorum — o ders 16'nın konusu. Oluğun tekeri "çekebilir"
+    diyorum, "çeker" demiyorum.
+
+    Hız bu hesaba hiç girmiyor: yan bedel tamamen geometrik.
+
+    Genel bilgilendirmedir. Geçitte kurallara ve işaretlere uy.
+
+    #motosiklet #sürüşeğitimi #hemzemingeçit #ray #yolokulu
+    #motovlog #sürüştekniği #motosikletgüvenliği #ikitekerlek
+    #motorcu #güvenlisürüş #motosikleteğitimi

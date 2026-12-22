@@ -1,0 +1,73 @@
+{
+  "klasor": "39-offtrack",
+  "ders_no": 39,
+  "slug": "offtrack",
+  "seri": "MOTOSİKLET YOL OKULU",
+  "baslik": "TIR İçeri Kesiyor",
+  "alt_baslik": "Arka teker ön tekerin izinden gelmez",
+  "handle": "@aae_motorcycle",
+  "video": "39-offtrack.mp4",
+  "kaynak_render": "output/2026-12-22_ders39_offtrack_v1.mp4",
+  "muzik": "assets/muzik/aae_yol.mp3",
+  "muzik_ses": 0.36,
+  "kaynak_ses": 0.012,
+  "onay_tarihi": "2026-12-22T07:35:39+00:00",
+  "yml_sha256": "df1d275323a7b195c79c152dd2f735fbec7c9b45752749c17103b2504f63467e",
+  "durum": "onaylandi",
+  "adimlar": [
+    {
+      "t": 4.0,
+      "bitis": 12.0,
+      "metin": "1 · Arka aks ön aksın izinden gelmez: içerideki kısa yolu keser"
+    },
+    {
+      "t": 12.0,
+      "bitis": 20.0,
+      "metin": "2 · Seninki 1,47 m dingil — aynı köşede yalnızca 9 santim"
+    },
+    {
+      "t": 20.0,
+      "bitis": 28.0,
+      "metin": "3 · TIR 2,91 m kesiyor: şeridin %83'ü, senin 32 katın"
+    },
+    {
+      "t": 28.0,
+      "bitis": 36.0,
+      "metin": "4 · Döndükçe büyüyor: 180°'de 3,67 m, adada 3,85 m"
+    },
+    {
+      "t": 36.0,
+      "bitis": 45.0,
+      "metin": "5 · Şerit 10,25'te başlar, dorse 9,09'dan geçer — iç taraf onun"
+    },
+    {
+      "t": 45.0,
+      "bitis": 55.0,
+      "metin": "6 · Uzun aracın arkasında kal: dönüşü bitsin, sonra geç"
+    }
+  ],
+  "youtube": {
+    "baslik": "TIR İçeri Kesiyor: Dönüşte Arka Aks Nereden Geçer | Yol Okulu #39 #Shorts",
+    "aciklama": "Dönen bir TIR'ın arka tekerleri, ön tekerlerinin geçtiği yerden\nGEÇMEZ. İçerideki daha kısa yolu keser. Bu videoda o kesmeyi\nölçtüm: 12 metre yarıçaplı 90 derecelik bir köşede 2,91 metre,\nyani bir şeridin %83'ü. Senin motosikletin aynı köşede 9 santim\nkesiyor. Fark 32 kat.\n\nNEDEN OLUYOR\n\nAraç dönerken gövdesi arka tekerin çizdiği daireye teğettir.\nMerkez, arka aks ve ön aks bir dik üçgen kurar:\n\n    r = √(R² − L²)        kesme = R − r\n\nR ön aksın dönüş yarıçapı, L dingil mesafesi, r arka aksın\nyarıçapı. Çekici ve dorse gibi birden çok dingilli bir araçta\nher birim kendi kadar keser ve kesmeler kareden toplanır:\n\n    L_etkin = √(L1² + L2² + ...)\n\nÇekici 3,80 m, dorse kral boynu-aks arası 8,00 m:\nL_etkin = 8,86 m. R = 12 m için formülün verdiği kesme 3,90 m.\n\nAMA BU SAYI KÖŞE İÇİN DOĞRU DEĞİL\n\nFormül bir SINIR değeri: aracın sonsuza kadar aynı yarıçapta\ndöndüğünü varsayıyor. 90 derecelik bir köşede dorse o sınıra\nyetişemiyor. Gerçek yolu römork kuralıyla adım adım hesapladım\n(tractrix: öncü ilerlerken arkadaki nokta ondan L uzakta, kendi\neski yerine doğru kalır). Ölçülen değer 2,91 m — sınırın %74'ü.\n\nFormülü olduğu gibi yazsaydım sayıyı %34 şişirmiş olacaktım.\n\nİKİ HATA, İKİSİ DE SAYIYI DEĞİŞTİRDİ\n\n1. Ölçümü köşenin bittiği yerde kesmek. Dorse orada durmuyor;\n   düze çıktıktan sonra da içeri kesmeye devam ediyor. Çıkış\n   düzlüğü sayılmadan 2,30 m çıkıyordu, %21 eksik. Kesme 6 metre\n   çıkıştan sonra oturuyor.\n2. Çıkış yönünün işareti ters yazılmıştı. 90 derecede tesadüfen\n   doğruydu; 45 derece denenince kesme 9,35 m gibi saçma bir\n   değer verdi ve hata ancak öyle görüldü.\n\nİKİ YÖNTEM NEREDE BULUŞUYOR\n\nDönüşü 360 dereceye çıkarınca benzetim 3,893 m, kapalı formül\n3,903 m veriyor. Birbirinden bağımsız iki yol aynı yere çıkıyor.\nİkisinin de doğrulaması bu.\n\nÖLÇÜLEN DEĞERLER (R = 12 m, 90 derecelik köşe + düz çıkış)\n\n· motosiklet, dingil 1,470 m ....... 0,09 m\n· rijit kamyon, dingil 6,00 m ...... 1,45 m\n· TIR, etkin dingil 8,86 m ......... 2,91 m  (şeridin %83'ü)\n\nDÖNDÜKÇE BÜYÜYOR (TIR, R = 12 m)\n\n· 45 derece ....... 1,91 m\n· 90 derece ....... 2,91 m\n· 180 derece ...... 3,67 m\n· 270 derece (ada)  3,85 m\n· sınır ........... 3,90 m\n\nAda ve dönel kavşak en kötü hâli: orada kesme şeritten geniş.\nKöşe daraldıkça da büyüyor: R = 16 m'de 2,36 m, R = 10 m'de 3,25 m.\n\nŞERİTTE KALMAK NEDEN YETİYOR\n\nŞeridin iç kenarı 12 m'lik bu virajda 10,25 m yarıçapta; dorse\n9,09 m'den geçiyor. Yani şeridinde kalan bir sürücüyü dorse\nalmıyor — süpürülen yer banket. Tehlike tam olarak iç tarafa\nsüzülmekte. Kural bu yüzden basit: uzun aracın yanında, hele iç\ntarafında durma. Arkasında kal, dönüşü bitsin, sonra geç.\n\nMOTOSİKLETİN DİNGİL MESAFESİ TAHMİN DEĞİL\n\n1,470 m değeri bu serinin 3B motosiklet modelinin kayıtlı aks\nkonumlarından geliyor: ön aks 0,740, arka aks −0,730.\n\nVARSAYIMLAR (ekranda da yazıyor)\n\nÇekici 3,80 m ve dorse 8,00 m tipik değerler, ölçüm değil. Daha\nuzun bir dorse daha çok keser; seçilenler ılımlı uçta. Şerit\n3,50 m, viraj yarıçapı 12 m.\n\nÖLÇÜLMEYEN, BU YÜZDEN SÖYLENMEYEN\n\nHepsi düşük hız geometrisi. Lastik kayması ölçülmedi; yüksek\nhızda dorse dışarı savrulur ve bu hesap orada geçerli değildir.\nDorse salınımı, rüzgâr ve yükün kayması da ölçülmedi. Dar bir\nkavşakta sürücünün sağa dönmeden önce sola açması bu sahnede yok;\no manevra kesmenin BÜYÜKLÜĞÜNÜ değil, NEREDE olduğunu değiştirir.\n\nHesabın tamamı sahneden bağımsız bir betikte duruyor ve her\ndeğer assert'lerle doğrulanıyor.\n\nBu ders bir kurs değil, bir ölçüm defteri. Kendi sürüşünde\nkararı sen verirsin.\n\n#motosiklet #TIR #korNokta #surusGuvenligi #YolOkulu",
+    "etiketler": [
+      "motosiklet",
+      "tır",
+      "dönüş",
+      "kör nokta",
+      "sürüş güvenliği",
+      "trafik",
+      "yol okulu",
+      "geometri"
+    ],
+    "kategori": "2",
+    "gizlilik": "private"
+  },
+  "instagram": {
+    "caption": "TIR İÇERİ KESİYOR\n\nDönen bir TIR'ın arka tekerleri, ön tekerlerinin geçtiği yerden\ngeçmez. İçerideki kısa yolu keser. Ölçtüm: 12 m yarıçaplı 90\nderecelik bir köşede 2,91 metre — bir şeridin %83'ü. Senin\nmotosikletin aynı köşede 9 santim. Fark 32 kat.\n\nNEDEN: gövde arka tekerin dairesine teğettir.\nr = √(R² − L²) · kesme = R − r\nÇekici + dorse için L_etkin = √(3,80² + 8,00²) = 8,86 m\n\nAMA FORMÜL KÖŞE İÇİN DOĞRU DEĞİL. O bir sınır değeri: araç\nsonsuza kadar dönüyor varsayıyor. 90 derecelik köşede dorse\nsınıra yetişemiyor. Gerçek yolu adım adım hesapladım: 2,91 m,\nsınırın %74'ü. Formülü olduğu gibi yazsaydım %34 şişirecektim.\n\nİki hata yakalandı, ikisi de sayıyı değiştirdi: ölçümü köşenin\nbittiği yerde kesmek (%21 eksik veriyordu — dorse düze çıktıktan\nsonra da kesiyor) ve çıkış yönünün ters işareti (90 derecede\ntesadüfen doğruydu, 45 derecede saçmaladı).\n\nÖLÇÜLEN (R = 12 m, 90° köşe + düz çıkış)\n· motosiklet 1,47 m dingil ... 0,09 m\n· rijit kamyon 6,00 m ........ 1,45 m\n· TIR etkin 8,86 m ........... 2,91 m\n\nDÖNDÜKÇE BÜYÜYOR\n90° 2,91 m · 180° 3,67 m · ada (270°) 3,85 m · sınır 3,90 m\nAda en kötüsü: orada kesme şeritten geniş.\n\nŞERİTTE KALMAK YETİYOR: şeridin iç kenarı 10,25 m yarıçapta,\ndorse 9,09'dan geçiyor. Şeridinde kalanı dorse almıyor —\nsüpürülen yer banket. Tehlike iç tarafa süzülmekte.\n\nDoğrulama: dönüş 360 dereceye çıkınca benzetim 3,893 m, formül\n3,903 m. İki bağımsız yol aynı yere çıkıyor.\n\nVarsayım: çekici 3,80 m, dorse 8,00 m, şerit 3,50 m, R 12 m.\nÖlçülmeyen: lastik kayması, dorse salınımı, dar kavşakta geniş\naçma manevrası. Hepsi düşük hız geometrisi.\n\nBu bir kurs değil, ölçüm defteri. Kararı sen verirsin.\n\n#motosiklet #motosikletguvenligi #tir #korNokta #surusteknikleri\n#trafikguvenligi #yolokulu #motorcu #geometri #aae",
+    "feed_de_paylas": true,
+    "kapak_url": ""
+  },
+  "genislik": 1080,
+  "yukseklik": 1920,
+  "sure_sn": 55.0
+}
