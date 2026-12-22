@@ -219,6 +219,16 @@ class Sahne:
                     nb = -nb
                 lam = max(0.0, float(np.dot(nb, ISIK)))
                 parlaklik = ORTAM + (1 - ORTAM) * lam
+                # PARLAMA (Blinn-Phong) DENENDI VE ALINMADI, 22.12.
+                # Iki sebep, ikisi de olculdu:
+                # 1) Duz yuzlerde parlama yuz BASINA sabit cikiyor; guclu
+                #    ayarda (0,55 / 14) omuzda patlak beyaz bir leke
+                #    oluyor - isik degil, hata gibi duruyor.
+                # 2) Daha onemlisi OLCUM GRAFIKLERINI de parlatiyor.
+                #    Bu seride sari bandin, turuncu okun, kirmizi
+                #    seridin tonu ANLAM tasiyor; isiga gore degismesi
+                #    izleyiciye yanlis sey soyler. Zayif ayarin (0,30)
+                #    kazanci ise gozle zor secilir.
             derinlik = float(kn[:, 2].mean())
             # sis: uzaktaki yuzeyler arka plana karisir, derinlik hissi verir
             sis = min(1.0, max(0.0, (derinlik - SIS_BASLANGIC) / (SIS_BITIS - SIS_BASLANGIC)))
