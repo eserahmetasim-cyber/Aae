@@ -1008,5 +1008,32 @@
       "Alt kenar kontrolu ders 32'ye ilk kez uygulandiginda iki yanlis alarm verdi ('ARABA 1,8 m', 'SEN 0,8 m', y0=948,4): panel 462-846, yazilar panelin 100 px ALTINDA basliyor, yani yol uzerine cizilen sahne etiketleri. Olcut artik panel ICINDE BASLAMAYI da ariyor.",
       "Eski tasma<N>.py dosyalari silinmedi (ders YAML'lari onlari adiyla kanit gosteriyor); ders 36 yeniden render edilmedi; BENIOKU.md'deki 'dort kontrol, hepsi sinaniyor' satiri duzeltildi."
     ]
+  },
+  "_GUNLUK_22_12": {
+    "olcum_saati": "22.12.2026 07:11-07:16Z",
+    "DERS_29_ACILDI": {
+      "video": "naAgXQctHWk",
+      "oEmbed": "http=200",
+      "baslik": "Asfalt Bitince: Fren 1,80 Kat, Hız 0,75 Kat | Yol Okulu #29 #Shorts",
+      "publishAt_logdan": "22.12.2026 10:00 Istanbul (2026-12-22T07:00:00Z) — tuttu",
+      "arac_sinamasi": "ders 28 leH-O7dDVQU -> 200 (kural 10)",
+      "not": "ALTINCI gun ust uste publishAt tahmini tuttu (24, 25, 26, 27, 28, 29)."
+    },
+    "kosu": "50795794514 schedule success, basla 21.12 12:00:08Z bitis 12:15:52Z (15,7 dk), sha 5f74dd2; sistem denetimi kod 1 (beklenen suruklenme), yayin devam etti",
+    "site": "/, www, /ads.txt, /en/, iki Play sayfasi -> hepsi 200; ads.txt ve iki ana sayfadaki pub id dogru",
+    "gmail": "newer_than:2d -> {}",
+    "kuyruk": "ders dosyasi 37, onayli 37, yayinlanan 29 -> KUYRUK 8"
+  },
+  "_DERS_37_YERINE_YENI_DERS_22_12": {
+    "NE_OLDU": "Bos kalan 37 numarasi YENI ve FARKLI bir derse verildi: content/dersler/37-motor-freni.yml — 'Motor Freninin Faturasi' (motor freni zincirden gecer, yalniz arka tekerden dokunur). Rafa kalkan 37-basinc (Lastik Basinci) GERI ALINMADI.",
+    "commit": "3eee283 'Ders 37 \"Motor Freninin Faturasi\" + sinematik katman' (video oturumu)",
+    "AAE_KARARINA_UYGUN": "Evet. AAE 18.12'de 'ayni' deyip Lastik Basinci'ni rafa kaldirtmisti; yeni ders bambaska bir konu, cakisma yok.",
+    "⚠_DIKKAT_YANLIS_ALARM_KAPISI": {
+      "gozlem": "content/rafta/37-basinc.yml ve BENIOKU.md ARTIK YAYIN DALINDA da duruyor (onceden yalniz uretim dalindaydi). Kayitta 'yayin dalina hic gitmedi' yaziyordu; o cumle artik gecerli DEGIL.",
+      "RISK": "Bunu goren biri 'raf karari geri mi alindi' diye alarm verebilir. VERME.",
+      "BENIM_OLCUMUM_22_12_07_15Z": "Rafta dosyasi YAYINA ETKISIZ. Kanit: lesson.py DERS_DIZINI = 'content/dersler' ve dersleri_bul() yalniz glob('content/dersler/*.yml') yapiyor; cakisma.py ve yayin_sirasi.py ikisi de lesson.dersleri_bul() kullaniyor. Yayin dalini gecici bir worktree'ye alip cakisma.py'yi KENDIM kosturdum: rafta/37-basinc.yml dururken cikis kodu 0, hic '!' yok (yalniz bilinen '?' benzerlikleri).",
+      "content_rafta_ya_bakan_tek_sey": "scripts/olcum/tasma.py (kasten; raftakileri de olcebilsin diye). Yayin yoluna dokunmuyor.",
+      "KUYRUK_SAYIMI": "Kuyruk sayimi content/dersler/ uzerinden yapildigi icin rafta/ dosyasi sayiya KARISMIYOR — 37 ders dosyasi, 29 yayinlanan, kuyruk 8."
+    }
   }
 }
