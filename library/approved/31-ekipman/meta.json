@@ -7,11 +7,12 @@
   "alt_baslik": "50 km/h'ten kayma 2,4 saniye sürer",
   "handle": "@aae_motorcycle",
   "video": "31-ekipman.mp4",
-  "kaynak_render": "output/2026-12-14_ders31_ekipman_v1.mp4",
+  "kaynak_render": "output/2026-12-22_ders31_ekipman_v1.mp4",
   "muzik": "assets/muzik/aae_yol.mp3",
   "muzik_ses": 0.36,
   "kaynak_ses": 0.012,
-  "onay_tarihi": "2026-12-14T08:10:00+00:00",
+  "onay_tarihi": "2026-12-22T17:02:39+00:00",
+  "yml_sha256": "5ed469015e451da79f9e2aab719fdf1b13e7bc9c5b2a1c6b92f1dfabb6f9d3cc",
   "durum": "onaylandi",
   "adimlar": [
     {
