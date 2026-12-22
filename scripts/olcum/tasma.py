@@ -68,29 +68,51 @@ def ders_yolu(arg):
 
 
 def sahne_oneki(sahne):
-    """kare_<sahne>3b govdesindeki <onek>_evre( cagrisindan oneki cikarir.
+    """Sahnenin faz cizelgesini kuran <onek>_faz_ayarla'nin onekini bulur.
 
     ast ile, grep ile degil: modul duzeyindeki XXX_FAZ tanimlari iki kare
     fonksiyonunun ARASINDA duruyor, yani duz regex fonksiyon govdesini bir
     sonraki tanima kadar yutup oneki bir ders KAYDIRIYOR (olculdu: basinc
     icin KAM, tutus icin BAS veriyordu). ast govde sinirini kesin verir.
+
+    ONEK IKI ADIMDA BULUNUYOR, cunku kare fonksiyonunun cagirdigi evre
+    fonksiyonunun oneki ile ayarlayicinin oneki HER ZAMAN AYNI DEGIL:
+    ders 30'da evre "tep_evre", ayarlayici "tepki_faz_ayarla". Once
+    <evre_onek>_faz_ayarla deneniyor; yoksa evre fonksiyonunun okudugu
+    <AD>_FAZ global'inden <ad>_faz_ayarla cikariliyor. Tek adimda
+    birakilsaydi ders 30 sessizce tek fazda taranip "0 bayrak" derdi -
+    ders 39'da yakalanan arizanin aynisi.
+
+    Hicbiri tutmazsa None doner: sahnenin kurulabilir bir faz cizelgesi
+    yoktur (yayinlanmis bazi eski derslerde durum bu). Cagiran, YAML faz
+    veriyorsa bunu hata saymali.
     """
     kaynak = io.open(os.path.join(KOK, "scripts", "sahne3b.py"),
                      encoding="utf-8").read()
     satirlar = kaynak.splitlines()
+    agac = ast.parse(kaynak)
+    govdeler, ayarlayicilar = {}, set()
+    for d in agac.body:
+        if not isinstance(d, ast.FunctionDef):
+            continue
+        govdeler[d.name] = "\n".join(satirlar[d.lineno - 1:d.end_lineno])
+        if d.name.endswith("_faz_ayarla"):
+            ayarlayicilar.add(d.name[:-len("_faz_ayarla")])
     hedef = "kare_%s3b" % sahne
-    for d in ast.parse(kaynak).body:
-        if isinstance(d, ast.FunctionDef) and d.name == hedef:
-            govde = "\n".join(satirlar[d.lineno - 1:d.end_lineno])
-            # {2,5}: ders 39'un oneki "ot" idi ve {3,4} onu GORMEDI.
-            # Sonuc sessiz bir basarisizlikti - asagidaki guard da
-            # "onek yoksa" diye atlandigi icin tarama altı fazin
-            # yalnizca birini olcup "0 bayrak" dedi.
-            onekler = sorted(set(re.findall(r"\b([a-z]{2,5})_evre\(", govde)))
-            if not onekler:
-                return None
-            return onekler[0]
-    raise SystemExit("sahne fonksiyonu yok: %s" % hedef)
+    if hedef not in govdeler:
+        raise SystemExit("sahne fonksiyonu yok: %s" % hedef)
+    # {2,5}: ders 39'un oneki "ot" idi ve {3,4} onu GORMEDI.
+    onekler = sorted(set(re.findall(r"\b([a-z]{2,5})_evre\(", govdeler[hedef])))
+    if not onekler:
+        return None
+    onek = onekler[0]
+    if onek in ayarlayicilar:
+        return onek
+    for ad in sorted(set(re.findall(r"\b([A-Z][A-Z0-9_]*)_FAZ\b",
+                                   govdeler.get("%s_evre" % onek, "")))):
+        if ad.lower() in ayarlayicilar:
+            return ad.lower()
+    return None
 
 
 def kur(yol):
@@ -118,8 +140,9 @@ def kur(yol):
         # Olcmeyen kontrol temiz rapor vermemeli - dosyanin kendi kurali.
         if not onek:
             raise SystemExit(
-                "faz oneki bulunamadi (kare_%s3b icinde <onek>_evre( yok): "
-                "YAML %d faz veriyor ama kurulamaz, tarama anlamsiz olurdu"
+                "%s sahnesinin kurulabilir faz cizelgesi yok (ne <onek>_"
+                "faz_ayarla ne de evre fonksiyonunda <AD>_FAZ): YAML %d faz "
+                "veriyor ama kurulamaz, tarama anlamsiz olurdu"
                 % (sahne, len([q for q in fazlar.split(",") if q.strip()])))
         ayarla = getattr(s3, "%s_faz_ayarla" % onek, None)
         if ayarla is None:

@@ -43,6 +43,18 @@ JANT = (205, 170, 85)
 GOVDE = (58, 70, 84)
 KAMERA_MODU = "yan"       # yan | kask | takip | degisken
 FREN_SERIT = 2.0          # fren sahnesinde motosikletin serit ici konumu (m)
+# 3B KATMANININ KENAR YUMUSATMA KATI (1 = kapali).
+# Poligonlar bu kat kadar buyuk, saydam bir yuzeye cizilip LANCZOS ile
+# kuculuyor (uc_boyut.ciz_yumusak). Panel ve yazilar TAM cozunurlukte
+# kaliyor: kareyi butunuyle kucultmek PIL'in kendi yumusattigi metni
+# ikinci kez yumusatip okunakligi dusuruyordu.
+#
+# 1-29 ARASI DERSLERDE KULLANILMIYOR. Onlar yayinlandi ve gunluk akis
+# yalniz kuyruktaki dersi yeniden render ediyor; bitmis bir dersin
+# kodunu kozmetik icin degistirmek hicbir ciktiyi iyilestirmez, yalnizca
+# dogrulayamadigim bir degisiklik birakir (no-backfill).
+KENAR_KAT = 3
+
 GUNDUZ = False
 
 # Gunduz paleti: gokyuzu acik, sis cok daha geride baslar ki UZAK secilir kalsin.
@@ -7878,7 +7890,9 @@ def kare_tepki3b(t):
 
     kamera = Kamera([TEP_X, TEP_H, -TEP_D], [TEP_X, 0.0, TEP_HZ], G, Y,
                     fov=TEP_FOV)
-    s.ciz(d, kamera, gok)
+    _yer = tuple(int(v * 0.42) for v in asfalt)
+    uc_boyut.ciz_yumusak(s, im, kamera, gok,
+                         yarikure=(gok, _yer, 0.22), kat=KENAR_KAT)
 
     # HIZ ROZETI. Panelden ONCE ve sari cubugun etiketinden once ciziliyor:
     # rozet en sonda iken cubuk motorun hizasina geldiginde "BURADASIN"
@@ -7929,9 +7943,22 @@ def kare_tepki3b(t):
         yazi_m = "BURADASIN" if isz < 0.9 else "1 SANİYE SONRA BURADASIN"
         fo = s2.font(26)
         tw = d.textlength(yazi_m, font=fo)
-        d.rounded_rectangle([16, isaret_y - 42, 16 + tw + 24, isaret_y - 2],
+        # Rozet cubukla birlikte asagi iniyor (t=7,5'te y=849, t=11,9'da
+        # y=1216) ve en altta sol alttaki "50 km/h" rozetine biniyordu:
+        # x 54-216, y 1206-1258. Tasma taramasi 127x18 px ortusme buldu.
+        # ONCE GORUNMUYORDU, cunku tarama bu sahneyi tek fazda koşuyordu -
+        # evre oneki "tep", ayarlayici "tepki_faz_ayarla", tutmuyordu.
+        #
+        # Etiketi o anda SAKLAMAK yanlis olurdu: cubugun motora vardigi an
+        # fazin can alici ani ve yazi tam orada "BURADASIN"a donuyor.
+        # Onun yerine catisma yuksekligine inince saga, rozetin yanina
+        # kayiyor. Uzun metin ("1 SANIYE SONRA...") bu yukseklige hic
+        # inmiyor (en alt y=1121), yani saga kayan hep kisa metin;
+        # 232 + 140 + 24 = 396, motosikletin soluna (x 457) siginiyor.
+        ex = 232 if isaret_y > 1180 else 16
+        d.rounded_rectangle([ex, isaret_y - 42, ex + tw + 24, isaret_y - 2],
                             8, fill=(0, 0, 0, 206))
-        s2.yazi(d, (28, isaret_y - 39), yazi_m, 26, (236, 198, 70))
+        s2.yazi(d, (ex + 12, isaret_y - 39), yazi_m, 26, (236, 198, 70))
 
     # O10: duran aracin stop lambalari. _araba stop seridini govdeyle
     # neredeyse ayni kirmiziya boyuyor, "duran arac" oldugunu soyleyen tek
@@ -8467,7 +8494,9 @@ def kare_ekipman3b(t):
 
     kamera = Kamera([EKP_X, EKP_H, -EKP_D], [EKP_X, 0.0, EKP_HZ], G, Y,
                     fov=EKP_FOV)
-    s.ciz(d, kamera, gok)
+    _yer = tuple(int(v * 0.42) for v in asfalt)
+    uc_boyut.ciz_yumusak(s, im, kamera, gok,
+                         yarikure=(gok, _yer, 0.22), kat=KENAR_KAT)
 
     # SERIT ETIKETI. Seridin BITISI panelin arkasina dusuyor (olculdu:
     # 16,4 m icin y=616, 53,1 m icin y=283; panelin alti 846). Yani serit
@@ -9010,7 +9039,9 @@ def kare_siluet3b(t):
 
     kamera = Kamera([SIL_X, SIL_H, -SIL_D], [SIL_X, 0.0, SIL_HZ], G, Y,
                     fov=SIL_FOV)
-    s.ciz(d, kamera, gok)
+    _yer = tuple(int(v * 0.42) for v in asfalt)
+    uc_boyut.ciz_yumusak(s, im, kamera, gok,
+                         yarikure=(gok, _yer, 0.22), kat=KENAR_KAT)
 
     # CUBUK ETIKETLERI. Cubuklar ne oldugunu yaziyla soyluyor; ekipman
     # dersinde ogrenildi ki boyali bir sekil tek basina hicbir sey
@@ -9472,7 +9503,9 @@ def kare_beceri3b(t):
 
     kamera = Kamera([BEC_X, BEC_H, -BEC_D], [BEC_X, 0.0, BEC_HZ], G, Y,
                     fov=BEC_FOV)
-    s.ciz(d, kamera, gok)
+    _yer = tuple(int(v * 0.42) for v in asfalt)
+    uc_boyut.ciz_yumusak(s, im, kamera, gok,
+                         yarikure=(gok, _yer, 0.22), kat=KENAR_KAT)
 
     # STOP LAMBASI. Fren fazlarinda yaniyor. Kutu olarak eklenince
     # Lambert'ten sonuk cikiyor, o yuzden 2B (ders 30'da da boyle).
@@ -10026,7 +10059,9 @@ def kare_bekleme3b(t):
     sal_y = 0.10 * math.sin(t * 0.31 + 1.1)
     kamera = Kamera([BEK_X + sal_x, BEK_H + sal_y, BEK_D + mz],
                     [BEK_SERIT, 0.0, BEK_HZ + mz], G, Y, fov=BEK_FOV)
-    s.ciz(d, kamera, gok)
+    _yer = tuple(int(v * 0.42) for v in asfalt)
+    uc_boyut.ciz_yumusak(s, im, kamera, gok,
+                         yarikure=(gok, _yer, 0.22), kat=KENAR_KAT)
 
     # --- kacis sayaci -------------------------------------------------------
     # Motosiklet kimildarken kac metre aldigini yaziyor; yoksa ileri
@@ -10455,7 +10490,9 @@ def kare_anilik3b(t):
 
     kamera = Kamera([ANI_X, ANI_H, -ANI_D], [ANI_X, 0.0, ANI_HZ], G, Y,
                     fov=ANI_FOV)
-    s.ciz(d, kamera, gok)
+    _yer = tuple(int(v * 0.42) for v in asfalt)
+    uc_boyut.ciz_yumusak(s, im, kamera, gok,
+                         yarikure=(gok, _yer, 0.22), kat=KENAR_KAT)
 
     # ROZET. Bu derste fren CANLANDIRILMIYOR: rapor bir korelasyon
     # buldu, teknik tarif etmedi. Rozet bunu soyluyor.
@@ -10834,7 +10871,9 @@ def kare_banket3b(t):
 
     kamera = Kamera([BNK_X, BNK_H, -BNK_D], [BNK_X, 0.0, BNK_HZ], G, Y,
                     fov=BNK_FOV)
-    s.ciz(d, kamera, gok)
+    _yer = tuple(int(v * 0.42) for v in asfalt)
+    uc_boyut.ciz_yumusak(s, im, kamera, gok,
+                         yarikure=(gok, _yer, 0.22), kat=KENAR_KAT)
 
     # ROZET. Bu derste hicbir sey canlandirilmiyor: tablo kaza
     # sonrasi olum riski, sahne yalniz yol kenarini gosteriyor.
