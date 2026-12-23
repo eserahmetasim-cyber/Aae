@@ -237,10 +237,9 @@ jobs:
             exit 1
           fi
           # 16 Ara: burasi kod ne olursa olsun "gecti" yaziyordu. Yani
-          # uyari varken (kod 1) log basarili bir satir yaziyordu ve
-          # uyariyi izleyen taraf bunu "temiz" diye okuyordu. Eski
-          # metni buraya AYNEN yazmiyorum: izleyen oturum o ifadeyi
-          # grep ile ariyor, yorumda gecmesi yanlis alarm veriyor. Onay suruklenmesi tam bu yuzden kimseye
+          # uyari varken (kod 1) log'da "Sistem denetimi gecti (kod 1)"
+          # goruluyordu ve uyariyi izleyen taraf bunu "temiz" diye
+          # okuyordu. Onay suruklenmesi tam bu yuzden kimseye
           # gorunmemisti. Yayini DURDURMUYORUZ: AAE 16 Aralik'ta
           # "uyariyla devam etsin" dedi, sozlesme madde 6'ya yazildi.
           # Yalniz konu cakismasi (kod 2) yayini durdurur.
@@ -255,6 +254,20 @@ jobs:
         run: |
           chmod +x scripts/make_training_video.sh
           ./scripts/make_training_video.sh "$DERS" "$CIKTI"
+
+      # Render'in CIKTISI onaylanan videoyla ayni mi. yml_sha256,
+      # kod_sha256 ve onay kapisi GIRDIYI kontrol ediyor; cikti
+      # olculmuyordu. 23 Aralik'ta ders 31 ilk kez yeni motorla
+      # yayinlandiginda CI'in dosyasi onaylanan kopyadan %0,37 farkli
+      # cikti ve bunu olcerek degil, sorusturarak anladim (sebep ffmpeg
+      # surum farkiydi, resim ayniydi). Artik olculuyor.
+      # DURDURMUYOR: AAE'nin kurali "uyariyla devam etsin". Sapma
+      # ::warning olarak gorunur, yayin surer.
+      - name: Yayinlanacak video onaylananla ayni mi
+        if: steps.sec.outputs.bos != 'evet'
+        continue-on-error: true
+        run: |
+          python3 scripts/olcum/yayin_denetle.py "$CIKTI" --ders "$DERS"
 
       - name: Hazir videoyu artifact olarak ver
         if: steps.sec.outputs.bos != 'evet'

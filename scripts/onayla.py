@@ -61,18 +61,52 @@ def _son_video(ders: dict) -> str | None:
 
 
 def _video_bilgisi(yol: str) -> dict:
-    """ffprobe ile sure ve boyut; ffprobe yoksa bos doner."""
+    """ffprobe ile sure, boyut, KARE SAYISI ve SES YUKSEKLIGI.
+
+    Kare sayisi ve LUFS 23 Aralik'ta eklendi. Sebebi: kod_sha256 onayin
+    KODUNU koruyor, ama yayin anindaki render'in ciktisini kimse
+    olcmuyordu. Ders 31 ilk kez yeni motorla yayinlandiginda CI'daki
+    dosya 9.631.470 bayt, onaylanan kopya 9.667.091 bayt cikti - %0,37
+    fark. Arastirildi: resmi belirleyen Pillow iki yerde de 13.0.0, fark
+    ffmpeg surumunden (burada 6.1.1, CI'da 8.0.1), yani kodlayici
+    belirsizligi. Ama bu SORUSTURMAYLA anlasildi, OLCUMLE degil - cunku
+    karsilastirilacak bir sayi yoktu. Simdi var.
+
+    Bayt boyutu bilerek kaydedilmiyor: iki ffmpeg surumu ayni kareden
+    farkli bitstream uretir, yani boyut esitligi beklenemez. Kare
+    sayisi, sure, cozunurluk ve LUFS ise kodlayicidan bagimsiz
+    olmalidir; sapiyorlarsa resim ya da ses gercekten degismistir.
+    """
+    bilgi = {}
     try:
         c = subprocess.run(
             ["ffprobe", "-v", "error", "-select_streams", "v:0",
-             "-show_entries", "stream=width,height,duration",
+             "-count_frames", "-show_entries",
+             "stream=width,height,duration,nb_read_frames",
              "-of", "json", yol],
             capture_output=True, text=True, check=True)
         a = json.loads(c.stdout)["streams"][0]
-        return {"genislik": a.get("width"), "yukseklik": a.get("height"),
-                "sure_sn": round(float(a.get("duration", 0)), 1)}
+        bilgi = {"genislik": a.get("width"), "yukseklik": a.get("height"),
+                 "sure_sn": round(float(a.get("duration", 0)), 1)}
+        kare = a.get("nb_read_frames")
+        if kare not in (None, "N/A"):
+            bilgi["kare_sayisi"] = int(kare)
     except Exception:
-        return {}
+        return bilgi
+    try:
+        c = subprocess.run(
+            ["ffmpeg", "-nostdin", "-v", "info", "-i", yol,
+             "-af", "ebur128", "-f", "null", "-"],
+            capture_output=True, text=True)
+        # Son "I:  -18.5 LUFS" satiri ozetin integrated degeri.
+        for satir in reversed(c.stderr.splitlines()):
+            s = satir.strip()
+            if s.startswith("I:") and "LUFS" in s:
+                bilgi["lufs"] = round(float(s.split()[1]), 1)
+                break
+    except Exception:
+        pass
+    return bilgi
 
 
 def _yml_ozeti(yol: str) -> str:

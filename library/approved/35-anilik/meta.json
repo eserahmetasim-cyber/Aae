@@ -11,7 +11,7 @@
   "muzik": "assets/muzik/aae_yol.mp3",
   "muzik_ses": 0.36,
   "kaynak_ses": 0.012,
-  "onay_tarihi": "2026-12-22T22:30:00+00:00",
+  "onay_tarihi": "2026-12-23T14:00:34+00:00",
   "yml_sha256": "db05da0cfdc16ea830843254ef6884870fc103694152f3aca130937411b00ca9",
   "kod_sha256": "bc6ac1f6c7b09effb188a10887b87a013f22e6f6b85217b420e07c7887ee6e22",
   "kod_dosyalari": [
@@ -77,5 +77,7 @@
   },
   "genislik": 1080,
   "yukseklik": 1920,
-  "sure_sn": 55.0
+  "sure_sn": 55.0,
+  "kare_sayisi": 1650,
+  "lufs": -18.5
 }
