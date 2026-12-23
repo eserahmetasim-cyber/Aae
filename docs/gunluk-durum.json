@@ -1035,5 +1035,33 @@
       "content_rafta_ya_bakan_tek_sey": "scripts/olcum/tasma.py (kasten; raftakileri de olcebilsin diye). Yayin yoluna dokunmuyor.",
       "KUYRUK_SAYIMI": "Kuyruk sayimi content/dersler/ uzerinden yapildigi icin rafta/ dosyasi sayiya KARISMIYOR — 37 ders dosyasi, 29 yayinlanan, kuyruk 8."
     }
+  },
+  "_GUNLUK_23_12": {
+    "olcum_saati": "23.12.2026 07:11-07:18Z",
+    "DERS_30_ACILDI": {
+      "video": "BUSJxHWJaSs",
+      "oEmbed": "http=200",
+      "baslik": "Frene Basmadan Önce: Durma Mesafesinin Yarısı Sensin | Yol Okulu #30 #Shorts",
+      "publishAt_logdan": "23.12.2026 10:00 Istanbul (2026-12-23T07:00:00Z) — tuttu",
+      "arac_sinamasi": "ders 29 naAgXQctHWk -> 200 (kural 10)",
+      "not": "YEDINCI gun ust uste tuttu (24-30)."
+    },
+    "kosu": "51049722413 schedule success, basla 22.12 11:48:25Z bitis 12:01:50Z (13,4 dk), sha 2e23da3; sistem denetimi kod 1 (beklenen), yayin devam etti",
+    "site": "/, www, /ads.txt, /en/, iki Play sayfasi -> hepsi 200; ads.txt ve iki ana sayfadaki pub id dogru",
+    "kuyruk": "ders dosyasi 39, onayli 39, yayinlanan 30 -> KUYRUK 9. Yeni gelenler: 38-ray, 39-offtrack (video oturumu). 37-motor-freni zaten dunku kayitta."
+  },
+  "_PLAY_HIZMET_UCRETI_TURKIYE_23_12": {
+    "posta": "googleplay-noreply@google.com, 22.12.2026 20:27Z, 'Yakinda yapilacak hizmet ucreti guncellemeleri ve faturalandirma tercihi programi'",
+    "GOVDESI_OKUNDU": "evet (kural: adsense/play postasinin govdesi okunur)",
+    "NE_DIYOR": [
+      "31 Aralik 2026'dan itibaren Turkiye (+ Guney Kore, Guney Afrika) icin gecerli.",
+      "Hizmet ucreti dusuyor ve faturalandirma ucreti hizmet ucretinden AYRILIYOR.",
+      "Yillik kazancin ilk 1 milyon ABD dolari icin hizmet ucreti %10'DAN BASLIYOR; otomatik yenilenen aboneliklerde de %10.",
+      "Faturalandirma tercihi programi bu bolgelerdeki TUM dijital icerik/hizmet gelistiricilerini kapsayacak sekilde genisliyor (istege bagli kayit).",
+      "Games Level Up ve Uygulama Deneyimi programlarinin ucret tablolari da bu bolgeleri kapsiyor."
+    ],
+    "AAE_YI_ETKILIYOR_MU": "EVET, bir uygulamada. OLCTUM (23.12 07:17Z): Play magaza sayfasinda com.saemuhendislik.yol_okulu_3b 'Uygulama ici satin alma' rozetini TASIYOR (baslik ve gelistirici adinin hemen ardinda); com.saemuhendislik.mini_muhendis'te bu dize SIFIR kez geciyor (kural 10 denetimi: desen bulmasi gereken yerde buluyor, olmayan yerde bulmuyor).",
+    "EYLEM_GEREKIYOR_MU": "HAYIR. Dusen ucret kendiliginden uygulanir; faturalandirma tercihi programi istege bagli. AAE'ye BILGI olarak bir kez soylendi, tekrar edilmeyecek.",
+    "⛔": "Play Console'a girilemez (tarayici erisimi yok); ucret/abonelik ayari AAE'nin isi, onun adina hicbir programa kaydolunmaz."
   }
 }
