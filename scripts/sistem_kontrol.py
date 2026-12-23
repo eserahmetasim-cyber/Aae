@@ -233,7 +233,14 @@ def kendi_cakismasi(r):
         except Exception as hata:
             r.u("ders %s taranamadi: %s" % (ad, hata))
 
+    # "Artik cakismiyor" demek icin IKI dersin de burada olmasi lazim.
+    # Yayin dalinda prova ederken cikti: ders 40 oraya henuz gitmemisti
+    # ve kontrol "7-40 satiri silinebilir" diyordu. Silinseydi, ders 40
+    # vardiginda karar kaybolmus olacakti. Eksik ders sessizlik sebebi.
+    mevcut = {int(d["no"]) for _, d in hepsi if d.get("no") is not None}
     for c in sorted(set(kabul) - gorulen):
+        if not set(c) <= mevcut:
+            continue
         r.u("cakisma kabul defterinde artik cakismayan cift: %s-%s "
             "(satiri silinebilir)" % c)
     print("  %d cift isaretlendi · %d'i karara baglanmis · %s"
