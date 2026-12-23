@@ -1,5 +1,5 @@
 {
-  "guncelleme": "2026-12-23T14:01:24+00:00",
+  "guncelleme": "2026-12-23T19:15:28+00:00",
   "dersler": [
     {
       "klasor": "01-acil-fren",
@@ -350,6 +350,15 @@
       "video": "library/approved/39-offtrack/39-offtrack.mp4",
       "meta": "library/approved/39-offtrack/meta.json",
       "onay_tarihi": "2026-12-23T14:01:16+00:00",
+      "durum": "onaylandi"
+    },
+    {
+      "klasor": "40-udonusu",
+      "ders_no": 40,
+      "baslik": "Tek Hamlede Dönemezsin",
+      "video": "library/approved/40-udonusu/40-udonusu.mp4",
+      "meta": "library/approved/40-udonusu/meta.json",
+      "onay_tarihi": "2026-12-23T19:15:19+00:00",
       "durum": "onaylandi"
     }
   ]
