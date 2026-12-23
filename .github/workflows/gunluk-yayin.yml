@@ -255,6 +255,20 @@ jobs:
           chmod +x scripts/make_training_video.sh
           ./scripts/make_training_video.sh "$DERS" "$CIKTI"
 
+      # Render'in CIKTISI onaylanan videoyla ayni mi. yml_sha256,
+      # kod_sha256 ve onay kapisi GIRDIYI kontrol ediyor; cikti
+      # olculmuyordu. 23 Aralik'ta ders 31 ilk kez yeni motorla
+      # yayinlandiginda CI'in dosyasi onaylanan kopyadan %0,37 farkli
+      # cikti ve bunu olcerek degil, sorusturarak anladim (sebep ffmpeg
+      # surum farkiydi, resim ayniydi). Artik olculuyor.
+      # DURDURMUYOR: AAE'nin kurali "uyariyla devam etsin". Sapma
+      # ::warning olarak gorunur, yayin surer.
+      - name: Yayinlanacak video onaylananla ayni mi
+        if: steps.sec.outputs.bos != 'evet'
+        continue-on-error: true
+        run: |
+          python3 scripts/olcum/yayin_denetle.py "$CIKTI" --ders "$DERS"
+
       - name: Hazir videoyu artifact olarak ver
         if: steps.sec.outputs.bos != 'evet'
         uses: actions/upload-artifact@v4
