@@ -12421,6 +12421,313 @@ def kare_offtrack3b(t):
 
     return im
 
+# ---------------------------------------------------------------------------
+# DERS 40 - U DONUSU ICIN GEREKEN ALAN
+# ---------------------------------------------------------------------------
+UD_L = 1.470        # dingil mesafesi; modelin KAYITLI aks konumlari, varsayim degil
+UD_SERIT = 3.50     # tek serit genisligi
+UD_KAT = 3          # supersampling kati
+UD_ACILAR = (30.0, 35.0, 40.0, 45.0)
+UD_ANA = 35.0       # dersin ana ornegi
+
+UD_FAZ = [(4.0, "cap"), (12.0, "acik"), (20.0, "aralik"),
+          (28.0, "karsi"), (36.0, "hamle"), (45.0, "kural")]
+
+
+def ud_faz_ayarla(metin):
+    """YAML'dan faz cizelgesini kurar (tasma taramasi bunu cagiriyor)."""
+    global UD_FAZ
+    f = []
+    for parca in metin.split(","):
+        parca = parca.strip()
+        if not parca:
+            continue
+        zaman, _, ad = parca.partition(":")
+        f.append((float(zaman), ad.strip()))
+    if f:
+        UD_FAZ = sorted(f)
+
+
+def ud_evre(t):
+    """Zamandan faz anahtari ve fazin baslangic ani."""
+    anahtar, bas = UD_FAZ[0][1], UD_FAZ[0][0]
+    for zaman, ad in UD_FAZ:
+        if t >= zaman:
+            anahtar, bas = ad, zaman
+    return anahtar, bas
+
+
+def ud_yaricaplar(derece):
+    """Arka ve on tekerin donus yaricaplari. R_o^2 = R_a^2 + L^2."""
+    r = math.radians(derece)
+    return UD_L / math.tan(r), UD_L / math.sin(r)
+
+
+def _ud_yay(s, cx, cz, ic, dis, renk, katman, t0=0.0, t1=360.0, adim=6.0,
+            oynama=0, tohum=0):
+    """(cx, cz) merkezli halka dilimi. _ot_yay'in merkezi sabit, bu degil.
+
+    Tonlar karo indisinden turedigi icin kare kare SABIT: ayni karo her
+    karede ayni ton, yoksa doku titrer ve H.264'un zamansal tahmini
+    coker (ders 37'de olculdu).
+    """
+    i, a = 0, t0
+    while a < t1 - 1e-9:
+        ab = min(t1, a + adim)
+        c = renk
+        if oynama:
+            o = _ton(i * 3 + 7, tohum, oynama)
+            c = tuple(max(0, min(255, v + o)) for v in renk)
+        ra, rb = math.radians(a), math.radians(ab)
+        s.yuzey([[cx + ic * math.cos(ra), 0.0, cz + ic * math.sin(ra)],
+                 [cx + dis * math.cos(ra), 0.0, cz + dis * math.sin(ra)],
+                 [cx + dis * math.cos(rb), 0.0, cz + dis * math.sin(rb)],
+                 [cx + ic * math.cos(rb), 0.0, cz + ic * math.sin(rb)]],
+                c, katman=katman)
+        a, i = ab, i + 1
+
+
+def kare_udonusu3b(t):
+    """TEPEDEN: U donusunun cizdigi daire, seridin genisligine karsi."""
+    anahtar, faz_bas = ud_evre(t)
+    yerel = t - faz_bas
+    gok, cim, asfalt = _palet()
+
+    # Ana ornek 35 derece; "aralik" fazinda aci suruyor.
+    if anahtar == "aralik":
+        # 30'dan 45'e ve geri: izleyici dairenin kuculdugunu gorsun.
+        dongu = (yerel % 8.0) / 8.0
+        aci = 30.0 + 15.0 * (2 * dongu if dongu < 0.5 else 2 * (1 - dongu))
+    else:
+        aci = UD_ANA
+    Ra, Ro = ud_yaricaplar(aci)
+    cap = 2 * Ro
+
+    # Donus merkezi: sag kenardan basliyorsun, merkez R_o kadar solda.
+    cx, cz = UD_SERIT - Ro, 0.0
+    uc_x = UD_SERIT - cap          # dairenin en sol noktasi
+    iki_serit = anahtar in ("karsi", "hamle", "kural")
+
+    KAT = UD_KAT
+    # Resim ve kamera SON cozunurlukte: kenar yumusatmayi
+    # uc_boyut.ciz_yumusak kendi yapiyor (3B katmanini KAT kat
+    # buyuk, saydam bir yuzeye cizip kucultuyor). Eski sahneler
+    # kareyi butunuyle buyuk kurup sonunda resize ediyordu; o yol
+    # panel yazilarini ikinci kez yumusatiyor.
+    im = Image.new("RGB", (G, Y), cim)
+    d = ImageDraw.Draw(im, "RGBA")
+    s = Sahne()
+
+    # --- zemin -------------------------------------------------------------
+    karsi_ren = tuple(int(c * 0.94) for c in asfalt)
+    cizgi = (205, 205, 200)
+    _ot_duz(s, -11.0, 11.0, -11.0, 11.0, cim, 0, karo=2.2, oynama=5, tohum=3)
+    # Kendi seridin 0..3,50; karsi serit -3,50..0.
+    _ot_duz(s, 0.0, UD_SERIT, -11.0, 11.0, asfalt, 1, karo=2.0, oynama=7,
+            tohum=23)
+    # Karsi serit faza gore: tek serit fazlarinda kirmiziya, iki serit
+    # fazlarinda kehribara caliyor. Boylece "iki serit yetiyor" fazi
+    # oncekilerden yalnizca yaziyla degil, KAREYLE de ayriliyor.
+    vurgu = (196, 128, 44) if iki_serit else (168, 66, 58)
+    karsi_ren = tuple(int(a_ * 0.76 + b_ * 0.24)
+                      for a_, b_ in zip(karsi_ren, vurgu))
+    _ot_duz(s, -UD_SERIT, 0.0, -11.0, 11.0, karsi_ren, 1, karo=2.0, oynama=7,
+            tohum=19)
+    # Kenar cizgileri ve orta cizgi (kesikli).
+    for x in (UD_SERIT, -UD_SERIT):
+        _ot_duz(s, x - 0.07, x + 0.07, -11.0, 11.0, (198, 198, 193), 2)
+    for k in range(8):
+        z0 = -10.0 + k * 2.8
+        _ot_duz(s, -0.07, 0.07, z0, z0 + 1.6, cizgi, 2, karo=1.6)
+
+    # --- GEREKEN DAIRE -----------------------------------------------------
+    # On tekerin izi daireyi CEVRELIYOR, arka teker icinde kaliyor. Gereken
+    # alan cevreleyen dairenin capidir: manevra bittiginde ters yonde
+    # durman gerekiyor ve butun govde o dairenin icinden geciyor.
+    # "kural" da hamleli: once yesil tam daire cizip yaninda "tek yayla
+    # sigmiyor" yazmak ayni karede iki ters isaretti. Kapanis karesi
+    # yapilmasi GEREKENI gostersin.
+    hamleli = anahtar in ("hamle", "kural")
+    sigar = hamleli or cap <= (2 * UD_SERIT if iki_serit else UD_SERIT)
+    ren = YESIL if sigar else KIRMIZI
+    halka = tuple(int(k * 0.40 + z_ * 0.60) for k, z_ in zip(ren, asfalt))
+
+    if hamleli:
+        # IKI HAMLELI DONUS - hesaplanarak cizildi, "uc hamle" sozu
+        # tekrarlanmadi. Hamle basina kazanilan aci arccos(1 - serit/R):
+        # 35 derecede 111,4. Iki hamle 223 veriyor, 180 icin ikisi
+        # yetiyor ve yol seridin disina HIC cikmiyor (hes40.py bunu
+        # nokta nokta dogruluyor: x 0,00 .. 3,50).
+        # Iki yayli yol z=0'dan z=4,8'e uzaniyor; ekranda 4,8 m yukari
+        # demek ve orayi panel kapatiyordu - ikinci yay gorunmuyordu.
+        # Yolun tamami panelin altinda kalsin diye asagi kaydiriliyor.
+        cz = -4.9
+        t1 = math.acos(1 - UD_SERIT / Ro)
+        p1 = (cx + Ro * math.cos(t1), cz + Ro * math.sin(t1))
+        c2 = (2 * p1[0] - cx, 2 * p1[1] - cz)
+        f0 = math.degrees(math.atan2(p1[1] - c2[1], p1[0] - c2[0]))
+        kalan = 180.0 - math.degrees(t1)
+        yaylar = [(cx, cz, 0.0, math.degrees(t1)),
+                  (c2[0], c2[1], f0, f0 + kalan)]
+        for ox, oz, a0, a1 in yaylar:
+            _ud_yay(s, ox, oz, Ra, Ro, halka, 2, t0=a0, t1=a1, adim=4.0)
+            for yar, kalin in ((Ro, 0.09), (Ra, 0.07)):
+                _ud_yay(s, ox, oz, yar - kalin, yar + kalin, ren, 3,
+                        t0=a0, t1=a1, adim=4.0)
+    else:
+        _ud_yay(s, cx, cz, Ra, Ro, halka, 2, adim=5.0)
+        # Izin kendisi: on teker disarida, arka iceride.
+        for yar, kalin in ((Ro, 0.09), (Ra, 0.07)):
+            _ud_yay(s, cx, cz, yar - kalin, yar + kalin, ren, 3, adim=5.0)
+
+    # --- MOTOSIKLET: dairenin uzerinde ilerliyor ---------------------------
+    # Faz basindan itibaren 0'dan 180 dereceye: U donusunun tamami.
+    ilerleme = min(1.0, max(0.0, yerel / 6.0))
+    if hamleli:
+        # Ilk hamle yolun 111,4/180'i, ikincisi kalani. Geri hamlede
+        # motosiklet GERI gidiyor ama yolu ayni; govde yonu degismiyor,
+        # degisen gidis yonu - tepeden bakarken bu gorunmez, o yuzden
+        # ayrica cizilmiyor. Yaniltmamak icin panelde yaziyor.
+        pay = math.degrees(t1) / 180.0
+        if ilerleme <= pay:
+            ta = math.radians(math.degrees(t1) * (ilerleme / pay))
+            ox, oz = cx, cz
+        else:
+            ta = math.radians(f0 + kalan * (ilerleme - pay) / (1 - pay))
+            ox, oz = c2
+        mx, mz = ox + Ro * math.cos(ta), oz + Ro * math.sin(ta)
+    else:
+        ta = math.radians(180.0 * ilerleme)
+        mx, mz = cx + Ro * math.cos(ta), cz + Ro * math.sin(ta)
+    # Gidis yonu dairenin tegeti; tepeden bakarken govde aciyi izliyor.
+    yon = math.degrees(math.atan2(math.cos(ta), -math.sin(ta)))
+    golge(s, mx, mz, zemin=asfalt, aci=yon)
+    # Direksiyon gercekten kilitte: tepeden bakarken on tekerin kirilmis
+    # olmasi dersin kendisi. Tam kilit cizilirse model icinde teker
+    # govdeye giriyor, o yuzden gorsel olarak 0,6 kati.
+    model, _, _ = motosiklet(0.0, 0.0, math.radians(aci) * 0.6)
+    s.ekle(model, R=donus([0, 1, 0], yon), t=[mx, 0.02, mz])
+
+    # --- kamera ------------------------------------------------------------
+    # 92 piksel/m: gorunen genislik 11,7 m, yol (7,0 m) karenin
+    # %60'i. 62 ile yol %40 kaliyordu ve daire ile serit
+    # arasindaki iliski gozle secilmiyordu - olcum dogruydu
+    # ama kare onu anlatmiyordu.
+    OLCEK, HEDEF = 92.0, (0.0, 0.6)
+    kamera = Kamera([HEDEF[0], 60.0, HEDEF[1]], [HEDEF[0], 0.0, HEDEF[1]],
+                    G, Y,
+                    fov=2 * math.degrees(math.atan(960.0 / (OLCEK * 60.0))),
+                    yukari=(0, 0, 1))
+    _yer = tuple(int(v * 0.42) for v in asfalt)
+    uc_boyut.ciz_yumusak(s, im, kamera, cim, yarikure=(gok, _yer, 0.22),
+                         kat=KAT)
+    d = ImageDraw.Draw(im, "RGBA")
+
+    def ekr(px_, pz_):
+        e = kamera.ekrana(kamera.kameraya(np.array([[px_, 0.0, pz_]])))
+        return float(e[0][0]), float(e[0][1])
+
+    # --- KARSI SERIT: senin olmayan alan ----------------------------------
+    # Daire her fazda ayni yere cizildigi icin "iki serit yetiyor" fazi
+    # oncekilerden yalnizca RENKLE ayriliyordu; kare degismiyordu. Burada
+    # karsi serit boyaniyor: tek serit fazlarinda kirmizi (senin degil),
+    # "karsi" fazinda kehribar (senin degil ama kullanacaksin, once bak).
+    # Kaplama 2B DEGIL, karsi seridin ZEMIN RENGI (yukarida, _ot_duz ile).
+    # Ilk denemede tam yukseklikte saydam bir dikdortgen cizmistim;
+    # tasma taramasi 800 bayrak verdi, cunku o dikdortgen panelin butun
+    # metinlerinin ustunden geciyordu. Panel sonra cizildigi icin GOZLE
+    # sorun yoktu, ama "metnin uzerinde kutu var" dogru bir tespit ve
+    # kontrolu susturmak yerine cizimi duzelttim. Zemine boyamak ayrica
+    # daha dogru: isik ve doku onu da etkiliyor.
+    s_sol, s_orta = ekr(-UD_SERIT, 0.0)[0], ekr(0.0, 0.0)[0]
+    ket = ("KARŞI ŞERİT — boş olduğunu bilmelisin" if iki_serit
+           else "KARŞI ŞERİT — senin değil")
+    kf = s2.font(24)
+    kw = d.textlength(ket, font=kf)
+    kx = (s_sol + s_orta) / 2 - kw / 2
+    d.rounded_rectangle([kx - 14, 300, kx + kw + 14, 342], 8,
+                        fill=(0, 0, 0, 200))
+    s2.yazi(d, (kx, 304), ket, 24,
+            (226, 176, 74) if iki_serit else (232, 120, 110))
+
+    # --- olcu oklari -------------------------------------------------------
+    if anahtar in ("acik", "aralik", "karsi"):
+        # Dairenin seritten TASAN kismi: 3,50'den uc_x'e kadar.
+        a1 = ekr(0.0, -7.4)
+        a2 = ekr(uc_x, -7.4)
+        if uc_x < 0:
+            # Okun rengi faza uyuyor. "karsi" fazinda cember YESIL
+            # (siginiyor) ama ok KIRMIZI kaliyordu: ayni karede iki ters
+            # isaret. Orada mesaj "yasak" degil, "bedeli karsi serit" -
+            # kehribar o yuzden.
+            ok_ren = (226, 150, 52) if iki_serit else KIRMIZI
+            d.line([a1, a2], fill=ok_ren, width=6)
+            for q in (a1, a2):
+                d.line([(q[0], q[1] - 16), (q[0], q[1] + 16)], fill=ok_ren,
+                       width=6)
+            etk = "%.2f m karşı şeritte" % abs(uc_x)
+            fo = s2.font(30)
+            tw = d.textlength(etk.replace(".", ","), font=fo)
+            ox = (a1[0] + a2[0]) / 2 - tw / 2
+            d.rounded_rectangle([ox - 14, a1[1] - 62, ox + tw + 14, a1[1] - 22],
+                                8, fill=(0, 0, 0, 206))
+            s2.yazi(d, (ox, a1[1] - 58), etk.replace(".", ","), 30, ok_ren)
+
+    # --- panel -------------------------------------------------------------
+    ph = 300
+    px, py, pw = 62, 450, G - 124
+    d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 212),
+                        outline=(92, 102, 112), width=4)
+    sag, ic = px + pw - 30, px + 26
+    s2.yazi(d, (ic, py + 14), "GEOMETRİ · ÖLÇÜLDÜ", 22, (150, 155, 162))
+
+    sayi = ("%.2f m" % cap).replace(".", ",")
+    s2.yazi(d, (sag - d.textlength(sayi, font=s2.font(48)), py + 6), sayi, 48,
+            ren)
+    s2.yazi(d, (ic, py + 46),
+            ("dönüş çapı = 2 × dingil / sin(kilit) · dingil %.2f m · "
+             "kilit %.0f°" % (UD_L, aci)).replace(".", ","),
+            19, (124, 132, 142))
+
+    if anahtar == "cap":
+        satirlar = [("Düşük hızda iki teker de aynı merkez etrafında döner.", KREM),
+                    ("Ön teker daha geniş iz çizer: R² = arka² + dingil².", KREM),
+                    ("35° kilitte gereken çap 5,13 metre.", ren),
+                    ("Şeridin genişliği 3,50.", ren)]
+    elif anahtar == "acik":
+        satirlar = [("Sağ kenardan başlıyorsun, daire sola doğru açılıyor.", KREM),
+                    ("3,50 bitiyor, daire bitmiyor.", KREM),
+                    ("1,63 metre karşı şeride taşıyorsun —", ren),
+                    ("ayağını basarsan ya da kaldırıma çıkarsan o yüzden.", ren)]
+    elif anahtar == "aralik":
+        satirlar = [("Kilit açısını bilmiyorum: varsayım.", (150, 158, 168)),
+                    ("O yüzden 30°'den 45°'ye hepsini deniyorum.", KREM),
+                    ("30° 5,88 m · 35° 5,13 · 40° 4,57 · 45° 4,16", ren),
+                    ("Hiçbiri 3,50'ye sığmıyor. Sonuç varsayıma bağlı değil.", ren)]
+    elif anahtar == "karsi":
+        satirlar = [("İki şerit 7,00 m: daire sığıyor.", KREM),
+                    ("Ama sığdığı yer karşı şerit.", KREM),
+                    ("Yani bu manevra karşı şeridi KULLANIYOR —", ren),
+                    ("boş olduğunu bilmiyorsan yapma.", ren)]
+    elif anahtar == "hamle":
+        satirlar = [("\"Üç hamle\" diyorlar; hesapladım, İKİSİ yetiyor.", KREM),
+                    ("Hamle başına arccos(1−şerit/R) = 111° kazanıyorsun.", KREM),
+                    ("İleri 111° + geri 69° = 180. Hem de şeridin", ren),
+                    ("dışına hiç çıkmadan. Üçüncüsü düzgün durmak için.", ren)]
+    else:
+        satirlar = [("Tek yayla dönmek şeride sığmıyor: 5,13 > 3,50.", KREM),
+                    ("İki hamleyle sığıyor ve karşı şeride girmiyorsun.", KREM),
+                    ("Yani soru \"dönebilir miyim\" değil,", ren),
+                    ("\"kaç hamlede\". Tek hamlede ısrar: karşı şerit.", ren)]
+    for i, (metin, renk) in enumerate(satirlar):
+        s2.yazi(d, (ic, py + 62 + i * 36 + (12 if i >= 2 else 0)), metin, 26,
+                renk)
+    s2.yazi(d, (ic, py + 254),
+            "Düşük hız geometrisi: lastik kayması ÖLÇÜLMEDİ.", 21,
+            (150, 158, 168))
+    return im
+
+
 def main():
     ap = argparse.ArgumentParser(description="AAE 3 boyutlu sahne uretici")
     ap.add_argument("--sahne",
@@ -12431,7 +12738,8 @@ def main():
                              "tutus", "basinc", "kamber", "cizgi", "gorus", "grup", "donus",
                              "stabilize", "tepki", "ekipman", "siluet",
                              "beceri", "bekleme", "anilik",
-                             "banket", "motorfreni", "ray", "offtrack"),
+                             "banket", "motorfreni", "ray", "offtrack",
+                             "udonusu"),
                     required=True)
     ap.add_argument("--sure", type=float, default=60.0)
     ap.add_argument("--fazlar", default="")
@@ -12526,6 +12834,9 @@ def main():
     elif args.sahne == "offtrack":
         ot_faz_ayarla(args.fazlar)
         cizer = kare_offtrack3b
+    elif args.sahne == "udonusu":
+        ud_faz_ayarla(args.fazlar)
+        cizer = kare_udonusu3b
     elif args.sahne == "ruzgar":
         ruzgar_faz_ayarla(args.fazlar)
         cizer = kare_ruzgar3b

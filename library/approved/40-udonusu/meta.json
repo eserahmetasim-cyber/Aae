@@ -1,0 +1,85 @@
+{
+  "klasor": "40-udonusu",
+  "ders_no": 40,
+  "slug": "udonusu",
+  "seri": "MOTOSİKLET YOL OKULU",
+  "baslik": "Tek Hamlede Dönemezsin",
+  "alt_baslik": "U dönüşü 5,13 metre ister, şerit 3,50",
+  "handle": "@aae_motorcycle",
+  "video": "40-udonusu.mp4",
+  "kaynak_render": "output/2026-12-23_ders40_udonusu_v1.mp4",
+  "muzik": "assets/muzik/aae_yol.mp3",
+  "muzik_ses": 0.36,
+  "kaynak_ses": 0.012,
+  "onay_tarihi": "2026-12-23T19:15:19+00:00",
+  "yml_sha256": "87e8523184ff95ba810f53684ddaa0115eb3480bf9c1b9f1ac9ac36c9b6cd324",
+  "kod_sha256": "8f6b33318a5c480ad515a24cd0a45d1a9fdd73c0baaf3d1ffa77a6c6a6ca4d3e",
+  "kod_dosyalari": [
+    "uc_boyut.py",
+    "sinema.py",
+    "sahne_uret.py",
+    "adv_motor.py",
+    "sahne3b.py:kare_<sahne>3b"
+  ],
+  "durum": "onaylandi",
+  "adimlar": [
+    {
+      "t": 4.0,
+      "bitis": 12.0,
+      "metin": "1 · Dönüş çapı = 2 × dingil / sin(kilit) — 35°'de 5,13 metre"
+    },
+    {
+      "t": 12.0,
+      "bitis": 20.0,
+      "metin": "2 · Şerit 3,50: daire 1,63 metre karşı şeride taşıyor"
+    },
+    {
+      "t": 20.0,
+      "bitis": 28.0,
+      "metin": "3 · 30°'den 45°'ye hepsi taşıyor — sonuç varsayıma bağlı değil"
+    },
+    {
+      "t": 28.0,
+      "bitis": 36.0,
+      "metin": "4 · İki şerit yetiyor, ama yettiği yer karşı şerit"
+    },
+    {
+      "t": 36.0,
+      "bitis": 45.0,
+      "metin": "5 · 'Üç hamle' folklor: hesap iki diyor — ileri 111° + geri 69°"
+    },
+    {
+      "t": 45.0,
+      "bitis": 55.0,
+      "metin": "6 · İki hamlede şeridin dışına hiç çıkmıyorsun"
+    }
+  ],
+  "youtube": {
+    "baslik": "Tek Hamlede Dönemezsin: U Dönüşü Kaç Metre İster | Yol Okulu #40 #Shorts",
+    "aciklama": "U dönüşünü tek yayda yapmak kaç metre genişlik ister? Ölçtüm:\n5,13 metre. Şehir içi şerit 3,50. Yani tek hamlede dönersen 1,63\nmetre karşı şeritte oluyorsun.\n\nBU DERS 7'NİN TEKRARI DEĞİL. Ders 7 U dönüşünün NASIL yapıldığını\nanlatıyor: baş çevir, debriyajı sürtünme bölgesinde tut, arka frene\nhafif bas, ön frene dokunma. İçinde tek bir ölçü yok. Bu ders tam\ntersi: tek bir teknik yok, baştan sona ölçü. Soru \"nasıl yaparım\"\ndeğil, \"yer var mı ve kaç hamlede\".\n\nGEOMETRİ\n\nDüşük hızda, lastik kaymazken iki tekerin merkezi de aynı dönüş\nmerkezi etrafında döner. Dingil mesafesi L, direksiyon kilit\naçısı d iken:\n\n    arka teker yarıçapı   R_a = L / tan(d)\n    ön teker yarıçapı     R_o = L / sin(d)\n\nÖn teker daha geniş iz çizer, çünkü dönüş merkezine uzaklığı\nhipotenüstür: R_o² = R_a² + L². Gereken genişlik ön tekerin\nçizdiği dairenin çapıdır, 2·R_o — manevra bitince ters yönde\ndurman gerekiyor ve bütün gövde o dairenin içinden geçiyor.\n\nSAYILAR (dingil 1,470 m)\n\n    kilit 30° → çap 5,88 m\n    kilit 35° → çap 5,13 m\n    kilit 40° → çap 4,57 m\n    kilit 45° → çap 4,16 m\n\nŞerit 3,50 m. Hiçbiri sığmıyor. 3,75 metrelik geniş bir şerit\nbile yetmiyor. İki şerit (7,00 m) her açıda yetiyor — ama\nyettiği yer karşı şerit, yani o manevra karşı şeridi kullanıyor.\n\nDİREKSİYON KİLİT AÇISI VARSAYIM, VE BUNU SAKLAMIYORUM\n\nMotorun gerçek kilit açısını yayınlanmış bir kaynaktan\nçekemedim. O yüzden tek bir değer seçip gerçekmiş gibi\nsunmuyorum: 30 dereceden 45 dereceye hepsini hesapladım ve sonuç\naralığın her yerinde aynı çıktı. Bir varsayımı gizlemenin en\ndürüst yolu, sonucun ona bağlı olmadığını göstermek.\n\nDingil mesafesi varsayım DEĞİL: 1,470 m, kanalın kendi onaylı 3B\nmotor modelinin kayıtlı aks konumlarından ölçüldü.\n\n\"ÜÇ HAMLE\" FOLKLOR ÇIKTI\n\nBu videoyu hazırlarken ben de \"üç hamleli dönüş\" diyecektim.\nSonra hesapladım. Sağ kenardan tam kilitle dönerken ön teker\nx = şerit − R(1−cos a) yolunu çiziyor; şeritte kalma şartı\nhamle başına en çok\n\n    a_max = arccos(1 − şerit/R)\n\nderece kazandırıyor. 35 derecede 111,4°. İki hamle 223° ediyor,\n180 için ikisi yetiyor. Üstelik iki hamleli yol şeridin dışına\nhiç çıkmıyor: x aralığı 0,00 – 3,50 m. Üçüncü hamle dönüş için\ndeğil, şeritte düzgün durmak için.\n\nYani soru \"dönebilir miyim\" değil, \"kaç hamlede\". Tek hamlede\nısrar etmek karşı şeride girmek demek.\n\nÖLÇÜLMEYEN, BU YÜZDEN SÖYLENMEYEN\n\nLastik kayması hesaba girmedi — hepsi düşük hız geometrisi.\nYokuş, zemin, yük, yolcu da girmedi. Geri hamlede motosikleti\nyürütmenin zorluğu da ayrı mesele: geometri \"olur\" diyor, beceri\nbaşka bir ders (ders 07).\n\nBu bir kurs değil, ölçüm defteri. Kararı sen verirsin.\n\n#Shorts",
+    "etiketler": [
+      "motosiklet",
+      "motosiklet güvenliği",
+      "u dönüşü",
+      "dönüş yarıçapı",
+      "düşük hız manevra",
+      "sürüş teknikleri",
+      "trafik güvenliği",
+      "yol okulu",
+      "geometri",
+      "aae"
+    ],
+    "kategori": "2",
+    "gizlilik": "private"
+  },
+  "instagram": {
+    "caption": "TEK HAMLEDE DÖNEMEZSİN — U dönüşü 5,13 metre ister, şerit 3,50.\n\nDers 7 nasıl yapılacağını anlatıyordu; bu ders yer olup olmadığını.\n\nDüşük hızda iki tekerin merkezi de aynı dönüş merkezi etrafında\ndöner. Ön teker daha geniş iz çizer: R_o = dingil / sin(kilit).\nGereken genişlik o dairenin çapı, 2·R_o.\n\nDingil 1,470 m (kanalın kendi onaylı 3B modelinin kayıtlı aks\nkonumlarından — varsayım değil):\n\n· kilit 30° → 5,88 m\n· kilit 35° → 5,13 m\n· kilit 40° → 4,57 m\n· kilit 45° → 4,16 m\n\nŞerit 3,50. Hiçbiri sığmıyor. Kilit açısı varsayım, o yüzden\ntek değer seçmedim — aralığın tamamını hesapladım, sonuç\ndeğişmiyor.\n\n\"Üç hamle\" diyorlar; hesapladım, ikisi yetiyor. Hamle başına\narccos(1−şerit/R) = 111° kazanıyorsun, ileri 111 + geri 69 = 180.\nÜstelik şeridin dışına hiç çıkmadan. Üçüncüsü dönüş için değil,\ndüzgün durmak için.\n\nSoru \"dönebilir miyim\" değil, \"kaç hamlede\".\n\nLastik kayması ölçülmedi: hepsi düşük hız geometrisi.\n\n#motosiklet #motosikletguvenligi #udonusu #manevra #surusteknikleri\n#trafikguvenligi #yolokulu #motorcu #geometri #aae",
+    "feed_de_paylas": true,
+    "kapak_url": ""
+  },
+  "genislik": 1080,
+  "yukseklik": 1920,
+  "sure_sn": 55.0,
+  "kare_sayisi": 1650,
+  "lufs": -18.5
+}

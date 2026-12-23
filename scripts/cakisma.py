@@ -88,10 +88,156 @@ def tara(bas_metin: str, govde_metin: str, veri: dict) -> list:
     return bulunan
 
 
+# Seride her derste gecen kelimeler. Bunlar ortak olunca cakisma degil;
+# "motosiklet" iki baslikta geciyor diye iki ders ayni konu olmaz.
+GECIS = {
+    "ve", "ile", "bir", "bu", "o", "da", "de", "mi", "mu", "ne", "icin",
+    "gibi", "ama", "yok", "var", "olur", "olmaz", "nasil", "neden",
+    "kadar", "daha", "cok", "az", "en", "her", "hic", "sen", "seni",
+    "senin", "sana", "yol", "okulu", "yolu", "shorts", "motosiklet",
+    "motor", "surus", "surucu", "sur", "mu", "mi", "degil", "yapilir",
+    # Sayi sozcukleri serinin baslik kalibinda cok geciyor ("Iki Itis,
+    # Tek Karar" / "Iki Kisi, Tek Denge") ve tek baslarina konu
+    # tasimiyorlar. Ikili olarak ("iki hamle") yine yakalaniyorlar.
+    "iki", "tek", "uc", "dort", "bes", "ilk", "son",
+}
+
+
+def _konu_kelimeleri(metin: str) -> set:
+    """Baslik metninden konu tasiyan kelimeler. Gecis kelimeleri ve
+    iki harften kisa olanlar atilir."""
+    kel = {k.strip(".,:;!?·—-()\"'#|") for k in _sade(metin).split()}
+    return {k for k in kel if len(k) > 2 and k not in GECIS}
+
+
+def _ikililer(metin: str) -> set:
+    """Ardisik kelime ciftleri. 'u donusu' tek basina 'u' ve 'donusu'den
+    cok daha guclu bir isaret; ders 07 ile 40 tam burada yakalaniyor."""
+    kel = [k.strip(".,:;!?·—-()\"'#|") for k in _sade(metin).split()]
+    kel = [k for k in kel if k]
+    return {"%s %s" % (kel[i], kel[i + 1])
+            for i in range(len(kel) - 1)
+            # IKI kelimesi de anlamli olmali. "ister yol" ikilisi ders
+            # 15 ile 40'i eslestirmisti; "yol" gecis kelimesi, rastlanti.
+            if kel[i] not in GECIS and kel[i + 1] not in GECIS}
+
+
+def kendi_dersler(klasor: str = "content/dersler") -> list:
+    """(dosya adi, ders sozlugu) listesi."""
+    cikti = []
+    for ad in sorted(os.listdir(klasor)):
+        if not ad.endswith(".yml") or not ad[0].isdigit():
+            continue
+        try:
+            cikti.append((ad, lesson.yukle(os.path.join(klasor, ad))))
+        except Exception as hata:              # bozuk dosya sessizce
+            print("UYARI: %s okunamadi: %s" % (ad, hata))  # gecilmesin
+    return cikti
+
+
+def kendi_tara(aday: dict, hepsi: list) -> list:
+    """Adayi KENDI derslerimizle karsilastirir.
+
+    NEDEN VAR: cakisma.py uzun sure yalnizca content/dis_yayinlar.yml'a
+    bakiyordu, yani baska kanallarin videolarina. Kendi 39 dersimize hic
+    bakmiyordu. Ders 40 yazilirken ortaya cikti: ders 07'nin YouTube
+    basligi "Dusuk Hizda Manevra: U Donusu Nasil Yapilir" ve 28 Kasim'da
+    YAYINLANMIS. Tarayici onu gormedi, cunku kendi listemize bakmiyordu.
+
+    Donen her satir: (dosya, ortak_ikililer, ortak_kelimeler, nerede)
+    nerede "baslik" ise iki dersin KONUSU ortak; "govde" ise yalnizca
+    deginme var."""
+    a_bas, a_govde = _ders_metinleri(aday)
+    a_bas_k, a_bas_i = _konu_kelimeleri(a_bas), _ikililer(a_bas)
+    a_tum_k = a_bas_k | _konu_kelimeleri(a_govde)
+    bulunan = []
+    a_kimlik = aday.get("slug")
+    if not a_kimlik:
+        raise ValueError("adayin slug'i yok: kendini atlama yapilamaz")
+    for ad, d in hepsi:
+        if not d.get("slug"):
+            raise ValueError("%s dosyasinin slug'i yok" % ad)
+        if d["slug"] == a_kimlik:
+            continue
+        b_bas, b_govde = _ders_metinleri(d)
+        b_bas_k, b_bas_i = _konu_kelimeleri(b_bas), _ikililer(b_bas)
+        ortak_i = sorted(a_bas_i & b_bas_i)
+        ortak_k = sorted(a_bas_k & b_bas_k)
+        if ortak_i or len(ortak_k) >= 2:
+            bulunan.append((ad, d, ortak_i, ortak_k, "baslik"))
+            continue
+        govde_k = sorted(a_tum_k & _konu_kelimeleri(b_govde))
+        if len(govde_k) >= 3:
+            bulunan.append((ad, d, [], govde_k, "govde"))
+    return bulunan
+
+
+def _oz_sinama() -> int:
+    """Kontrol gercekten calisiyor mu? Sahte derslerle dogrular."""
+    def sahte(no, slug, baslik, yt, adim):
+        return {"no": no, "slug": slug, "baslik": baslik, "alt_baslik": "",
+                "youtube": {"baslik": yt},
+                "adimlar": [{"metin": m} for m in adim]}
+
+    a = sahte(90, "a", "U Dönüşü Kaç Metre", "U Dönüşü Kaç Metre İster",
+              ["dönüş yarıçapı"])
+    ayni = sahte(91, "b", "Düşük Hızda Manevra",
+                 "Düşük Hızda Manevra: U Dönüşü Nasıl Yapılır", ["debriyaj"])
+    baska = sahte(92, "c", "Yan Rüzgâr ve TIR", "Yan Rüzgâr ve TIR | Yol Okulu",
+                  ["rüzgâr"])
+    dusen = 0
+    if not kendi_tara(a, [("ayni.yml", ayni)]):
+        print("  SINAMA DUSTU: ayni konuyu yakalamadi"); dusen += 1
+    if kendi_tara(a, [("baska.yml", baska)]):
+        print("  SINAMA DUSTU: alakasiz derse yanlis alarm"); dusen += 1
+    if kendi_tara(a, [("kendi.yml", dict(a))]):
+        print("  SINAMA DUSTU: dersi kendisiyle esledi"); dusen += 1
+    try:
+        kendi_tara(a, [("slugsuz.yml", {"baslik": "x", "adimlar": []})])
+        print("  SINAMA DUSTU: slugsuz dosyada sessizce gecti"); dusen += 1
+    except ValueError:
+        pass
+    print("  oz sinama: %s" % ("temiz" if not dusen else "%d dustu" % dusen))
+    return dusen
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Konu cakismasi kontrolu")
     ap.add_argument("--metin", default="", help="ders yerine serbest metin tara")
+    ap.add_argument("--kendi", default="",
+                    help="bir ders YAML'i: KENDI derslerimizle karsilastir")
     args = ap.parse_args()
+
+    if args.kendi:
+        aday = lesson.yukle(args.kendi)
+        hepsi = kendi_dersler()
+        bulunan = kendi_tara(aday, hepsi)
+        print("KENDI DERSLERIMIZLE KARSILASTIRMA · %d ders tarandi\n"
+              % len(hepsi))
+        if _oz_sinama():
+            print("\n  KONTROL BOZUK: sonuca guvenme.")
+            return 3
+        print()
+        if not bulunan:
+            print("  temiz: baslik duzeyinde ortak konu yok.")
+            return 0
+        kod = 0
+        for ad, d, ikili, kel, nerede in bulunan:
+            yt = (d.get("youtube") or {}).get("baslik", "")
+            isaret = "KONU ORTAK" if nerede == "baslik" else "deginme"
+            print("  [%s] %s — %s" % (isaret, ad, d["baslik"]))
+            if yt:
+                print("      YouTube: %s" % yt)
+            if ikili:
+                print("      ortak ikili: %s" % ", ".join(ikili))
+            if kel:
+                print("      ortak kelime: %s" % ", ".join(kel))
+            print()
+            if nerede == "baslik":
+                kod = 2
+        print("  Bu bir YASAK degil, bir UYARI: ayni konuya baska bir")
+        print("  soruyla donmek mesru. Karari insan verir.")
+        return kod
 
     veri = dis_yayinlar()
     if veri.get("eksik_olabilir"):

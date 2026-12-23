@@ -164,6 +164,91 @@ def konu_cakismasi(r):
     print(f"  {_renk('temiz', YESIL) if not sorun else _renk(str(sorun) + ' CAKISMA', KIRMIZI)}")
 
 
+KABUL_YOLU = "content/cakisma_kabul.yml"
+
+
+def kabul_edilen_ciftler(yol=KABUL_YOLU):
+    """{(kucuk_no, buyuk_no): sebep}. Sebebi olmayan satir kabul sayilmaz."""
+    if not os.path.exists(yol):
+        return {}, ["%s yok" % yol]
+    with open(yol, encoding="utf-8") as f:
+        veri = yaml.safe_load(f) or {}
+    kabul, eksik = {}, []
+    for c in veri.get("ciftler", []):
+        d = c.get("dersler") or []
+        if len(d) != 2:
+            eksik.append("bozuk cift: %r" % (d,))
+            continue
+        if not (c.get("sebep") or "").strip():
+            eksik.append("ders %s-%s kabulunde sebep yok" % tuple(d))
+            continue
+        kabul[tuple(sorted(int(x) for x in d))] = c["sebep"].strip()
+    return kabul, eksik
+
+
+def kendi_cakismasi(r):
+    """Derslerimiz BIRBIRIYLE cakisiyor mu.
+
+    NEDEN AYRI BIR KONTROL: konu_cakismasi yalnizca BASKA kanallarin
+    videolarina bakiyor. Kendi serimize hic bakmiyordu ve bu, ders 40
+    yazilirken ortaya cikti: ders 07'nin YouTube basligi "Dusuk Hizda
+    Manevra: U Donusu Nasil Yapilir" ve yayinlanmis. Tarayiciyi yazmak
+    yetmez, CAGIRMAK gerekiyor - yoksa bosluk bir sonraki derste yine
+    acilir.
+
+    Isaret UYARI, cakisma degil: ayni manevraya baska bir soruyla
+    donmek mesru. Istenen sey bakilmis olmasi; karar content/
+    cakisma_kabul.yml'de sebebiyle yaziliyor."""
+    baslik("KONU CAKISMASI (kendi derslerimizle)")
+    try:
+        hepsi = cakisma.kendi_dersler()
+    except Exception as hata:
+        r.u("kendi ders taramasi yapilamadi: %s" % hata)
+        return
+    kabul, eksik = kabul_edilen_ciftler()
+    for e in eksik:
+        r.u("cakisma kabul defteri: %s" % e)
+
+    adlar = {}
+    gorulen, yeni = set(), 0
+    for ad, d in hepsi:
+        try:
+            adlar[int(d["no"])] = d["baslik"]
+            for b_ad, b, ikili, kel, nerede in cakisma.kendi_tara(d, hepsi):
+                if nerede != "baslik":
+                    continue
+                adlar[int(b["no"])] = b["baslik"]
+                cift = tuple(sorted((int(d["no"]), int(b["no"]))))
+                if cift in gorulen:
+                    continue
+                gorulen.add(cift)
+                if cift in kabul:
+                    continue
+                yeni += 1
+                r.u("ders %02d '%s' ile ders %02d '%s' ayni konu "
+                    "(ortak: %s) - bakilmadi. Karar verip %s'e yaz."
+                    % (cift[0], adlar.get(cift[0], "?"),
+                       cift[1], adlar.get(cift[1], "?"),
+                       ", ".join(ikili or kel), KABUL_YOLU))
+        except Exception as hata:
+            r.u("ders %s taranamadi: %s" % (ad, hata))
+
+    # "Artik cakismiyor" demek icin IKI dersin de burada olmasi lazim.
+    # Yayin dalinda prova ederken cikti: ders 40 oraya henuz gitmemisti
+    # ve kontrol "7-40 satiri silinebilir" diyordu. Silinseydi, ders 40
+    # vardiginda karar kaybolmus olacakti. Eksik ders sessizlik sebebi.
+    mevcut = {int(d["no"]) for _, d in hepsi if d.get("no") is not None}
+    for c in sorted(set(kabul) - gorulen):
+        if not set(c) <= mevcut:
+            continue
+        r.u("cakisma kabul defterinde artik cakismayan cift: %s-%s "
+            "(satiri silinebilir)" % c)
+    print("  %d cift isaretlendi · %d'i karara baglanmis · %s"
+          % (len(gorulen), len(gorulen) - yeni,
+             _renk("temiz", YESIL) if not yeni
+             else _renk("%d BAKILMAMIS" % yeni, KIRMIZI)))
+
+
 def kutuphane_tutarliligi(dersler, r):
     """Onaylanmis derslerle kutuphane ortusuyor mu."""
     baslik("KUTUPHANE TUTARLILIGI")
@@ -372,6 +457,7 @@ def main():
         onay_suruklenmesi(dersler, r)
         kod_suruklenmesi(dersler, r)
         konu_cakismasi(r)
+        kendi_cakismasi(r)
     else:
         platform_sahipligi(otr, Rapor())
         ayni_ders_iki_kez(veri, r)
@@ -385,6 +471,7 @@ def main():
         onay_suruklenmesi(dersler, r)
         kod_suruklenmesi(dersler, r)
         konu_cakismasi(r)
+        kendi_cakismasi(r)
 
     baslik("SONUC")
     for c in r.cakisma:

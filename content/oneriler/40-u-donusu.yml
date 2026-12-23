@@ -38,7 +38,8 @@ kaynak:
     betiğiyle (scripts/olcum/hes40.py) doğrulanacak.
 
 onerilen_tarih: "2027-01-01"
-durum: "bekliyor"
+durum: "onaylandi"
+onay_notu: "AAE 23 Aralik, sohbette: ben onayliyorum, 40i baslat"
 
 cakisma_taramasi:
   dis_yayin: "temiz"

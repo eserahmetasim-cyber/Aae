@@ -1,0 +1,46 @@
+# KABUL EDILMIS KONU ORTAKLIKLARI
+#
+# scripts/cakisma.py --kendi iki dersin BASLIGINDA ortak konu kelimesi
+# bulunca uyarir. Her uyari hata degil: ayni manevraya baska bir soruyla
+# donmek mesru, ve serinin baslik kalibi bazen rastlanti uretiyor.
+#
+# Buraya YALNIZCA bakilmis ve karara baglanmis ciftler yazilir. Yazarken
+# SEBEBINI de yaz: ileride bu dosyaya bakan (ben dahil) "neden sessiz"
+# diye sormasin. Sebebi olmayan bir satir kabul sayilmaz, sistem
+# kontrolu onu eksik bildirir.
+#
+# Bu dosya bir SUSTURMA listesi degil, bir KARAR defteri.
+
+ciftler:
+  - dersler: [07, 40]
+    sebep: >
+      Ikisi de U donusu ama ayri soru. Ders 07 NASIL yapilacagini
+      anlatiyor (bas cevir, debriyaj surtunme bolgesi, arka fren,
+      on frene dokunma) ve icinde tek bir olcu yok. Ders 40 YER VAR MI
+      sorusunu olcuyor (5,13 m cap, 3,50 m serit, kac hamle) ve icinde
+      tek bir teknik yok. AAE 23 Aralik'ta bakip "40'i yap" dedi.
+      Ders 40'in aciklamasinda ve caption'inda ayrim aciklca yaziyor.
+    karar_tarihi: "2026-12-23"
+
+  - dersler: [20, 23]
+    sebep: >
+      Rastlanti. Ortak isaret "fren ayni" ikilisi; ders 20'nin basligi
+      "Ayni Fren, Ayni Hiz, 7 Metre Daha Gec", ders 23'unki "Viraj ve
+      Fren Ayni Kasadan". Ayni kelimeler, ayri mekanizma: 20 egimin
+      durma mesafesine etkisi, 23 tutus dairesi.
+    karar_tarihi: "2026-12-23"
+
+  - dersler: [20, 29]
+    sebep: >
+      Ortak kelimeler "fren" ve "hiz" — ikisi de durma mesafesinin
+      degismesini olcuyor ama baska sebeple: 20 egim, 29 stabilize
+      (asfaltsiz) zemin. Ikisi de yayinlanmis ve metinleri birbirine
+      atif yapmiyor; cakisma degil, ayni ailede iki olcum.
+    karar_tarihi: "2026-12-23"
+
+  - dersler: [37, 39]
+    sebep: >
+      Ortak ikili "arka teker". Ders 37 motor freninin arka tekere
+      bindirdigi yuku olcuyor, ders 39 donuste arka aksin on aksin
+      izinden gelmemesini. Ayni parca, ayri soru.
+    karar_tarihi: "2026-12-23"

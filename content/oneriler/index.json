@@ -2,7 +2,7 @@
   "aciklama": "AAE'nin panelinin okudugu oneri akisi. Uretim, bir oneri 'onaylandi' olmadan BASLAMAZ.",
   "uretildi": "scripts/oneri.py",
   "oneri_sayisi": 3,
-  "bekleyen": 3,
+  "bekleyen": 2,
   "oneriler": [
     {
       "oneri_no": 40,
@@ -17,7 +17,7 @@
         "aciklama": "Kitap sayfası VEREMİYORUM; uydurmak yerine durumu yazıyorum. Hesap kendi içinde kapalı, ders 38 (ray açısı) ve 39 (TIR) gibi saf geometri. Dingil 1,470 m uydurma değil: onaylı motor modelinin KAYITLI aks konumlarından ölçüldü (adv_motor_ucgen.npz), ders 39'da da aynı veri kullanıldı. Direksiyon kilidi açısı varsayım — ekranda \"varsayım\" diye yazılacak ve 30-45° aralığının TAMAMI gösterilecek, çünkü sonuç aralığın her yerinde aynı. Hesap bağımsız bir ölçüm betiğiyle (scripts/olcum/hes40.py) doğrulanacak."
       },
       "onerilen_tarih": "2027-01-01",
-      "durum": "bekliyor",
+      "durum": "onaylandi",
       "cakisma_taramasi": {
         "dis_yayin": "temiz",
         "dersler": "temiz — ders 07 tekniği anlatıyor, gereken alanı değil",
