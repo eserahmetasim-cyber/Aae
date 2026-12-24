@@ -27,7 +27,10 @@ CIKTI = os.path.join(DIZIN, "index.json")
 
 ZORUNLU = ("oneri_no", "slug", "baslik", "kanca", "ozet", "kaynak",
            "onerilen_tarih", "durum", "cakisma_taramasi")
-DURUMLAR = ("bekliyor", "onaylandi", "reddedildi")
+# "rafta": yazildi, hesaplandi, hatta render edildi - ama yayina
+# girmiyor. Reddedilmis DEGIL; sebebi ayri bir alanda duruyor ve
+# ileride geri alinabilir. Ders 37 ve 41 boyle.
+DURUMLAR = ("bekliyor", "onaylandi", "reddedildi", "rafta")
 
 
 def oku(yol):

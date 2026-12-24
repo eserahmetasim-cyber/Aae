@@ -64,3 +64,22 @@ sahne hazır, ama konunun kendisi dış kanalda işlendi. Farklı bir
 açı (diş derinliği, yaşlanma, yanak hasarı) ayrı bir çakışma
 kontrolü ister — `content/dis_yayinlar.yml` anahtarlarında
 `diş` de var.
+
+## 41-sariisik — "Ne Durabilirsin Ne Geçebilirsin" (24 Aralık)
+
+HESAP SAĞLAM, GÖRÜNTÜ TUTMADI. Rafa kalkma sebebi içerik değil,
+görünüm: AAE iki kez baktı, ikisinde de "olmamış" dedi.
+
+Ne yapıldı:
+  · hes41.py — 8 doğrulama, hepsi geçiyor, bozma sınaması çalışıyor
+  · sahne önce tepeden, sonra baştan yazılıp yandan görüşe çevrildi
+  · taşma taraması 0 bayrak
+  · YAML, YouTube açıklaması, IG metni hazır
+
+Ne tutmadı: ikisi de ölçüm diyagramı gibi duruyor. AAE'nin istediği
+gerçek sürüş görüntüsü. Bu sahne o gelince yeniden değerlendirilir;
+hesap ve metin olduğu gibi kullanılabilir.
+
+ÖNEMLİ BULGU (dersin kendisinden): öneri "bandın kapanacağı hızda
+yaklaş" diyordu, hesap bunu YANLIŞLADI. 3 sn sarıda bandı kapatan
+hiçbir hız yok. Bu bulgu konunun değerini koruyor.

@@ -40,7 +40,7 @@ kaynak:
     bağımsız doğrulanacak.
 
 onerilen_tarih: "2027-01-02"
-durum: "onaylandi"
+durum: "rafta"
 onay_notu: >-
   AAE 23 Aralik, sohbette: "41'e gec". Uretim sirasinda ONERININ
   SONUCU YANLISLANDI ve ders degisti. Oneri "bandin kapanacagi hizda
@@ -59,3 +59,11 @@ cakisma_taramasi:
     temiz — ders 12 kavşakta boşluk ve göz teması, ders 34 durunca
     bekleme. Hiçbiri sarı ışık zamanlamasına girmiyor.
   tarih: "2026-12-22"
+
+raf_notu: >-
+  AAE 24 Aralik: "kanka guzel degil baska bir icerige gec, goruntu
+  video guzel degil. Gercek suruslu 3B boyutlu olmasi daha guzel
+  olur". Hesap ve metin hazir ve saglam; rafa kalkma sebebi yalnizca
+  gorunum. Sahne iki kez yazildi (tepeden, sonra yandan), ikisi de
+  olcum diyagrami gibi duruyor. Gercek surus goruntusu geldiginde
+  bu dersin hesabi ve metni oldugu gibi kullanilabilir.
