@@ -42,8 +42,12 @@
 #                     boyu okuyor. Tahmin edilmedi.
 #   kavşak 12 m     → VARSAYIM. Ekranda "varsayım" yazıyor.
 #   sarı süresi     → VARSAYIM, ve dersin konusu zaten bu: ekranda
-#                     2,5'ten 3,6'ya süpürülüyor ve bandın kapandığı
-#                     yer gösteriliyor.
+#                     3,2'den 3,65'e süpürülüyor ve bandın kapandığı
+#                     yer gösteriliyor. İlk denemede 2,5'ten başlıyordu
+#                     ve son fazın ilk 6 saniyesinde ekranda hâlâ AÇIK
+#                     kırmızı bant dururken yazı "kapatan şey süre"
+#                     diyordu — kendi sözünü yalanlıyordu. Şimdi bant
+#                     ~3,5 saniyede kapanıyor, yani fazın başında.
 #
 # ÖLÇÜLEN DEĞERLER (3 sn sarı, 12 m kavşak)
 #   20 km/h → bant  6,07 m   ·  50 km/h → bant  5,60 m
