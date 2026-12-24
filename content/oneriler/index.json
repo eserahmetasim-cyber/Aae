@@ -2,7 +2,7 @@
   "aciklama": "AAE'nin panelinin okudugu oneri akisi. Uretim, bir oneri 'onaylandi' olmadan BASLAMAZ.",
   "uretildi": "scripts/oneri.py",
   "oneri_sayisi": 3,
-  "bekleyen": 2,
+  "bekleyen": 1,
   "oneriler": [
     {
       "oneri_no": 40,
@@ -39,7 +39,7 @@
         "aciklama": "Kitap sayfası VEREMİYORUM. Hesap kinematik, kendi içinde kapalı. Tepki süresi (1,0 s) ve yavaşlama (5,0 m/s²) bu seride DAHA ÖNCE kaynaklanmış sayılar — ders 30 (tepki) ve ders 01/18 (fren) onları zaten ekranda kaynağıyla gösteriyor; bu ders onları yeniden kullanıyor, yeni bir iddia getirmiyor. Sarı süresi ve kavşak genişliği VARSAYIM; ekranda \"varsayım\" diye yazılacak ve 3/4/5 saniyenin ÜÇÜ birden gösterilecek — çünkü dersin sonucu zaten \"süre değişince bant kayboluyor\". Hesap scripts/olcum/hes41.py ile bağımsız doğrulanacak."
       },
       "onerilen_tarih": "2027-01-02",
-      "durum": "bekliyor",
+      "durum": "onaylandi",
       "cakisma_taramasi": {
         "dis_yayin": "temiz",
         "dersler": "temiz — ders 12 kavşakta boşluk ve göz teması, ders 34 durunca bekleme. Hiçbiri sarı ışık zamanlamasına girmiyor.",

@@ -40,7 +40,18 @@ kaynak:
     bağımsız doğrulanacak.
 
 onerilen_tarih: "2027-01-02"
-durum: "bekliyor"
+durum: "onaylandi"
+onay_notu: >-
+  AAE 23 Aralik, sohbette: "41'e gec". Uretim sirasinda ONERININ
+  SONUCU YANLISLANDI ve ders degisti. Oneri "bandin kapanacagi hizda
+  yaklas, cozum erken yavaslamak" diyordu; hes41.py 3 saniyelik
+  saride bandi kapatan hicbir hiz olmadigini gosterdi (1-108 km/h
+  taramasi). 50'den 36'ya inmek bandi %27 daraltiyor, kapatmiyor;
+  daha da yavaslayinca yeniden buyuyor. Bandi kapatan sey sarinin
+  suresi (50 km/h'ta 3,5 sn) ve en iyi hizda bile 3,37 sn gerekiyor.
+  Ders bu yuzden "yavasla, bant kapanir" demiyor: bandi sen
+  yaratmiyorsun ve hizla kapatamiyorsun, hizin yaptigi onu
+  PATLATMAK (80 km/h'ta 19,03 m).
 
 cakisma_taramasi:
   dis_yayin: "temiz"

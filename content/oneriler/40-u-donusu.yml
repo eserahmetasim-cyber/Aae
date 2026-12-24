@@ -39,7 +39,16 @@ kaynak:
 
 onerilen_tarih: "2027-01-01"
 durum: "onaylandi"
-onay_notu: "AAE 23 Aralik, sohbette: ben onayliyorum, 40i baslat"
+onay_notu: >-
+  AAE 23 Aralik, sohbette: "burada onayliyorum, 40'i baslat".
+  BASLIK URETIM SIRASINDA DEGISTI: burada "Bu Seritte Donemezsin"
+  yaziyor ama yayinlanan ders "Tek Hamlede Donemezsin". Sebep: hesap
+  onerinin basligini yanlisladi. Tek yayla donemiyorsun ama IKI
+  hamleyle donebiliyorsun ve yol seridin disina hic cikmiyor
+  (hamle basina arccos(1-serit/R) = 111,4 derece; ikisi 223 ediyor).
+  Yani "bu seritte donemezsin" dogru degildi. Bu satir duzeltilmedi,
+  cunku oneri dosyasi ONERILENIN kaydi; ne onerildigi ile ne
+  yapildigi arasindaki fark gorunur kalsin.
 
 cakisma_taramasi:
   dis_yayin: "temiz"

@@ -1,0 +1,236 @@
+# MOTOSİKLET YOL OKULU · DERS 41
+#
+# BU DERSİN ÇEKİRDEĞİ, TEK CÜMLEYLE: sarı yandığında "dur ya da geç"
+# diye iki seçeneğin olduğunu sanıyorsun; bazı mesafelerde ikisi de
+# yok. 50 km/h'ta ve 3 saniyelik sarıda o aralık 5,60 metre.
+#
+# İKİ HESAP (scripts/olcum/hes41.py bağımsız doğruluyor, 8 doğrulama)
+#
+#   DURABİLİR MİYİM?  Tepki mesafesi + fren mesafesi kadar yerin olmalı:
+#       d_dur = v·t_tepki + v²/(2a)
+#       13,9 × 1,0 + 13,9² / 10 = 33,2 m
+#   GEÇEBİLİR MİYİM?  Sarı bitene kadar durak çizgisine, kavşağa ve
+#   KENDİ BOYUNA yetmeli — arkan da karşı kenarı geçmeli:
+#       d_gec = v·T_sarı − (kavşak + boy)
+#       13,9 × 3,0 − (12,0 + 2,09) = 27,6 m
+#   33,2'den uzaksan durabilirsin, 27,6'dan yakınsan geçebilirsin.
+#   Arada kalan 5,60 metrede İKİSİ DE YOK.
+#
+# ÖNERİDEKİ SONUÇ YANLIŞ ÇIKTI, DERS DEĞİŞTİ
+#   Öneriyi ben yazmıştım ve şöyle bitiyordu: "süresini bilmediğin
+#   kavşağa, bandın kapanacağı hızda yaklaş. Çözüm gaz değil, erken
+#   yavaşlamak." Hesaplayınca bu yanlış çıktı:
+#     · 3 saniyelik sarıda bandı kapatan HİÇBİR hız yok (1-108 km/h
+#       taraması). 50'den 36'ya inmek bandı 5,60'tan 4,09 metreye
+#       indiriyor — %27 azalma, kapanma değil.
+#     · Daha da yavaşlarsan bant yeniden büyüyor, çünkü artık hiç
+#       geçemiyorsun.
+#     · Bandı kapatan şey sarının süresi: 50 km/h'ta 3,5 saniye
+#       yetiyor. Ve en iyi hızda (42,7 km/h) bile 3,37 saniye
+#       gerekiyor — bundan kısa bir sarıyı hiçbir hız kurtarmıyor.
+#   Ders bu yüzden "yavaşla, bant kapanır" demiyor. Dediği şu: bandı
+#   sen yaratmıyorsun ve hızla kapatamıyorsun; hızın yaptığı şey onu
+#   PATLATMAK (80 km/h'ta 19,03 m, 50'nin 3,4 katı). Karar sarı
+#   yanmadan önce verilir.
+#
+# SAYILAR NEREDEN GELİYOR
+#   t_tepki 1,0 sn  → ders 30'un ekranda kaynağıyla gösterdiği sayı.
+#   a = 5,0 m/s²    → ders 01 ve 18'in kullandığı yavaşlama.
+#   boy 2,092 m     → ÖLÇÜLDÜ. adv_motor_ucgen.npz içindeki bütün
+#                     üçgenlerin z ekseni yayılımı. Ders 39 ve 40 aynı
+#                     dosyadan dingili (1,470 m) okumuştu; bu ders
+#                     boyu okuyor. Tahmin edilmedi.
+#   kavşak 12 m     → VARSAYIM. Ekranda "varsayım" yazıyor.
+#   sarı süresi     → VARSAYIM, ve dersin konusu zaten bu: ekranda
+#                     2,5'ten 3,6'ya süpürülüyor ve bandın kapandığı
+#                     yer gösteriliyor.
+#
+# ÖLÇÜLEN DEĞERLER (3 sn sarı, 12 m kavşak)
+#   20 km/h → bant  6,07 m   ·  50 km/h → bant  5,60 m
+#   30 km/h → bant  4,37 m   ·  60 km/h → bant  8,54 m
+#   40 km/h → bant  4,22 m   ·  70 km/h → bant 13,01 m
+#   36 km/h → bant  4,09 m   ·  80 km/h → bant 19,03 m
+#   En dar bant 36-43 km/h civarında; hiçbir hızda sıfır değil.
+#
+# BANDI KAPATAN EN KISA SARI (hıza göre)
+#   20 → 4,09 sn · 30 → 3,52 · 40 → 3,38 · 43 → 3,37 (en az)
+#   50 → 3,40    · 60 → 3,51 · 70 → 3,67 · 80 → 3,86
+#
+# ÖLÇÜLMEYEN, BU YÜZDEN SÖYLENMEYEN
+#   · Gerçek sinyal süreleri. Türkiye'de kavşak başına değişiyor ve
+#     elimde yayınlanmış bir tablo yok. O yüzden tek bir süre
+#     savunmuyorum; süreyi değişken olarak gösteriyorum.
+#   · Islak zemin, yokuş, yük. a = 5,0 kuru asfalt içindir.
+#   · Arkandaki aracın mesafesi. Sert fren kararı onu da ilgilendirir
+#     ama bu ders onu ölçmüyor.
+#   · Kırmızı ışık kamerası, ceza, hukuk. Bu ders bir ölçüm defteri.
+#
+# ÖNCEKİ DERSLERLE SINIR
+#   Ders 12 kavşakta sola dönen aracı, ders 28 kavşakta boşluk
+#   seçmeyi, ders 34 durunca beklemeyi anlatıyor. Üçü de sinyal
+#   zamanlamasına girmiyor. Ders 18 durma mesafesinin hızla dört kat
+#   büyümesini ölçüyor; bu ders o mesafeyi ALIP bir süre kısıtıyla
+#   karşılaştırıyor. cakisma.py --kendi taramasında başlık düzeyinde
+#   ortak konu çıkmadı.
+
+ders_no: 41
+slug: sariisik
+baslik: "Ne Durabilirsin Ne Geçebilirsin"
+alt_baslik: "Sarı ışıkta 5,60 metrelik bir bant var"
+seri: "MOTOSİKLET YOL OKULU"
+surum: 1
+
+kaynak: ""
+
+sahne: sariisik
+boyut: 3
+kamera: tepeden
+gunduz: true
+baslangic: 0
+sure: 55
+kaynak_ses: 0.012
+muzik: assets/muzik/aae_yol.mp3
+muzik_ses: 0.36
+sahne_fazlari: "4:sari, 12:durmak, 20:gecmek, 28:bant, 36:hiz, 45:sure"
+kapanis: "Karar sarıdan önce verilir"
+
+adimlar:
+  - t: 4
+    sure: 8
+    metin: "1 · Sarı yandı: dur ya da geç. Bazı mesafelerde ikisi de yok"
+  - t: 12
+    sure: 8
+    metin: "2 · Durabilmek 33,2 metre ister — 1,0 sn tepki + fren"
+  - t: 20
+    sure: 8
+    metin: "3 · Geçebilmek 27,6 metreden yakın olmayı ister"
+  - t: 28
+    sure: 8
+    metin: "4 · Arada 5,60 metre: ne durabilirsin ne geçebilirsin"
+  - t: 36
+    sure: 9
+    metin: "5 · Hız bandı kapatmıyor, patlatıyor: 80'de 19,0 metre"
+  - t: 45
+    sure: 10
+    metin: "6 · Kapatan şey hız değil, sarının süresi"
+
+youtube:
+  baslik: "Ne Durabilirsin Ne Geçebilirsin: Sarı Işıkta 5,6 Metre | Yol Okulu #41 #Shorts"
+  aciklama: |
+    Sarı yandığında iki seçeneğin olduğunu sanıyorsun: dur ya da geç.
+    Bazı mesafelerde ikisi de yok. Ölçtüm: 50 km/h'ta ve 3 saniyelik
+    sarıda o aralık 5,60 metre.
+
+    İKİ HESAP
+
+    DURABİLİR MİYİM? Önce tepki, sonra fren:
+
+        d_dur = v·t_tepki + v² / (2a)
+        13,9 × 1,0 + 13,9² / 10 = 33,2 metre
+
+    33,2 metreden uzaktaysan durabilirsin.
+
+    GEÇEBİLİR MİYİM? Sarı bitene kadar yalnızca durak çizgisine değil,
+    kavşağın karşı kenarına ve kendi boyun kadar ötesine de varman
+    lazım — arkan da çıkmalı:
+
+        d_gec = v·T_sarı − (kavşak + boy)
+        13,9 × 3,0 − (12,0 + 2,09) = 27,6 metre
+
+    27,6 metreden yakınsan geçebilirsin.
+
+    Arada kalan 5,60 metrede ikisi de yok. Durmaya çok yakın, geçmeye
+    çok uzak.
+
+    BU VİDEOYU HAZIRLARKEN KENDİ SONUCUMU YANLIŞLADIM
+
+    Başlarken şöyle bitirecektim: "süresini bilmediğin kavşağa, bandın
+    kapanacağı hızda yaklaş." Hesaplayınca öyle bir hız olmadığını
+    gördüm. 3 saniyelik sarıda bandı kapatan hiçbir hız yok:
+
+        50 km/h → 5,60 m      60 km/h →  8,54 m
+        40 km/h → 4,22 m      70 km/h → 13,01 m
+        36 km/h → 4,09 m      80 km/h → 19,03 m
+
+    Yavaşlamak bandı daraltıyor (%27) ama kapatmıyor. Daha da
+    yavaşlarsan yeniden büyüyor, çünkü artık hiç geçemiyorsun.
+
+    BANDI KAPATAN ŞEY SARININ SÜRESİ
+
+    50 km/h'ta 3,5 saniyelik sarı bandı kapatıyor. Ve hangi hızda
+    olursan ol, 3,37 saniyeden kısa bir sarı bandı hiçbir hızda
+    kapatmıyor (en iyi durum 42,7 km/h'ta).
+
+    Yani bu bandı sen yaratmıyorsun, sinyal yaratıyor — ve sen onun
+    kaç saniye olduğunu bilmiyorsun. Senin elindeki tek şey hız, ve
+    hızın yaptığı şey bandı kapatmak değil, patlatmak: 80 km/h'ta
+    19,03 metre, 50'nin 3,4 katı.
+
+    Buradan çıkan dürüst kural şu: karar sarı yandığında değil, sarı
+    yanmadan önce verilir. Kavşağa yaklaşırken zaten durabilecek
+    durumda ol.
+
+    SAYILAR NEREDEN GELİYOR
+
+    Tepki süresi 1,0 saniye ve yavaşlama 5,0 m/s² bu serinin daha önce
+    kaynağıyla gösterdiği sayılar (ders 30 ve ders 01/18). Motosikletin
+    boyu 2,092 metre ÖLÇÜLDÜ — kanalın kendi onaylı 3B modelinin
+    üçgenlerinden. Kavşak genişliği 12 metre ve sarı süresi VARSAYIM;
+    ekranda varsayım yazıyor ve sarı süresi zaten değişken olarak
+    gösteriliyor.
+
+    ÖLÇÜLMEYEN, BU YÜZDEN SÖYLENMEYEN
+
+    Gerçek sinyal süreleri: kavşak başına değişiyor ve elimde
+    yayınlanmış bir tablo yok, o yüzden tek bir süre savunmuyorum.
+    Islak zemin, yokuş ve yük hesaba girmedi — 5,0 m/s² kuru asfalt
+    içindir. Arkandaki aracın mesafesi de girmedi; sert fren kararı
+    onu ilgilendirir ama bu ders onu ölçmüyor.
+
+    Bu bir kurs değil, ölçüm defteri. Kararı sen verirsin.
+
+    #Shorts
+  etiketler:
+    - motosiklet
+    - motosiklet güvenliği
+    - sarı ışık
+    - ikilem bandı
+    - durma mesafesi
+    - kavşak
+    - trafik güvenliği
+    - yol okulu
+    - kinematik
+    - aae
+
+instagram:
+  caption: |
+    NE DURABİLİRSİN NE GEÇEBİLİRSİN — sarı ışıkta 5,60 metrelik bir
+    bant var.
+
+    Durabilmek için: v·t + v²/2a = 13,9 + 19,3 = 33,2 m.
+    Geçebilmek için: v·sarı − (kavşak + boy) = 41,7 − 14,1 = 27,6 m.
+
+    33,2'den uzaksan durabilirsin, 27,6'dan yakınsan geçebilirsin.
+    Arada kalan 5,60 metrede ikisi de yok.
+
+    Bu videoyu hazırlarken kendi sonucumu yanlışladım. "Bandın
+    kapanacağı hızda yaklaş" diyecektim; öyle bir hız yok. 3 saniyelik
+    sarıda bandı kapatan hiçbir hız bulunmuyor:
+
+    · 36 km/h → 4,09 m
+    · 50 km/h → 5,60 m
+    · 70 km/h → 13,01 m
+    · 80 km/h → 19,03 m
+
+    Yavaşlamak daraltıyor, kapatmıyor. Kapatan şey sarının süresi:
+    50'de 3,5 saniye yetiyor, ve en iyi hızda bile 3,37 saniye
+    gerekiyor.
+
+    Yani bandı sen yaratmıyorsun. Hızının yaptığı şey onu patlatmak.
+    Karar sarıdan ÖNCE verilir.
+
+    Boy 2,09 m ölçüldü; kavşak 12 m ve sarı süresi varsayım.
+    Islak zemin, yokuş, yük ölçülmedi.
+
+    #motosiklet #motosikletguvenligi #sariisik #kavsak #durmamesafesi
+    #trafikguvenligi #yolokulu #motorcu #kinematik #aae
