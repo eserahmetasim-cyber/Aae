@@ -124,3 +124,64 @@ uyarı basıyor, sessizce yutmuyor.
 al. Kask kamerası ve gidon kamerası iyi sonuç veriyor. Yatay
 çekmek zorundaysan `kirp: ust|merkez|alt` ile hangi şeridin
 kalacağını seçebilirsin.
+
+---
+
+# ÇEKİM LİSTESİ — AAE'ye (24 Aralık)
+
+AAE: "kendi çekimimi vereceğim". Hat hazır ve sınandı; eksik olan
+tek şey dosya. Aşağısı ne çekilmesi gerektiğini söylüyor.
+
+## Dosyayı nasıl ulaştırırsın
+
+İki yol:
+1. **Remote Control** — Claude masaüstü uygulamasında Ayarlar →
+   Claude Code → Remote Control'den bir klasör paylaş. Ben oradan
+   alırım.
+2. **Depoya koy** — dosyayı `videos/` altına koyup it. 100 MB üstü
+   dosyalar için git-lfs gerekir; 50 MB altında tutmak en kolayı
+   (55 saniyelik 1080p bir klip ~8 MB).
+
+Geldiğinde ilk iş: `python3 scripts/cekim_al.py` — dosyayı açmadan
+ölçülerini, kırpma kaybını ve kullanılabilir olup olmadığını yazar.
+
+## Nasıl çekilmeli
+
+**Dikey tut (9:16).** En önemli madde. Yatay çekersen 9:16'ya
+kırparken karenin **%68'i** gidiyor — ölçtüm. Motosiklet kadrajın
+tam ortasında değilse dışarıda kalıyor.
+
+- En az 1080 piksel kısa kenar. Telefonun varsayılanı yeter.
+- 30 fps ya da üstü. 25'in altı takılmalı görünüyor.
+- Telefonu dikey tutarsan dönme etiketi otomatik hallolur; sınadım,
+  elle düzeltme gerekmiyor.
+- Sesi önemsiz: ders sesi 3B sahneden geliyor, klibin sesi
+  kullanılmıyor. Kesme anında motor sesi kesilmesin diye böyle.
+
+## Ne çekilmeli
+
+Her ders **10 saniye** gerçek çekim istiyor: giriş 4 sn, kapanış
+6 sn. Ama aynı klipleri birden çok derste kullanabiliriz, yani
+tek seferde çekilen 2-3 dakikalık malzeme uzun süre yeter.
+
+Öncelik sırasıyla:
+
+1. **Düz yolda sabit sürüş — 20-30 sn.** Gidon ya da kask kamerası,
+   yol önde. Her dersin girişi bundan çıkar. Tek başına bile
+   üretime başlamaya yeter.
+2. **Kavşağa yaklaşma — 15 sn.** Işık görünsün. Ders 41 (rafta)
+   tam bunu bekliyor.
+3. **Viraja giriş — 15 sn.** Ders 03, 11, 20 kullanır.
+4. **Şehir içi, araç arasında — 20 sn.** Ders 14, 15, 26.
+5. **Duruş ve kalkış — 15 sn.** Ders 34, 39.
+6. **Motosiklet dururken, yandan — 10 sn.** Açılış/kapanış kartı
+   için; sürüş değil, duran plan.
+
+**Çekme:** plaka okunacak kadar net başka araçlar, yaya yüzleri,
+kendi ev/iş adresini belli eden tabelalar. Yayına çıkacak.
+
+## Çekim gelene kadar
+
+Üretim durmuyor ama görünüm tartışmalı kalıyor. Rafta iki ders
+var (37-basinc, 41-sariisik); ikisinin de hesabı ve metni hazır,
+yalnız görüntüsü bekliyor. Çekim gelir gelmez önce onlar çıkar.
