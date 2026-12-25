@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#070b11;font-family:Inter,"DejaVu Sans",sans-serif;color:#eef3f8}
+  #zemin{position:absolute;inset:0;background:radial-gradient(900px 900px at 50% 42%,#1a2836 0%,#0b1119 55%,#06090d 100%)}
+  #kor{position:absolute;inset:0;background:radial-gradient(820px 820px at 50% 42%,rgba(255,90,20,.42),rgba(255,90,20,0) 70%);opacity:0}
+  canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
+  .k{position:absolute;left:70px;right:70px;opacity:0;will-change:opacity,transform}
+  #etiket{top:250px;display:flex;justify-content:space-between;font-weight:700;font-size:30px;letter-spacing:.14em;color:#ffa62b;opacity:1}
+  #etiket span:last-child{color:#8fa3b8}
+  .baslik{top:306px;text-shadow:0 4px 26px #05080c,0 0 8px #05080c;font-weight:800;font-size:84px;line-height:1.04;letter-spacing:-.02em;text-wrap:balance}
+  .baslik small{display:block;margin-top:14px;font-weight:600;font-size:38px;letter-spacing:0;color:#c3d2e0}
+  .baslik b{color:#ffa62b}
+  #sicaklik{top:1128px;left:330px;right:330px;background:rgba(8,13,19,.8);border-radius:26px;padding:8px 0 12px;text-align:center;font-weight:800;font-size:92px;font-variant-numeric:tabular-nums;color:#ffb463}
+  #sicaklik small{font-size:44px;font-weight:700;color:#a9bccf;margin-left:8px}
+  .kartlar{top:1140px;display:flex;gap:18px}
+  .kart{flex:1;background:rgba(14,22,31,.82);border:2px solid #2a3b4d;border-radius:22px;padding:22px 10px 20px;text-align:center;opacity:0}
+  .kart b{display:block;font-weight:800;font-size:68px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+  .kart span{display:block;margin-top:10px;font-weight:600;font-size:27px;color:#a9bccf}
+  .alt{top:1306px;min-height:132px;display:flex;align-items:center;justify-content:center;text-align:center;
+       font-weight:700;font-size:44px;line-height:1.22;text-wrap:balance;background:rgba(8,13,19,.78);border-radius:22px;padding:14px 26px;box-sizing:border-box}
+  .alt b{color:#ffa62b}
+  #sonuc{top:1090px;text-align:center}
+  #sonuc b{display:block;font-weight:800;font-size:112px;line-height:1;color:#ffa62b}
+  #sonuc span{display:block;margin-top:8px;font-weight:700;font-size:42px}
+  #egri{top:520px;left:120px;right:120px;background:rgba(8,13,19,.86);border:2px solid #2a3b4d;border-radius:26px;padding:26px}
+  #egri svg{display:block;width:100%}
+  #cozun{top:1100px;display:flex;gap:18px}
+  #cozun .kart{opacity:1}
+  #kapanis{top:560px;text-align:center;font-weight:800;font-size:88px;line-height:1.12}
+  #kapanis b{color:#ffa62b}
+  #kaynak{top:1190px;text-align:center;font-weight:600;font-size:31px;line-height:1.4;color:#a9bccf}
+  #kaynak b{display:block;font-size:40px;color:#fff;margin-bottom:18px}
+</style></head><body>
+<div id="zemin"></div><div id="kor"></div>
+<canvas id="tuval" width="1080" height="1920"></canvas>
+
+<div id="etiket" class="k"><span>MALZEME BİLİMİ · 3B</span><span>BÖLÜM 01</span></div>
+
+<div class="k baslik" data-a="0.2" data-b="3.4">Isıtınca <b>küçülen</b> metal<small>Demir · 912 °C</small></div>
+<div class="k baslik" data-a="3.7" data-b="10.9">HMK<small>Hacim merkezli kübik: soğuk demir</small></div>
+<div class="k baslik" data-a="11.2" data-b="16.6">Isıtıyoruz<small>Kafes önce genleşir</small></div>
+<div class="k baslik" data-a="16.9" data-b="20.4"><b>912 °C</b><small>Atomlar yeniden dizilir</small></div>
+<div class="k baslik" data-a="20.7" data-b="28.9">YMK<small>Yüzey merkezli kübik: sıcak demir</small></div>
+<div class="k baslik" data-a="29.2" data-b="34.9">Sonuç<small>Daha sıkı dizilim, daha az hacim</small></div>
+<div class="k baslik" data-a="35.2" data-b="41.2">Neden önemli?<small>Karbon iki kafeste çok farklı çözünür</small></div>
+
+<div id="sicaklik" class="k" data-a="11.3" data-b="20.3"><span id="derece">20</span><small>°C</small></div>
+
+<div class="k kartlar" id="kHMK" data-a="4.6" data-b="10.9">
+  <div class="kart" data-a="4.6"><b>2</b><span>atom / hücre</span></div>
+  <div class="kart" data-a="5.8"><b>8</b><span>en yakın komşu</span></div>
+  <div class="kart" data-a="7.8"><b>0,68</b><span>doluluk oranı</span></div>
+</div>
+<div class="k kartlar" id="kYMK" data-a="21.6" data-b="28.9">
+  <div class="kart" data-a="21.6"><b>4</b><span>atom / hücre</span></div>
+  <div class="kart" data-a="23.0"><b>12</b><span>en yakın komşu</span></div>
+  <div class="kart" data-a="24.9"><b>0,74</b><span>doluluk oranı</span></div>
+</div>
+
+<div class="k alt" data-a="4.6" data-b="5.7">8 köşede ve küpün tam ortasında birer atom</div>
+<div class="k alt" data-a="5.8" data-b="7.6">Ortadaki atomun <b>8 komşusu</b> var</div>
+<div class="k alt" data-a="7.8" data-b="10.9">Atomlar küp köşegeni boyunca değer: hacmin <b>%68</b>'i dolu</div>
+<div class="k alt" data-a="13.0" data-b="16.6">Buraya kadar her metal gibi: ısındıkça büyür</div>
+<div class="k alt" data-a="17.2" data-b="20.4">Aynı atomlar, yeni bir kafes</div>
+<div class="k alt" data-a="21.6" data-b="24.7">8 köşede ve 6 yüzün ortasında birer atom</div>
+<div class="k alt" data-a="24.9" data-b="28.9">Atomlar yüz köşegeni boyunca değer: hacmin <b>%74</b>'ü dolu</div>
+
+<div id="egri" class="k" data-a="29.4" data-b="34.9">
+  <svg viewBox="0 0 780 470">
+    <line x1="80" y1="400" x2="750" y2="400" stroke="#5b7088" stroke-width="3"/>
+    <line x1="80" y1="400" x2="80" y2="30" stroke="#5b7088" stroke-width="3"/>
+    <text x="250" y="452" text-anchor="middle" fill="#a9bccf" font-size="31" font-weight="600">Sıcaklık →</text>
+    <text x="42" y="215" text-anchor="middle" fill="#a9bccf" font-size="31" font-weight="600" transform="rotate(-90 42 215)">Çubuğun boyu →</text>
+    <line x1="500" y1="400" x2="500" y2="60" stroke="#ffa62b" stroke-width="2" stroke-dasharray="8 8"/>
+    <text x="500" y="436" text-anchor="middle" fill="#ffa62b" font-size="31" font-weight="700">912 °C</text>
+    <path id="yol" d="M80 360 L500 150 L500 196 L730 44" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="250" y="232" fill="#a9bccf" font-size="31" font-weight="700" id="eHMK">HMK</text>
+    <text x="640" y="170" fill="#a9bccf" font-size="31" font-weight="700" id="eYMK">YMK</text>
+  </svg>
+</div>
+<div id="sonuc" class="k" data-a="30.6" data-b="34.9"><b>≈ %1</b><span>hacim küçülmesi</span></div>
+<div class="k alt" data-a="31.6" data-b="34.9">Dilatometre eğrisindeki bu basamak, dönüşümün imzası</div>
+
+<div id="cozun" class="k" data-a="36.0" data-b="41.2">
+  <div class="kart"><b>%0,022</b><span>HMK demirde en çok karbon<br>(727 °C)</span></div>
+  <div class="kart"><b>%2,14</b><span>YMK demirde en çok karbon<br>(1147 °C)</span></div>
+</div>
+<div class="k alt" data-a="37.4" data-b="41.2">Çeliğe su verme bu yüzden <b>ostenitten</b> başlar</div>
+
+<div id="kapanis" class="k" data-a="41.6" data-b="45.2">Aynı atom.<br>Farklı dizilim.<br><b>Farklı özellik.</b></div>
+<div id="kaynak" class="k" data-a="42.4" data-b="45.2"><b>Sıradaki: Metal neden eğilir, cam neden kırılır?</b>Kaynak: Callister &amp; Rethwisch, Malzeme Bilimi ve Mühendisliği, Bölüm 3 ve 9<br>ASM Handbook, Cilt 3: Alloy Phase Diagrams</div>
+
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.min.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import { kur, kare, SURE } from './bolumler/01-demir.js';
+import { pencere, gecis, sinirla } from './motor/temel.js';
+kur(document.getElementById('tuval'));
+for (const e of document.querySelectorAll('.alt')) e.innerHTML = `<span>${e.innerHTML}</span>`;
+const katman = [...document.querySelectorAll('.k[data-a]')];
+const kartlar = [...document.querySelectorAll('.kartlar .kart')];
+const yol = document.getElementById('yol'), boy = yol.getTotalLength();
+yol.style.strokeDasharray = boy;
+window.SURE = SURE;
+window.kare = (t) => {
+  const u = kare(t);
+  for (const e of katman) {
+    const g = pencere(t, +e.dataset.a, +e.dataset.b, 0.35);
+    e.style.opacity = g;
+    e.style.transform = `translateY(${(1 - gecis(t, +e.dataset.a, +e.dataset.a + 0.35)) * 26}px)`;
+  }
+  for (const e of kartlar) e.style.opacity = gecis(t, +e.dataset.a, +e.dataset.a + 0.4);
+  document.getElementById('derece').textContent = Math.round(u.sicak);
+  document.getElementById('kor').style.opacity = u.isi * (1 - gecis(t, 28.5, 30)) * 0.9;
+  yol.style.strokeDashoffset = boy * (1 - gecis(t, 29.9, 32.4));
+  document.getElementById('eHMK').style.opacity = gecis(t, 30.4, 30.8);
+  document.getElementById('eYMK').style.opacity = gecis(t, 32.2, 32.6);
+  // 3B kafes, egri ve kapanis kartlari gelince geri cekilir
+  document.getElementById('tuval').style.opacity = 1 - 0.88 * Math.max(pencere(t, 29.2, 35.0, 0.4), gecis(t, 41.3, 41.8));
+};
+window.kare(0);
+window.hazir = true;
+</script>
+</body></html>
