@@ -1,0 +1,11 @@
+Isıtınca küçülen metal 🔥
+
+Demir 912 °C'ye kadar her metal gibi genleşir. Tam o sıcaklıkta atomları yeniden dizilir: hacim merkezli kübik (HMK) kafes, yüzey merkezli kübik (YMK) kafese döner. YMK daha sıkı bir dizilimdir (doluluk 0,68 → 0,74), bu yüzden demir ısınırken yaklaşık %1 küçülür. Dilatometre eğrisindeki basamak budur.
+
+Önemi: YMK demir (ostenit) %2,14'e kadar karbon çözer, HMK demir (ferrit) en çok %0,022. Çeliğe su verme bu yüzden ostenitten başlar.
+
+Not: Doluluk oranları sabit yarıçaplı küre modeline göredir. Gerçekte YMK'de atomlar arası mesafe biraz büyür, bu yüzden küçülme %8 değil yaklaşık %1'dir. Animasyondaki atom geçişi şematiktir.
+
+Kaynak: Callister & Rethwisch, Malzeme Bilimi ve Mühendisliği, Bölüm 3 ve 9 · ASM Handbook, Cilt 3
+
+#malzemebilimi #metalurji #çelik #kristalyapı #mühendislik
