@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<link rel="stylesheet" href="motor/stil.css">
+<style>
+  #kapanis{top:600px}
+  .rozet{top:1150px;text-align:center}
+  .rozet b{display:inline-block;font-weight:800;font-size:60px;line-height:1;color:#ffa62b;background:rgba(8,13,19,.82);border:2px solid #2a3b4d;border-radius:22px;padding:22px 36px}
+</style></head><body>
+<div id="zemin"></div>
+<canvas id="tuval" width="1080" height="1920"></canvas>
+
+<div id="etiket" class="k"><span>MALZEME BİLİMİ · 3B</span><span>BÖLÜM 02</span></div>
+
+<div class="k baslik" data-a="0.2" data-b="3.4">Metal eğilir.<br>Cam <b>kırılır</b>.<small>Neden?</small></div>
+<div class="k baslik" data-a="3.7" data-b="10.1">Kusursuz kristal<small>Kâğıt üstünde çok güçlü</small></div>
+<div class="k baslik" data-a="10.4" data-b="16.9">Dislokasyon<small>Gerçek metaldeki çizgisel kusur</small></div>
+<div class="k baslik" data-a="17.2" data-b="26.9">Kayma<small>Kusur adım adım ilerler</small></div>
+<div class="k baslik" data-a="27.2" data-b="30.9">Sonuç<small>Metal kopmadan şekil değiştirir</small></div>
+<div class="k baslik" data-a="31.3" data-b="36.2">Halıdaki kırışık<small>Aynı fikir, günlük hayattan</small></div>
+<div class="k baslik" data-a="36.6" data-b="42.1">Peki cam?<small>Atomları düzensiz dizilir</small></div>
+
+<div class="k rozet" data-a="7.4" data-b="10.1"><b>× 100 … 10 000</b></div>
+
+<div class="k alt" data-a="4.4" data-b="7.2">Kaydırmak için <b>bütün bağları</b> aynı anda koparmak gerekir</div>
+<div class="k alt" data-a="7.4" data-b="10.1">Hesaplanan dayanım, ölçülenin <b>yüzlerce katı</b></div>
+<div class="k alt" data-a="11.0" data-b="13.9">Fazladan <b>yarım atom düzlemi</b></div>
+<div class="k alt" data-a="14.1" data-b="16.9">Adı: <b>kenar dislokasyonu</b> · işareti ⊥</div>
+<div class="k alt" data-a="17.4" data-b="22.0">Bağlar <b>tek tek</b> kopar, kusur bir adım ilerler</div>
+<div class="k alt" data-a="22.2" data-b="26.9">Atomlar yerinde kalır, ilerleyen <b>kusurdur</b></div>
+<div class="k alt" data-a="27.4" data-b="30.9">Yüzeyde <b>bir atomluk basamak</b> kalır</div>
+<div class="k alt" data-a="31.6" data-b="36.2">Halıyı çekmek zor, <b>kırışığı itmek</b> kolay</div>
+<div class="k alt" data-a="36.9" data-b="39.4">Düzenli düzlem yok: kusur <b>kayamaz</b></div>
+<div class="k alt" data-a="39.6" data-b="42.1">Cam eğilmez, <b>çatlar</b></div>
+
+<div id="kapanis" class="k" data-a="42.4" data-b="46.2">Metali <b>sünek</b> yapan,<br>kusurlarıdır.</div>
+<div id="kaynak" class="k" data-a="43.2" data-b="46.2"><b>Sıradaki: Alüminyum folyo olur, magnezyum çatlar</b>Kaynak: Callister &amp; Rethwisch, Malzeme Bilimi ve Mühendisliği, Bölüm 4, 7 ve 12<br>Dieter, Mechanical Metallurgy · Hull &amp; Bacon, Introduction to Dislocations</div>
+
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.min.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import { kur, kare, SURE } from './bolumler/02-dislokasyon.js';
+import { gecis } from './motor/temel.js';
+import { yaziKur } from './motor/yazi.js';
+kur(document.getElementById('tuval'));
+const yazi = yaziKur();
+window.SURE = SURE;
+window.kare = (t) => {
+  kare(t); yazi(t);
+  document.getElementById('tuval').style.opacity = 1 - 0.9 * gecis(t, 42.1, 42.6);
+};
+window.kare(0);
+window.hazir = true;
+</script>
+</body></html>

@@ -1,4 +1,4 @@
-// Kullanim: node render.mjs <cikti.mp4> [fps] [--kareler t1,t2,...  (yalniz PNG kareleri)]
+// Kullanim: node render.mjs <sayfa.html> <cikti.mp4> [fps] [--kareler t1,t2,...  (yalniz PNG kareleri)]
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import http from 'node:http';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 
 const kok = path.dirname(new URL(import.meta.url).pathname);
-const tur = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript' };
+const tur = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript' };
 const sunucu = http.createServer((q, r) => {
   const d = path.join(kok, decodeURIComponent(q.url.split('?')[0]));
   if (!d.startsWith(kok) || !fs.existsSync(d)) { r.writeHead(404); return r.end(); }
@@ -16,13 +16,14 @@ const sunucu = http.createServer((q, r) => {
 }).listen(0);
 const port = sunucu.address().port;
 
-const cikti = process.argv[2];
-const fps = +(process.argv[3] || 30);
+const sayfa = process.argv[2];
+const cikti = process.argv[3];
+const fps = +(process.argv[4] > 0 ? process.argv[4] : 30);
 const ki = process.argv.indexOf('--kareler');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const s = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
 s.on('pageerror', (e) => { console.error('SAYFA HATASI', e.message); process.exit(1); });
-await s.goto(`http://127.0.0.1:${port}/bolum.html`);
+await s.goto(`http://127.0.0.1:${port}/${sayfa}`);
 await s.waitForFunction('window.hazir === true');
 await s.evaluate(() => document.fonts.ready);
 const sure = await s.evaluate('window.SURE');

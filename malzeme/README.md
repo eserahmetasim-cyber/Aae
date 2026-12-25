@@ -8,13 +8,15 @@ kullanıcı adı yok, yalnızca "MALZEME BİLİMİ · 3B" seri etiketi var.
 
 ```bash
 cd malzeme && npm install          # three.js
-node render.mjs /tmp/kareler --kareler 1.5,9.5,22.5   # kontrol kareleri (PNG)
-node render.mjs /tmp/sessiz.mp4 30                    # tam video (~5 dk)
+node render.mjs 02-dislokasyon.html /tmp/kareler 0 --kareler 1.5,15,33.5   # kontrol kareleri (PNG)
+node render.mjs 02-dislokasyon.html /tmp/sessiz.mp4 30                     # tam video (5-9 dk)
+python3 seslendir.py ses/02-dislokasyon.txt <piper_ses_klasoru> /tmp/anlatim.wav 46 0.95
+./sesle.sh /tmp/sessiz.mp4 /tmp/anlatim.wav muzik/malzeme_atmosfer.mp3 cikti/bolum02.mp4
 ```
 
 - `motor/temel.js` — ortak 3B temel (sahne, ışık, atom, kenar, kamera, zaman eğrileri)
 - `bolumler/NN-konu.js` — bölümün 3B sahnesi ve zaman çizelgesi; sayılar dosyanın başında türetilir
-- `bolum.html` — ekrandaki yazılar (başlık, kartlar, alt yazı)
+- `NN-konu.html` — bölümün ekrandaki yazıları; ortak görünüm `motor/stil.css`, zamanlama `motor/yazi.js`
 - `render.mjs` — başsız Chromium ile kare kare çizer, ffmpeg ile mp4 yapar
 - `seslendir.py` — `ses/NN-konu.txt` içindeki anlatımı (satır: `saniye|cümle`) Piper Türkçe sesiyle
   okur, her cümleyi kendi saniyesine oturtur; cümle bir sonrakine taşarsa hata verir
@@ -105,3 +107,24 @@ Kaynak: Callister & Rethwisch, Malzeme Bilimi ve Mühendisliği, Bölüm 3 ve 9 
 ASM Handbook, Cilt 3
 
 #malzemebilimi #metalurji #çelik #kristalyapı #mühendislik
+
+## Bölüm 02 · gönderi metni
+
+**Metal eğilir, cam kırılır. Neden? 🔩**
+
+Kusursuz bir kristali kaydırmak için bir düzlemdeki bütün bağları aynı anda
+koparmak gerekirdi. Bu hesap, ölçülen dayanımın yüzlerce katını verir. Gerçek
+metalde ise fazladan yarım bir atom düzlemi vardır: kenar dislokasyonu (⊥).
+Kuvvet gelince bağlar tek tek kopup yeniden kurulur ve kusur adım adım ilerler.
+Atomlar yerinde kalır, ilerleyen kusurdur. Yüzeye varınca geriye bir atomluk
+basamak kalır: kalıcı şekil değişimi bu basamakların toplamıdır.
+
+Camda düzenli atom düzlemi olmadığı için dislokasyon kayamaz; cam eğilmez, çatlar.
+
+Not: Kafes anlaşılır olsun diye basit kübik çizildi; gerçek metaller YMK, HMK
+ya da SDH yapıdadır. Cam da tek tür atomlu düzensiz bir ağ olarak şematik çizildi.
+
+Kaynak: Callister & Rethwisch, Malzeme Bilimi ve Mühendisliği, Bölüm 4, 7 ve 12 ·
+Dieter, Mechanical Metallurgy · Hull & Bacon, Introduction to Dislocations
+
+#malzemebilimi #metalurji #dislokasyon #mühendislik #kristal

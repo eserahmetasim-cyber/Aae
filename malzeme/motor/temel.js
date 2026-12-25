@@ -76,3 +76,45 @@ export function yorunge(kamera, hedef, uzaklik, aci, egim) {
 export function kadrajKaydir(kamera, dyPiksel) {
   kamera.setViewOffset(G, Y, 0, dyPiksel, G, Y);
 }
+
+// --- Ornekli (instanced) cizim: yuzlerce atom/bag icin tek cizim cagrisi ---
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
+export function atomOrnekli(ust, adet, metal = 0.85, puruz = 0.32) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: metal, roughness: puruz, transparent: true });
+  const o = new THREE.InstancedMesh(KURE, m, adet);
+  o.frustumCulled = false;
+  ust.add(o);
+  return o;
+}
+export function cubukOrnekli(ust, adet) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.2, roughness: 0.6, transparent: true });
+  const o = new THREE.InstancedMesh(SILINDIR, m, adet);
+  o.frustumCulled = false;
+  ust.add(o);
+  return o;
+}
+export function atomKoy(o, i, p, r, renk) {
+  _q.identity(); _s.setScalar(r);
+  o.setMatrixAt(i, _m.compose(p, _q, _s));
+  if (renk) o.setColorAt(i, renk);
+}
+// r = 0 verilirse cubuk gorunmez olur
+export function cubukKoy(o, i, p, q, r, renk) {
+  _d.subVectors(q, p);
+  const boy = _d.length();
+  _p.copy(p).addScaledVector(_d, 0.5);
+  _q.setFromUnitVectors(_y, _d.normalize());
+  _s.set(r, boy, r);
+  o.setMatrixAt(i, _m.compose(_p, _q, _s));
+  if (renk) o.setColorAt(i, renk);
+}
+export function ornekBitir(o, adet) {
+  if (adet !== undefined) o.count = adet;
+  o.instanceMatrix.needsUpdate = true;
+  if (o.instanceColor) o.instanceColor.needsUpdate = true;
+}
+// Tekrarlanabilir rastgele sayi (her render ayni sahne)
+export function rastgele(tohum) {
+  let a = tohum >>> 0;
+  return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}

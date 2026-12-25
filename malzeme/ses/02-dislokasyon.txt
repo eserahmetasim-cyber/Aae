@@ -1,0 +1,9 @@
+0.3|Metal eğilir, cam kırılır. Neden?
+3.8|Kusursuz bir kristali kaydırmak için, bütün bağları aynı anda koparmak gerekir. Bu çok büyük bir kuvvet ister.
+10.5|Ama gerçek metalde bir kusur vardır: fazladan yarım bir atom düzlemi. Adı dislokasyon.
+17.3|Kuvvet gelince bağlar tek tek kopar ve kusur adım adım ilerler.
+22.3|Atomlar yerinde kalır. İlerleyen, kusurun kendisidir.
+27.3|Karşı yüzeye varınca geriye bir atomluk basamak kalır.
+31.4|Halıdaki kırışık gibi: halıyı çekmek zor, kırışığı itmek kolaydır.
+36.7|Camda düzenli atom düzlemi yoktur. Kusur kayamaz. Cam eğilmez, kırılır.
+42.4|Metali sünek yapan, kusurlarıdır.
