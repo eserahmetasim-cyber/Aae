@@ -16,7 +16,12 @@ node render.mjs /tmp/sessiz.mp4 30                    # tam video (~5 dk)
 - `bolumler/NN-konu.js` — bölümün 3B sahnesi ve zaman çizelgesi; sayılar dosyanın başında türetilir
 - `bolum.html` — ekrandaki yazılar (başlık, kartlar, alt yazı)
 - `render.mjs` — başsız Chromium ile kare kare çizer, ffmpeg ile mp4 yapar
-- Ses: `-18 LUFS`, müzik `assets/muzik/` içindeki kendi üretimimiz parçalardan
+- `seslendir.py` — `ses/NN-konu.txt` içindeki anlatımı (satır: `saniye|cümle`) Piper Türkçe sesiyle
+  okur, her cümleyi kendi saniyesine oturtur; cümle bir sonrakine taşarsa hata verir
+- `sesle.sh` — anlatım −16 LUFS, müzik anlatımın 18 dB altında; ikisi de sabit kazançla
+- Müzik: `muzik/malzeme_atmosfer.mp3` (`scripts/muzik_uret.py --stil atmosfer`, kendi üretimimiz)
+- Ses modeli depoda değil: `pip install piper-tts`, model `tr_TR-fahrettin-medium`
+  (k2-fsa/sherpa-onnx `tts-models` sürümünden `vits-piper-tr_TR-fahrettin-medium.tar.bz2`)
 
 ## Kurallar
 

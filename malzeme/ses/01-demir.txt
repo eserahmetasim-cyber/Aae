@@ -1,0 +1,10 @@
+0.3|Isıtınca küçülen bir metal var: demir.
+3.8|Soğuk demirde atomlar, küpün köşelerine ve tam ortasına dizilir.
+7.9|Bu dizilimde hacmin yüzde altmış sekizi doludur.
+11.3|Isıtalım. Dokuz yüz on iki dereceye kadar, her metal gibi genleşir.
+17.0|Tam bu sıcaklıkta atomlar yeniden dizilir.
+20.9|Yeni kafeste atomlar, köşelerde ve yüzlerin ortasındadır.
+25.4|Artık hacmin yüzde yetmiş dördü dolu.
+29.4|Daha sıkı dizilim, daha az hacim demektir. Demir yaklaşık yüzde bir küçülür.
+35.3|Sıcak demir, soğuk demirden yüz kat fazla karbon çözer. Çeliğe su verme bu yüzden buradan başlar.
+41.7|Aynı atom, farklı dizilim, farklı özellik.
