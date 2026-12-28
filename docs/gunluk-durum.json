@@ -1063,5 +1063,32 @@
     "AAE_YI_ETKILIYOR_MU": "EVET, bir uygulamada. OLCTUM (23.12 07:17Z): Play magaza sayfasinda com.saemuhendislik.yol_okulu_3b 'Uygulama ici satin alma' rozetini TASIYOR (baslik ve gelistirici adinin hemen ardinda); com.saemuhendislik.mini_muhendis'te bu dize SIFIR kez geciyor (kural 10 denetimi: desen bulmasi gereken yerde buluyor, olmayan yerde bulmuyor).",
     "EYLEM_GEREKIYOR_MU": "HAYIR. Dusen ucret kendiliginden uygulanir; faturalandirma tercihi programi istege bagli. AAE'ye BILGI olarak bir kez soylendi, tekrar edilmeyecek.",
     "⛔": "Play Console'a girilemez (tarayici erisimi yok); ucret/abonelik ayari AAE'nin isi, onun adina hicbir programa kaydolunmaz."
+  },
+  "_KUYRUK_ESIGI_28_12": {
+    "olcum_saati": "28.12.2026 07:12Z",
+    "KUYRUK_5": {
+      "yontem": "yayin_kaydi.json len(yayinlananlar)=35; ls-tree content/dersler/ *.yml eksi _sablon = 40",
+      "kalanlar": [
+        "36-banket",
+        "37-motor-freni",
+        "38-ray",
+        "39-offtrack",
+        "40-udonusu"
+      ],
+      "biter": "gunde bir yayinla 2 Ocak 2027",
+      "dusus": "9 (24.12) -> 8 (25.12) -> 7 (26.12) -> 6 (27.12) -> 5 (28.12)",
+      "son_ders_commiti": "9bec293, 23.12 'Ders 40 + kendi ders cakisma kontrolu' -> bes gundur yeni ders yok",
+      "is_akisinin_kendi_uyarisi": "kosu 52100284772 logunda '##[warning]KUYRUK AZALIYOR - yalnizca 6 ders kaldi' (o an 6'ydi)"
+    },
+    "VIDEO_OTURUMUNA_YAZILDI": "evet, 28.12 07:12Z, bir kez. Dort kosuldan 'kuyruk 6'nin alti' gerceklesti. Kendi sayim + yontem + saat verildi (kural 11 ve 14). Ders yazmadim, calisma tetiklemedim.",
+    "AAE_YE_SOYLENDI": "evet, ayni sayi.",
+    "not": "Dun AAE'ye '4'e inerse haber veririm' demistim; tetigin basindaki baglayici esik '6'nin alti' oldugu icin bir gun erken yazdim. AAE'ye bunu da soyledim."
+  },
+  "_GUNLUK_28_12": {
+    "ders_35": "0CXQtEA_XB4 oEmbed 200, 'Sert Degil, Ani: Riski Ayiran Sey Frenin Baslangici'; logda publishAt 28.12.2026 10:00 Istanbul -> tuttu. ONIKINCI gun ust uste (24-35).",
+    "arac_sinamasi": "ders 34 J-hhSYBuN8E -> 200 (kural 10)",
+    "kosu": "52100284772 schedule success, basla 27.12 11:16:07Z bitis 11:51:20Z, sha 83f10f6; sistem denetimi kod 1 (beklenen)",
+    "site": "/, www, /ads.txt, /en/, iki Play sayfasi -> 200; ads.txt ve iki ana sayfadaki pub id dogru",
+    "gmail": "{} (yeni posta yok)"
   }
 }
