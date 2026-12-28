@@ -1,5 +1,5 @@
 {
-  "guncelleme": "2026-12-23T19:15:28+00:00",
+  "guncelleme": "2026-12-28T07:56:26+00:00",
   "dersler": [
     {
       "klasor": "01-acil-fren",
@@ -359,6 +359,15 @@
       "video": "library/approved/40-udonusu/40-udonusu.mp4",
       "meta": "library/approved/40-udonusu/meta.json",
       "onay_tarihi": "2026-12-23T19:15:19+00:00",
+      "durum": "onaylandi"
+    },
+    {
+      "klasor": "41-sariisik",
+      "ders_no": 41,
+      "baslik": "Ne Durabilirsin Ne Geçebilirsin",
+      "video": "library/approved/41-sariisik/41-sariisik.mp4",
+      "meta": "library/approved/41-sariisik/meta.json",
+      "onay_tarihi": "2026-12-28T07:56:18+00:00",
       "durum": "onaylandi"
     }
   ]

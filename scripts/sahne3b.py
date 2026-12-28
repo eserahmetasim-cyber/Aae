@@ -12728,6 +12728,520 @@ def kare_udonusu3b(t):
     return im
 
 
+# ---------------------------------------------------------------------------
+# DERS 41 - SARI ISIKTA IKILEM BANDI
+# ---------------------------------------------------------------------------
+# Hesabin tamami scripts/olcum/hes41.py'de BAGIMSIZ olarak dogrulaniyor
+# (8 dogrulama). Buradaki sayilar oradan geliyor; sahne yanlis cizerse
+# o dosya yine dogruyu soyler.
+SI_T_TEPKI = 1.0      # sn   - ders 30'un kaynakli tepki suresi
+SI_A = 5.0            # m/s2 - ders 01 / 18'in yavaslamasi
+SI_KAVSAK = 12.0      # m    - VARSAYIM, ekranda yaziyor
+SI_BOY = 2.092        # m    - OLCULDU: npz'deki ucgenlerin z yayilimi
+SI_SERIT = 3.50
+SI_ANA_HIZ = 50.0     # km/h - dersin ana ornegi
+SI_ANA_SARI = 3.0     # sn   - dersin ana ornegi
+SI_KAT = 3
+SI_D = 130.0         # m - kameranin yola dik uzakligi (gunduz sisi 120'de basliyor)
+SI_H = 1.8           # m - kamera yuksekligi (surucu goz hizasi)
+
+SI_FAZ = [(4.0, "sari"), (12.0, "durmak"), (20.0, "gecmek"),
+          (28.0, "bant"), (36.0, "hiz"), (45.0, "sure")]
+
+
+def si_faz_ayarla(metin):
+    """YAML'dan faz cizelgesini kurar (tasma taramasi bunu cagiriyor)."""
+    global SI_FAZ
+    f = []
+    for parca in metin.split(","):
+        parca = parca.strip()
+        if not parca:
+            continue
+        zaman, _, ad = parca.partition(":")
+        f.append((float(zaman), ad.strip()))
+    if f:
+        SI_FAZ = sorted(f)
+
+
+def si_evre(t):
+    anahtar, bas = SI_FAZ[0][1], SI_FAZ[0][0]
+    for zaman, ad in SI_FAZ:
+        if t >= zaman:
+            anahtar, bas = ad, zaman
+    return anahtar, bas
+
+
+def si_durma(v):
+    """Durabilmek icin gereken en kisa mesafe (m). v m/s."""
+    return v * SI_T_TEPKI + v * v / (2.0 * SI_A)
+
+
+def si_gecme(v, sari):
+    """Gecebilmek icin kalinabilecek EN UZAK mesafe (m)."""
+    return v * sari - (SI_KAVSAK + SI_BOY)
+
+
+def si_bant(v, sari):
+    """Ne durulabilen ne gecilebilen araligin genisligi (m)."""
+    return max(0.0, si_durma(v) - max(0.0, si_gecme(v, sari)))
+
+
+def kare_sariisik3b(t):
+    """YANDAN: sari yanarken durabilme ve gecebilme mesafeleri.
+
+    NEDEN TEPEDEN DEGIL (AAE 24 Aralik: "olmamis, degistir"):
+    Bu dersin butun olculeri YOL BOYUNCA tek bir eksende duruyor -
+    33,2 m, 27,6 m, aradaki 5,60 m. Tepeden bakinca o eksen DIKEY
+    oluyordu ve uc sey birden bozuluyordu:
+      1) 33 metre karenin yuksekligine sigmiyordu; panel (y450-750)
+         tam kavsagin oldugu yeri ortuyordu,
+      2) karenin genisligi bosa gidiyordu - yol %14'u, gerisi cim,
+      3) adim yazisi (y1313-1470) bandin ve etiketlerin ustune
+         biniyordu; olculen cakismaydi, gorus meselesi degil.
+    Yandan bakinca eksen YATAY oluyor: mesafe karenin genisligine
+    aciliyor, yukseklik panele ve yazilara kaliyor.
+
+    MESAFE OLCEGI NEDEN DOGRUSAL KALIYOR: kamera yolun yanindan,
+    yola DIK bakiyor. Yol ekseni uzerindeki her noktanin kameraya
+    uzakligi ayni (SI_D), bu yuzden ekran x'i mesafeyle tam
+    orantili: x = SI_X0 - d*SI_PXM. Perspektif yalnizca motosikletin
+    kendi derinligini etkiliyor (+-0,4 m, binde 3).
+
+    OLCULDU: motosiklet ekranda 49 px cikiyor = 2,23 m; hesaptaki
+    SI_BOY 2,092 m. Fark kenar yumusatmasinin yakaladigi soluk uc
+    pikseller (46 px bekleniyordu). Resim ile hesap celismiyor.
+
+    KAMERA NEDEN 130 m: gunduz sisi 120 m'de basliyor (isik_ayarla).
+    200 m'de denedim, sahnenin TAMAMI arka plana karisti - bos kare.
+    130'da sis %2,5.
+    """
+    anahtar, faz_bas = si_evre(t)
+    yerel = t - faz_bas
+    gok, cim, asfalt = _palet()
+    KAT = SI_KAT
+
+    # Hiz ve sari suresi: iki faz bunlari suruyor, digerlerinde sabit.
+    kmh, sari = SI_ANA_HIZ, SI_ANA_SARI
+    if anahtar == "hiz":
+        kmh = 50.0 + 30.0 * min(1.0, yerel / 7.0)
+    elif anahtar == "sure":
+        # 2,5'ten 3,6'ya. AAE'nin ikinci notu: son fazin ilk
+        # saniyelerinde ekranda hala ACIK bant duruyordu, yazi ise
+        # "kapatan sey sure" diyordu. Artik sure 3,2'den basliyor:
+        # bant 6 saniye degil, ~2 saniye sonra kapaniyor.
+        sari = 3.2 + 0.45 * min(1.0, yerel / 5.0)
+    v = kmh / 3.6
+    d_dur, d_gec = si_durma(v), si_gecme(v, sari)
+    genislik = si_bant(v, sari)
+    acik = genislik < 0.05          # bant kapandi mi
+
+    goster_dur = anahtar in ("durmak", "bant", "hiz", "sure")
+    goster_gec = anahtar in ("gecmek", "bant", "hiz", "sure")
+
+    # --- olcek -------------------------------------------------------------
+    PXM, X0 = 20.0, 760.0
+    UFUK = Y / 2.0                       # 960, goz hizasi
+    YER = UFUK + SI_H * PXM              # 996, yol yuzeyi
+    GORUNUR = (X0 - 30.0) / PXM          # kareye sigan en uzak mesafe
+
+    def sx(d):
+        """d metre GERIDEN ekran x'i. d>0 durak cizgisinin berisi."""
+        return X0 - d * PXM
+
+    im = Image.new("RGB", (G, Y), gok)
+    d = ImageDraw.Draw(im, "RGBA")
+
+    # --- gokyuzu -----------------------------------------------------------
+    ust_gok = tuple(max(0, int(c * 0.74)) for c in gok)
+    for yy in range(0, int(UFUK) + 1):
+        p = yy / UFUK
+        p = p * p                        # ufka dogru hizla acilsin
+        d.line([(0, yy), (G, yy)],
+               fill=tuple(int(a + (b - a) * p) for a, b in zip(ust_gok, gok)))
+    ufuk_silueti(d, gok, cim, UFUK, derinlik=38, tohum=23, sis=0.90)
+
+    # --- zemin -------------------------------------------------------------
+    alt_cim = tuple(max(0, int(c * 0.72)) for c in cim)
+    for yy in range(int(UFUK), Y):
+        p = min(1.0, (yy - UFUK) / 640.0)
+        d.line([(0, yy), (G, yy)],
+               fill=tuple(int(a + (b - a) * p) for a, b in zip(cim, alt_cim)))
+
+    # --- kavsagin uzaklasan kolu ------------------------------------------
+    # Yandan bakinca enine yol kameradan UZAGA gidiyor: tabani yol
+    # bandi, tepesi ufukta daralan bir yamuk. Kavsagin orada oldugunu
+    # tek basina bu anlatiyor.
+    k_sol, k_sag = sx(0.0), sx(-SI_KAVSAK)
+    d.polygon([(k_sol, YER), (k_sag, YER),
+               (k_sag - (k_sag - k_sol) * 0.30, UFUK + 2),
+               (k_sol + (k_sag - k_sol) * 0.30, UFUK + 2)],
+              fill=tuple(int(c * 0.92) for c in asfalt))
+
+    # --- yol yuzeyi (kenardan) --------------------------------------------
+    yuk = 18.0
+    d.rectangle([0, YER - yuk / 2, G, YER + yuk / 2], fill=asfalt)
+    d.line([(0, YER - yuk / 2), (G, YER - yuk / 2)],
+           fill=tuple(min(255, int(c * 1.22)) for c in asfalt), width=2)
+    d.line([(0, YER + yuk / 2), (G, YER + yuk / 2)],
+           fill=tuple(int(c * 0.52) for c in asfalt), width=3)
+    # kavsak agzi biraz daha acik
+    d.rectangle([k_sol, YER - yuk / 2, k_sag, YER + yuk / 2],
+                fill=tuple(min(255, int(c * 1.10)) for c in asfalt))
+    # durak cizgisi
+    d.rectangle([sx(0.0) - 4, YER - yuk / 2 - 1, sx(0.0) + 4, YER + yuk / 2 + 1],
+                fill=(238, 238, 232))
+    # kavsagin karsi kenari
+    for yy in range(int(YER - yuk / 2), int(YER + yuk / 2), 8):
+        d.line([(k_sag, yy), (k_sag, yy + 4)], fill=(224, 224, 218), width=3)
+
+    # --- motosiklet (tek 3B nesne) ----------------------------------------
+    if anahtar == "sari":
+        md = 30.0 - 5.0 * min(1.0, yerel / 7.0)
+    elif anahtar == "hiz":
+        # Bu fazda motosikletin YERI bir iddia degil, konu bandin boyu.
+        md = 16.0
+    elif acik:
+        md = d_dur + 3.0                 # bant kapandi: durabilecegi yerde
+    else:
+        md = (d_dur + max(0.0, d_gec)) / 2.0
+    md = min(md, GORUNUR - 1.0)
+    ZC = -(X0 - G / 2.0) / PXM
+    kamera = Kamera([SI_D, SI_H, ZC], [0.0, SI_H, ZC], G, Y,
+                    fov=2 * math.degrees(math.atan((Y / 2.0) / (PXM * SI_D))),
+                    yukari=(0, 1, 0))
+    s = Sahne()
+    model, _, _ = motosiklet(0.0, 0.0, 0.0)
+    s.ekle(model, R=donus([0, 1, 0], 0.0), t=[0.0, 0.02, -md])
+    uc_boyut.ciz_yumusak(s, im, kamera, gok, yarikure=None, kat=KAT)
+    d = ImageDraw.Draw(im, "RGBA")
+
+    # --- mesafe cetveli ----------------------------------------------------
+    EKS = YER + 20
+    d.line([(sx(GORUNUR), EKS), (sx(0.0), EKS)], fill=(236, 236, 230, 170),
+           width=3)
+    for mt in range(0, int(GORUNUR) + 1, 5):
+        x = sx(mt)
+        buyuk = (mt % 10 == 0)
+        d.line([(x, EKS - (12 if buyuk else 6)), (x, EKS + (12 if buyuk else 6))],
+               fill=(236, 236, 230, 210 if buyuk else 130), width=3)
+        if buyuk and mt > 0:
+            et = "%d" % mt
+            tw = d.textlength(et, font=s2.font(22))
+            s2.yazi(d, (x - tw / 2, EKS + 10), et, 22, (222, 224, 218))
+    s2.yazi(d, (sx(0.0) + 16, EKS - 30), "0 · durak çizgisi", 22,
+            (222, 224, 218))
+
+    dur_ren = YESIL if (not goster_gec or acik) else KIRMIZI
+
+    def esik_cizgi(dm, ren):
+        x = sx(dm)
+        if x < -30 or x > G + 30:
+            return None
+        d.line([(x, YER - 56), (x, EKS + 34)], fill=ren, width=4)
+        d.polygon([(x, YER - 64), (x - 9, YER - 48), (x + 9, YER - 48)],
+                  fill=ren)
+        return x
+
+    if goster_dur:
+        esik_cizgi(d_dur, dur_ren)
+    if goster_gec and d_gec > 0:
+        esik_cizgi(d_gec, YESIL)
+
+    # --- ALT KUTU: her fazin kendi hesabi ---------------------------------
+    # NEDEN VAR: dersin konusu olan aralik ana yolda 5,60 m = 112 piksel,
+    # yani karenin yuzde onu; esas olcu okunmuyordu ve karenin alt yarisi
+    # bombostu. Bu kutu her fazda o fazin HESABINI gosteriyor: ilk
+    # fazlarda mesafenin neden o kadar oldugunu, sonra araligin kendi
+    # olcegiyle buyutulmusunu. Buyutme orani kutunun ustunde yaziyor.
+    kx0, kx1, ky0, ky1 = 62.0, float(G - 62), 1058.0, 1296.0
+    d.rounded_rectangle([kx0, ky0, kx1, ky1], 14, fill=(14, 17, 22, 216),
+                        outline=(92, 102, 112), width=3)
+    ic_sol, ic_sag = kx0 + 24, kx1 - 24
+
+    def yatay_bar(y, uzunluk_m, olcek, parcalar):
+        """parcalar: [(metre, renk, etiket)] soldan saga yigilir."""
+        x = ic_sol
+        for met, ren, et in parcalar:
+            w = met * olcek
+            if w > 2:
+                d.rectangle([x, y, x + w, y + 34], fill=ren)
+                d.rectangle([x, y, x + w, y + 34], outline=(16, 18, 22),
+                            width=2)
+                tw = d.textlength(et, font=s2.font(21))
+                if tw + 14 < w:
+                    s2.yazi(d, (x + (w - tw) / 2, y + 6), et, 21, (22, 24, 28))
+                else:
+                    # Parcaya sigmayan etiket cubugun USTUNE yaziliyor;
+                    # saga yazarken "boy 2," diye kenardan kirpiliyordu.
+                    s2.yazi(d, (min(x, ic_sag - tw), y - 26), et, 21, ren)
+            x += w
+        return x
+
+    if anahtar == "durmak":
+        s2.yazi(d, (ic_sol, ky0 + 12), "DURMA MESAFESİ İKİ PARÇA", 22,
+                (150, 155, 162))
+        tepki, fren = v * SI_T_TEPKI, v * v / (2.0 * SI_A)
+        ol = (ic_sag - ic_sol) / d_dur
+        yatay_bar(ky0 + 54, d_dur, ol,
+                  [(tepki, (236, 186, 46), ("tepki %.1f m" % tepki).replace(".", ",")),
+                   (fren, (226, 120, 60), ("fren %.1f m" % fren).replace(".", ","))])
+        s2.yazi(d, (ic_sol, ky0 + 104),
+                ("1,0 sn × %.1f m/s = %.1f m   ·   %.1f² / (2×5,0) = %.1f m"
+                 % (v, tepki, v, fren)).replace(".", ","), 23, (214, 216, 210))
+        s2.yazi(d, (ic_sol, ky0 + 144),
+                ("TOPLAM %.1f m — bundan UZAKSAN durabilirsin" % d_dur
+                 ).replace(".", ","), 30, YESIL)
+        s2.yazi(d, (ic_sol, ky0 + 192),
+                "Tepki süresi ders 30'da ölçüldü; yavaşlama ders 01'de.", 20,
+                (132, 138, 146))
+    elif anahtar == "gecmek":
+        s2.yazi(d, (ic_sol, ky0 + 12), "SARI BİTENE KADAR ALABİLECEĞİN YOL",
+                22, (150, 155, 162))
+        tam = v * sari
+        ol = (ic_sag - ic_sol) / tam
+        yatay_bar(ky0 + 54, tam, ol,
+                  [(max(0.0, d_gec), (90, 170, 110),
+                    ("kalan %.1f m" % max(0.0, d_gec)).replace(".", ",")),
+                   (SI_KAVSAK, (120, 126, 134), "kavşak 12 m"),
+                   (SI_BOY, (196, 196, 190), "boy 2,09")])
+        s2.yazi(d, (ic_sol, ky0 + 104),
+                ("%.1f m/s × %.1f sn = %.1f m   −   (12 + 2,09) = %.1f m"
+                 % (v, sari, tam, d_gec)).replace(".", ","), 23,
+                (214, 216, 210))
+        s2.yazi(d, (ic_sol, ky0 + 144),
+                ("%.1f m — bundan YAKINSAN geçebilirsin" % d_gec
+                 ).replace(".", ","), 30, YESIL)
+        s2.yazi(d, (ic_sol, ky0 + 192),
+                "Kavşak 12 m VARSAYIM; motosiklet boyu 2,09 m ÖLÇÜLDÜ.", 20,
+                (132, 138, 146))
+    elif anahtar == "sari":
+        s2.yazi(d, (ic_sol, ky0 + 12), "İKİ SORU", 22, (150, 155, 162))
+        for i, (q, c) in enumerate((("Durabilir miyim?", (236, 186, 46)),
+                                    ("Geçebilir miyim?", (236, 186, 46)))):
+            yy = ky0 + 56 + i * 76
+            d.rounded_rectangle([ic_sol, yy, ic_sol + 420, yy + 54], 10,
+                                fill=(30, 34, 40, 220), outline=(90, 96, 104),
+                                width=2)
+            s2.yazi(d, (ic_sol + 20, yy + 10), q, 28, c)
+            s2.yazi(d, (ic_sol + 456, yy + 10), "? metre", 28, (120, 126, 134))
+        s2.yazi(d, (ic_sol, ky0 + 206),
+                "İkisinin cevabı da mesafeye bağlı. Ölçelim.", 22,
+                (132, 138, 146))
+    else:
+        # bant / hiz / sure: araligin kendi olcegiyle buyutulmusu
+        g_alt, g_ust = max(0.0, d_gec), d_dur
+        # Bant kapaninca esikler YER DEGISTIRIYOR (gecebilme mesafesi
+        # durabilmeyi asiyor). min/max olmadan aralik sifira iniyor ve
+        # buyutme orani 46x gibi anlamsiz cikiyordu.
+        lo, hi = min(g_alt, g_ust), max(g_alt, g_ust)
+        pay = max(2.6, (hi - lo) * 0.85)
+        a0, a1 = lo - pay, hi + pay
+        kpx = (ic_sag - ic_sol) / (a1 - a0)
+        buyutme = kpx / PXM
+
+        def kx(dm):
+            return ic_sag - (dm - a0) * kpx
+
+        s2.yazi(d, (ic_sol, ky0 + 12),
+                ("ARALIK" if buyutme < 1.25
+                 else ("BÜYÜTÜLMÜŞ %.1f×" % buyutme).replace(".", ",")), 22,
+                (150, 155, 162))
+        ky_yol = ky1 - 74
+        d.rectangle([ic_sol, ky_yol - 13, ic_sag, ky_yol + 13], fill=asfalt)
+        if not acik:
+            d.rectangle([kx(g_ust), ky0 + 110, kx(g_alt), ky1 - 44],
+                        fill=(188, 56, 48, 125))
+            d.rectangle([kx(g_ust), ky0 + 110, kx(g_alt), ky1 - 44],
+                        outline=KIRMIZI, width=3)
+        if acik and d_gec > 0:
+            # Esikler ortustu: 33,2 ile 36,6 arasinda HEM durabilir HEM
+            # gecebilirsin. Bos bir kutu yerine kazanci gosteriyor.
+            d.rectangle([kx(hi), ky0 + 110, kx(lo), ky1 - 92],
+                        fill=(46, 150, 92, 120))
+            d.rectangle([kx(hi), ky0 + 110, kx(lo), ky1 - 92],
+                        outline=YESIL, width=3)
+            ov = ("ikisi de olur: %.1f m" % (hi - lo)).replace(".", ",")
+            tw = d.textlength(ov, font=s2.font(24))
+            # Ortusme daraldiginda etiket kendi dikdortgeninden genis
+            # kaliyor ve tasma taramasi hakli olarak bayrakliyordu;
+            # kendi cipiyle cizilince sorun kalkiyor.
+            ox = max(ic_sol, min(ic_sag - tw,
+                                 (kx(hi) + kx(lo)) / 2 - tw / 2))
+            d.rounded_rectangle([ox - 12, ky1 - 86, ox + tw + 12, ky1 - 48],
+                                8, fill=(12, 40, 24, 236), outline=YESIL,
+                                width=2)
+            s2.yazi(d, (ox, ky1 - 80), ov, 24, YESIL)
+        for dm, ren in ((g_ust, dur_ren), (g_alt, YESIL)):
+            if d_gec <= 0 and dm == g_alt:
+                continue
+            d.line([(kx(dm), ky0 + 104), (kx(dm), ky1 - 40)], fill=ren,
+                   width=5)
+        if not acik:
+            mb = (g_alt + g_ust) / 2.0
+            bw = SI_BOY * kpx
+            d.rounded_rectangle([kx(mb) - bw / 2, ky_yol - 20,
+                                 kx(mb) + bw / 2, ky_yol + 8], 6,
+                                fill=(226, 226, 220, 235))
+            et = ("motosiklet %.2f m" % SI_BOY).replace(".", ",")
+            tw = d.textlength(et, font=s2.font(18))
+            # Bant motosikletten DAR oldugunda blok bandin disina
+            # tasiyor ve etiket kendi bloguyla hizasini kaybediyordu.
+            # Etiket yalnizca blogun icine TAM sigdiginda yaziliyor.
+            bant_px = abs(kx(g_alt) - kx(g_ust))
+            if tw + 20 < bw and bw + 8 <= bant_px:
+                d.rounded_rectangle([kx(mb) - tw / 2 - 7, ky_yol - 19,
+                                     kx(mb) + tw / 2 + 7, ky_yol + 7], 5,
+                                    fill=(226, 226, 220, 255))
+                s2.yazi(d, (kx(mb) - tw / 2, ky_yol - 17), et, 18,
+                        (28, 30, 34))
+        f34 = s2.font(34)
+        if acik:
+            yz = "BANT KAPANDI"
+            tw = d.textlength(yz, font=f34)
+            d.rounded_rectangle([(kx0 + kx1) / 2 - tw / 2 - 20, ky0 + 44,
+                                 (kx0 + kx1) / 2 + tw / 2 + 20, ky0 + 106], 12,
+                                fill=(14, 46, 26, 238), outline=YESIL, width=3)
+            s2.yazi(d, ((kx0 + kx1) / 2 - tw / 2, ky0 + 50), yz, 34, YESIL)
+        else:
+            yz = ("BANT %.2f m" % genislik).replace(".", ",")
+            tw = d.textlength(yz, font=f34)
+            mx = (kx(g_ust) + kx(g_alt)) / 2.0 - tw / 2.0
+            mx = max(ic_sol, min(ic_sag - tw, mx))
+            d.rounded_rectangle([mx - 16, ky0 + 44, mx + tw + 16, ky0 + 106],
+                                12, fill=(52, 16, 14, 238), outline=KIRMIZI,
+                                width=3)
+            s2.yazi(d, (mx, ky0 + 50), yz, 34, KIRMIZI)
+        f24 = s2.font(24)
+        e1 = ("durabilirsin: %.1f m" % d_dur).replace(".", ",")
+        e2 = (("geçebilirsin: %.1f m" % d_gec).replace(".", ",")
+              if d_gec > 0 else "geçemezsin: süre yetmiyor")
+        t1, t2 = d.textlength(e1, font=f24), d.textlength(e2, font=f24)
+        x1 = max(ic_sol, min(ic_sag - t1, kx(g_ust) - t1 - 12))
+        x2 = max(ic_sol, min(ic_sag - t2, kx(g_alt) + 12))
+        # Bant kapaninca iki esik birbirine cok yaklasiyor ve etiketler
+        # ust uste biniyordu ("gecebilirsin:86,63n? m" diye okunuyordu).
+        # Cakisma varsa ikisi de kutunun ucuna cekiliyor.
+        if x2 + t2 + 18 > x1:
+            x2, x1 = ic_sol, ic_sag - t1
+        s2.yazi(d, (x1, ky1 - 34), e1, 24, dur_ren)
+        s2.yazi(d, (x2, ky1 - 34), e2, 24, YESIL if d_gec > 0 else KIRMIZI)
+
+    # --- EN ALT BANT: zaman ekseni / hiz karsilastirmasi -------------------
+    # Adim yazisinin altindaki 1490-1780 bandi bostu.
+    if anahtar == "hiz":
+        bx0, by0 = 72.0, 1500.0
+        s2.yazi(d, (bx0, by0), "3 sn sarıda bandın genişliği:", 24,
+                (214, 216, 210))
+        for i, hz2 in enumerate((50, 60, 70, 80)):
+            gb = si_bant(hz2 / 3.6, SI_ANA_SARI)
+            yy = by0 + 42 + i * 46
+            s2.yazi(d, (bx0, yy), "%d" % hz2, 24, (214, 216, 210))
+            uz = 560.0 * gb / 19.03
+            secili = abs(kmh - hz2) < 5.0
+            d.rectangle([bx0 + 62, yy + 4, bx0 + 62 + uz, yy + 28],
+                        fill=KIRMIZI if secili else (150, 62, 56, 200))
+            s2.yazi(d, (bx0 + 74 + uz, yy),
+                    ("%.2f m" % gb).replace(".", ","), 22,
+                    KIRMIZI if secili else (190, 150, 146))
+    else:
+        # Sari suresi: dersin ikinci ekseni. "Sure" fazinda bu bar uzuyor
+        # ve bant tam burada kapaniyor.
+        bx0, by0, bw2 = 72.0, 1520.0, 880.0
+        TAM = 4.0
+        s2.yazi(d, (bx0, by0), "sarının süresi", 24, (214, 216, 210))
+        d.rounded_rectangle([bx0, by0 + 40, bx0 + bw2, by0 + 86], 8,
+                            fill=(30, 34, 40, 220), outline=(90, 96, 104),
+                            width=2)
+        d.rounded_rectangle([bx0, by0 + 40, bx0 + bw2 * min(1.0, sari / TAM),
+                             by0 + 86], 8, fill=(236, 186, 46, 225))
+        xt = bx0 + bw2 * (SI_T_TEPKI / TAM)
+        d.line([(xt, by0 + 34), (xt, by0 + 92)], fill=(40, 42, 46), width=3)
+        s2.yazi(d, (xt + 8, by0 + 50), "tepki 1,0 sn", 20, (40, 42, 46))
+        for k in range(1, int(TAM) + 1):
+            xk = bx0 + bw2 * (k / TAM)
+            s2.yazi(d, (xk - 8, by0 + 94), "%d" % k, 20, (150, 155, 162))
+        s2.yazi(d, (bx0, by0 + 130),
+                ("%.1f saniye · bu sürede %.1f metre yol alırsın"
+                 % (sari, v * sari)).replace(".", ","), 24, (214, 216, 210))
+
+    # --- sari isik ---------------------------------------------------------
+    ix = sx(0.0)
+    d.line([(ix, YER - 10), (ix, 876)], fill=(62, 64, 62), width=7)
+    d.rounded_rectangle([ix - 32, 776, ix + 32, 876], 11,
+                        fill=(26, 26, 24, 240), outline=(88, 88, 84), width=3)
+    for k, ren in enumerate(((70, 28, 24), (236, 186, 46), (28, 62, 34))):
+        d.ellipse([ix - 21, 784 + k * 30, ix + 21, 784 + k * 30 + 25], fill=ren)
+    sy = ("%.1f sn" % sari).replace(".", ",")
+    sf = s2.font(26)
+    sw = d.textlength(sy, font=sf)
+    d.rounded_rectangle([ix - sw / 2 - 14, 890, ix + sw / 2 + 14, 930], 8,
+                        fill=(0, 0, 0, 210))
+    s2.yazi(d, (ix - sw / 2, 894), sy, 26, (236, 186, 46))
+
+    # --- hiz rozeti --------------------------------------------------------
+    hz = "%.0f km/h" % kmh
+    hf = s2.font(30)
+    hw = d.textlength(hz, font=hf)
+    d.rounded_rectangle([G - 62 - hw - 24, 352, G - 62, 400], 8,
+                        fill=(0, 0, 0, 205))
+    s2.yazi(d, (G - 62 - hw - 12, 356), hz, 30, (226, 226, 220))
+
+    # --- panel -------------------------------------------------------------
+    ph = 300
+    px, py, pw = 62, 450, G - 124
+    d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(16, 20, 26, 212),
+                        outline=(92, 102, 112), width=4)
+    sag, ic = px + pw - 30, px + 26
+    s2.yazi(d, (ic, py + 14), "KİNEMATİK · ÖLÇÜLDÜ", 22, (150, 155, 162))
+
+    bas_ren = YESIL if acik else KIRMIZI
+    sayi = "0 m" if acik else ("%.2f m" % genislik).replace(".", ",")
+    s2.yazi(d, (sag - d.textlength(sayi, font=s2.font(48)), py + 6), sayi, 48,
+            bas_ren)
+    s2.yazi(d, (ic, py + 46),
+            "durmak = v·t + v²/2a · geçmek = v·sarı − (kavşak+boy)",
+            19, (138, 144, 152))
+
+    KREM = (236, 236, 230)
+    if anahtar == "sari":
+        satirlar = [("Sarı yandı. İki seçeneğin var sanıyorsun:", KREM),
+                    ("dur ya da geç.", KREM),
+                    ("Bazı mesafelerde ikisi de yok.", bas_ren),
+                    ("Hangi mesafelerde olduğunu ölçelim.", bas_ren)]
+    elif anahtar == "durmak":
+        satirlar = [("Durabilmek için önce tepki, sonra fren:", KREM),
+                    ("1,0 sn × 13,9 + 13,9² / 10 = 33,2 metre.", KREM),
+                    ("33,2'den UZAKSAN durabilirsin.", bas_ren),
+                    ("Tepki süresi ders 30'dan, yavaşlama ders 01'den.", bas_ren)]
+    elif anahtar == "gecmek":
+        satirlar = [("Geçebilmek için sarı bitene kadar kavşağı ve", KREM),
+                    ("kendi boyunu da geçmelisin: 13,9×3 − 14,1 = 27,6.", KREM),
+                    ("27,6'dan YAKINSAN geçebilirsin.", bas_ren),
+                    ("Kavşak 12 m varsayım; boy 2,09 m ölçüldü.", bas_ren)]
+    elif anahtar == "bant":
+        satirlar = [("33,2 ile 27,6 arası: 5,60 metre.", KREM),
+                    ("Durmaya çok yakın, geçmeye çok uzak.", KREM),
+                    ("Bu bandı sen yaratmıyorsun — sinyal yaratıyor.", bas_ren),
+                    ("Ve sarının kaç saniye olduğunu bilmiyorsun.", bas_ren)]
+    elif anahtar == "hiz":
+        satirlar = [("Hız bandı kapatmıyor, PATLATIYOR.", KREM),
+                    ("50 → 5,60 m · 60 → 8,54 · 70 → 13,0 · 80 → 19,0", KREM),
+                    ("80'de durma mesafesi 71,6 m: kareye sığmıyor.", bas_ren),
+                    ("Yavaşlamak daraltıyor: 36 km/h'ta 4,09 m. Ama...", bas_ren)]
+    else:
+        satirlar = [("...kapatmıyor. 3 sn sarıda bandı kapatan hiç", KREM),
+                    ("bir hız YOK. Kapatan şey sarının süresi:", KREM),
+                    ("50 km/h'ta 3,5 sn yetiyor. En iyi hızda bile", bas_ren),
+                    ("3,37 sn gerekiyor. Karar sarıdan ÖNCE verilir.", bas_ren)]
+    for i, (metin, renk) in enumerate(satirlar):
+        s2.yazi(d, (ic, py + 62 + i * 36 + (12 if i >= 2 else 0)), metin, 26,
+                renk)
+    s2.yazi(d, (ic, py + 254),
+            ("Kavşak 12 m ve sarı süresi VARSAYIM; boy %.2f m ÖLÇÜLDÜ."
+             % SI_BOY).replace(".", ","), 20, (132, 138, 146))
+    return im
+
+
 def main():
     ap = argparse.ArgumentParser(description="AAE 3 boyutlu sahne uretici")
     ap.add_argument("--sahne",
@@ -12739,7 +13253,7 @@ def main():
                              "stabilize", "tepki", "ekipman", "siluet",
                              "beceri", "bekleme", "anilik",
                              "banket", "motorfreni", "ray", "offtrack",
-                             "udonusu"),
+                             "udonusu", "sariisik"),
                     required=True)
     ap.add_argument("--sure", type=float, default=60.0)
     ap.add_argument("--fazlar", default="")
@@ -12837,6 +13351,9 @@ def main():
     elif args.sahne == "udonusu":
         ud_faz_ayarla(args.fazlar)
         cizer = kare_udonusu3b
+    elif args.sahne == "sariisik":
+        si_faz_ayarla(args.fazlar)
+        cizer = kare_sariisik3b
     elif args.sahne == "ruzgar":
         ruzgar_faz_ayarla(args.fazlar)
         cizer = kare_ruzgar3b

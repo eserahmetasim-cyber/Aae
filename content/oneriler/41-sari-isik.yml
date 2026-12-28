@@ -40,7 +40,18 @@ kaynak:
     bağımsız doğrulanacak.
 
 onerilen_tarih: "2027-01-02"
-durum: "bekliyor"
+durum: "rafta"
+onay_notu: >-
+  AAE 23 Aralik, sohbette: "41'e gec". Uretim sirasinda ONERININ
+  SONUCU YANLISLANDI ve ders degisti. Oneri "bandin kapanacagi hizda
+  yaklas, cozum erken yavaslamak" diyordu; hes41.py 3 saniyelik
+  saride bandi kapatan hicbir hiz olmadigini gosterdi (1-108 km/h
+  taramasi). 50'den 36'ya inmek bandi %27 daraltiyor, kapatmiyor;
+  daha da yavaslayinca yeniden buyuyor. Bandi kapatan sey sarinin
+  suresi (50 km/h'ta 3,5 sn) ve en iyi hizda bile 3,37 sn gerekiyor.
+  Ders bu yuzden "yavasla, bant kapanir" demiyor: bandi sen
+  yaratmiyorsun ve hizla kapatamiyorsun, hizin yaptigi onu
+  PATLATMAK (80 km/h'ta 19,03 m).
 
 cakisma_taramasi:
   dis_yayin: "temiz"
@@ -48,3 +59,11 @@ cakisma_taramasi:
     temiz — ders 12 kavşakta boşluk ve göz teması, ders 34 durunca
     bekleme. Hiçbiri sarı ışık zamanlamasına girmiyor.
   tarih: "2026-12-22"
+
+raf_notu: >-
+  AAE 24 Aralik: "kanka guzel degil baska bir icerige gec, goruntu
+  video guzel degil. Gercek suruslu 3B boyutlu olmasi daha guzel
+  olur". Hesap ve metin hazir ve saglam; rafa kalkma sebebi yalnizca
+  gorunum. Sahne iki kez yazildi (tepeden, sonra yandan), ikisi de
+  olcum diyagrami gibi duruyor. Gercek surus goruntusu geldiginde
+  bu dersin hesabi ve metni oldugu gibi kullanilabilir.

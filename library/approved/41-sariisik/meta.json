@@ -1,0 +1,85 @@
+{
+  "klasor": "41-sariisik",
+  "ders_no": 41,
+  "slug": "sariisik",
+  "seri": "MOTOSİKLET YOL OKULU",
+  "baslik": "Ne Durabilirsin Ne Geçebilirsin",
+  "alt_baslik": "Sarı ışıkta 5,60 metrelik bir bant var",
+  "handle": "@aae_motorcycle",
+  "video": "41-sariisik.mp4",
+  "kaynak_render": "output/2026-12-28_ders41_sariisik_v1.mp4",
+  "muzik": "assets/muzik/aae_yol.mp3",
+  "muzik_ses": 0.36,
+  "kaynak_ses": 0.012,
+  "onay_tarihi": "2026-12-28T07:56:18+00:00",
+  "yml_sha256": "6be1aa369b0f1e5063e08c94239e1503494bdff01b7d336dc52fe4ae7e712f91",
+  "kod_sha256": "e3b98b17b0c236d777366ec8381f8f0b4d9edb7a07376b2ec948263915e597d7",
+  "kod_dosyalari": [
+    "uc_boyut.py",
+    "sinema.py",
+    "sahne_uret.py",
+    "adv_motor.py",
+    "sahne3b.py:kare_<sahne>3b"
+  ],
+  "durum": "onaylandi",
+  "adimlar": [
+    {
+      "t": 4.0,
+      "bitis": 12.0,
+      "metin": "1 · Sarı yandı: dur ya da geç. Bazı mesafelerde ikisi de yok"
+    },
+    {
+      "t": 12.0,
+      "bitis": 20.0,
+      "metin": "2 · Durabilmek 33,2 metre ister — 1,0 sn tepki + fren"
+    },
+    {
+      "t": 20.0,
+      "bitis": 28.0,
+      "metin": "3 · Geçebilmek 27,6 metreden yakın olmayı ister"
+    },
+    {
+      "t": 28.0,
+      "bitis": 36.0,
+      "metin": "4 · Arada 5,60 metre: ne durabilirsin ne geçebilirsin"
+    },
+    {
+      "t": 36.0,
+      "bitis": 45.0,
+      "metin": "5 · Hız bandı kapatmıyor, patlatıyor: 80'de 19,0 metre"
+    },
+    {
+      "t": 45.0,
+      "bitis": 55.0,
+      "metin": "6 · Kapatan şey hız değil, sarının süresi"
+    }
+  ],
+  "youtube": {
+    "baslik": "Ne Durabilirsin Ne Geçebilirsin: Sarı Işıkta 5,6 Metre | Yol Okulu #41 #Shorts",
+    "aciklama": "Sarı yandığında iki seçeneğin olduğunu sanıyorsun: dur ya da geç.\nBazı mesafelerde ikisi de yok. Ölçtüm: 50 km/h'ta ve 3 saniyelik\nsarıda o aralık 5,60 metre.\n\nİKİ HESAP\n\nDURABİLİR MİYİM? Önce tepki, sonra fren:\n\n    d_dur = v·t_tepki + v² / (2a)\n    13,9 × 1,0 + 13,9² / 10 = 33,2 metre\n\n33,2 metreden uzaktaysan durabilirsin.\n\nGEÇEBİLİR MİYİM? Sarı bitene kadar yalnızca durak çizgisine değil,\nkavşağın karşı kenarına ve kendi boyun kadar ötesine de varman\nlazım — arkan da çıkmalı:\n\n    d_gec = v·T_sarı − (kavşak + boy)\n    13,9 × 3,0 − (12,0 + 2,09) = 27,6 metre\n\n27,6 metreden yakınsan geçebilirsin.\n\nArada kalan 5,60 metrede ikisi de yok. Durmaya çok yakın, geçmeye\nçok uzak.\n\nBU VİDEOYU HAZIRLARKEN KENDİ SONUCUMU YANLIŞLADIM\n\nBaşlarken şöyle bitirecektim: \"süresini bilmediğin kavşağa, bandın\nkapanacağı hızda yaklaş.\" Hesaplayınca öyle bir hız olmadığını\ngördüm. 3 saniyelik sarıda bandı kapatan hiçbir hız yok:\n\n    50 km/h → 5,60 m      60 km/h →  8,54 m\n    40 km/h → 4,22 m      70 km/h → 13,01 m\n    36 km/h → 4,09 m      80 km/h → 19,03 m\n\nYavaşlamak bandı daraltıyor (%27) ama kapatmıyor. Daha da\nyavaşlarsan yeniden büyüyor, çünkü artık hiç geçemiyorsun.\n\nBANDI KAPATAN ŞEY SARININ SÜRESİ\n\n50 km/h'ta 3,5 saniyelik sarı bandı kapatıyor. Ve hangi hızda\nolursan ol, 3,37 saniyeden kısa bir sarı bandı hiçbir hızda\nkapatmıyor (en iyi durum 42,7 km/h'ta).\n\nYani bu bandı sen yaratmıyorsun, sinyal yaratıyor — ve sen onun\nkaç saniye olduğunu bilmiyorsun. Senin elindeki tek şey hız, ve\nhızın yaptığı şey bandı kapatmak değil, patlatmak: 80 km/h'ta\n19,03 metre, 50'nin 3,4 katı.\n\nBuradan çıkan dürüst kural şu: karar sarı yandığında değil, sarı\nyanmadan önce verilir. Kavşağa yaklaşırken zaten durabilecek\ndurumda ol.\n\nSAYILAR NEREDEN GELİYOR\n\nTepki süresi 1,0 saniye ve yavaşlama 5,0 m/s² bu serinin daha önce\nkaynağıyla gösterdiği sayılar (ders 30 ve ders 01/18). Motosikletin\nboyu 2,092 metre ÖLÇÜLDÜ — kanalın kendi onaylı 3B modelinin\nüçgenlerinden. Kavşak genişliği 12 metre ve sarı süresi VARSAYIM;\nekranda varsayım yazıyor ve sarı süresi zaten değişken olarak\ngösteriliyor.\n\nÖLÇÜLMEYEN, BU YÜZDEN SÖYLENMEYEN\n\nGerçek sinyal süreleri: kavşak başına değişiyor ve elimde\nyayınlanmış bir tablo yok, o yüzden tek bir süre savunmuyorum.\nIslak zemin, yokuş ve yük hesaba girmedi — 5,0 m/s² kuru asfalt\niçindir. Arkandaki aracın mesafesi de girmedi; sert fren kararı\nonu ilgilendirir ama bu ders onu ölçmüyor.\n\nBu bir kurs değil, ölçüm defteri. Kararı sen verirsin.\n\n#Shorts",
+    "etiketler": [
+      "motosiklet",
+      "motosiklet güvenliği",
+      "sarı ışık",
+      "ikilem bandı",
+      "durma mesafesi",
+      "kavşak",
+      "trafik güvenliği",
+      "yol okulu",
+      "kinematik",
+      "aae"
+    ],
+    "kategori": "2",
+    "gizlilik": "private"
+  },
+  "instagram": {
+    "caption": "NE DURABİLİRSİN NE GEÇEBİLİRSİN — sarı ışıkta 5,60 metrelik bir\nbant var.\n\nDurabilmek için: v·t + v²/2a = 13,9 + 19,3 = 33,2 m.\nGeçebilmek için: v·sarı − (kavşak + boy) = 41,7 − 14,1 = 27,6 m.\n\n33,2'den uzaksan durabilirsin, 27,6'dan yakınsan geçebilirsin.\nArada kalan 5,60 metrede ikisi de yok.\n\nBu videoyu hazırlarken kendi sonucumu yanlışladım. \"Bandın\nkapanacağı hızda yaklaş\" diyecektim; öyle bir hız yok. 3 saniyelik\nsarıda bandı kapatan hiçbir hız bulunmuyor:\n\n· 36 km/h → 4,09 m\n· 50 km/h → 5,60 m\n· 70 km/h → 13,01 m\n· 80 km/h → 19,03 m\n\nYavaşlamak daraltıyor, kapatmıyor. Kapatan şey sarının süresi:\n50'de 3,5 saniye yetiyor, ve en iyi hızda bile 3,37 saniye\ngerekiyor.\n\nYani bandı sen yaratmıyorsun. Hızının yaptığı şey onu patlatmak.\nKarar sarıdan ÖNCE verilir.\n\nBoy 2,09 m ölçüldü; kavşak 12 m ve sarı süresi varsayım.\nIslak zemin, yokuş, yük ölçülmedi.\n\n#motosiklet #motosikletguvenligi #sariisik #kavsak #durmamesafesi\n#trafikguvenligi #yolokulu #motorcu #kinematik #aae",
+    "feed_de_paylas": true,
+    "kapak_url": ""
+  },
+  "genislik": 1080,
+  "yukseklik": 1920,
+  "sure_sn": 55.0,
+  "kare_sayisi": 1650,
+  "lufs": -18.5
+}
