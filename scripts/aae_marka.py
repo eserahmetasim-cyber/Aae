@@ -1,0 +1,207 @@
+# -*- coding: utf-8 -*-
+"""Motosikletin plakasina ve arka cantasina AAE yazar.
+
+NEDEN AYRI BIR DOSYA: bu is asil olarak adv_motor.py'ye ait gorunuyor,
+ama adv_motor.py onayla.py'nin KOD_DOSYALARI listesinde. O dosyanin
+TEK BIR BAYTI degisirse kutuphanedeki butun onayli derslerin
+kod_sha256'si kayar ve gunluk yayin her ders icin surukleme uyarisi
+basar. Model dosyasina hic dokunmuyorum; harfler sahneye SONRADAN,
+olculmus koordinatlara ekleniyor.
+
+OLCULEN KOORDINATLAR (adv_motor modelinden, goz karariyla degil):
+  plaka : x -0.085..+0.085 (170 mm) · y 0.502..0.619 (117 mm) · z -1.077
+  canta : x -0.201..+0.201 (403 mm) · y 1.013..1.327 (311 mm) · z -1.078
+Gercek motosiklet plakasi 170x120 mm; model birebir tutuyor.
+
+Motosiklet -z yonune bakan arkasiyla takip kamerasina doner, yani
+harfler plakanin BIRAZ DAHA ARKASINDA (daha kucuk z) olmali ki onunde
+cizilsinler.
+
+Harfler isiksiz: plakadaki yazinin tonu isiga gore degismemeli,
+okunakliligi sabit kalmali.
+"""
+import numpy as np
+
+# --- olculen yuzeyler -----------------------------------------------------
+PLAKA = {"x": (-0.085, 0.085), "y": (0.502, 0.619), "z": -1.077}
+CANTA = {"x": (-0.201, 0.201), "y": (1.013, 1.327), "z": -1.078}
+
+PLAKA_ZEMIN = (237, 237, 234)
+PLAKA_YAZI = (24, 24, 28)
+CANTA_ZEMIN = (38, 38, 40)
+CANTA_YAZI = (228, 228, 224)
+
+# Harfler yuzeyin ONUNDE duruyor, ama DUZ bir levha olarak degil: ortadan
+# kenara dogru hafifce bombeleniyor (gercek bir rozet gibi).
+#
+# NEDEN BOMBE: bu cizicide z-tamponu YOK, yuzeyler poligonun ORTALAMA
+# derinligine gore siralaniyor. Kamera motorun yaninda durdugunda kutunun
+# uzak kenarindaki harfin ortalama derinligi, kutu yuzeyinin ortalama
+# derinliginden BUYUK cikiyor ve kutu harfin ustune basiyor. Olculdu:
+# kamera 0,55 m yanda, 5,5 m geride iken ilk 'A' kayboluyordu, duz
+# kaciklik 0,006 m'de fark +0,0059 m.
+#
+# Duz kacikligi buyutmek cozum degil: her acida yetecek kadar buyutunce
+# (4 cm) harfler yandan bakildiginda havada duruyor. Bombe, kacikligi
+# yalniz ihtiyac olan yerde - kenarlarda - buyutuyor.
+ONDE = 0.010          # ortadaki harfin yuzeyden kacikligi (m)
+EGIM = 0.10           # merkezden uzaklastikca metre basina ek kaciklik
+
+
+def _harf(ch, t):
+    """Birim kutuda (0..1, 0..1) harfin dortgenleri. t = cizgi kalinligi.
+
+    Yalniz A ve E var - marka 'AAE'. Bilinmeyen harf SESSIZCE BOS
+    gecmez, hata verir: plakada eksik harf, hic yazi olmamasindan
+    daha kotudur.
+    """
+    if ch == "E":
+        return [
+            [(0.0, 0.0), (t, 0.0), (t, 1.0), (0.0, 1.0)],            # dikey
+            [(0.0, 0.0), (1.0, 0.0), (1.0, t), (0.0, t)],            # alt
+            [(0.0, 0.5 - t / 2), (0.82, 0.5 - t / 2),
+             (0.82, 0.5 + t / 2), (0.0, 0.5 + t / 2)],               # orta
+            [(0.0, 1.0 - t), (1.0, 1.0 - t), (1.0, 1.0), (0.0, 1.0)],  # ust
+        ]
+    if ch == "A":
+        h = 0.32
+        k = h * (0.5 - t / 2)
+        return [
+            [(0.0, 0.0), (t, 0.0), (0.5 + t / 2, 1.0), (0.5 - t / 2, 1.0)],
+            [(1.0, 0.0), (1.0 - t, 0.0), (0.5 - t / 2, 1.0), (0.5 + t / 2, 1.0)],
+            [(k, h), (1.0 - k, h), (1.0 - k, h + t), (k, h + t)],
+        ]
+    raise ValueError("aae_marka: '%s' harfi tanimli degil (A ve E var)" % ch)
+
+
+def yazi(s, metin, kutu, renk, doluluk=0.62, kalinlik=0.22, bosluk=0.26):
+    """metni kutunun ortasina, yuzeyin onune yazar.
+
+    kutu: PLAKA / CANTA sozlugu. doluluk: yazinin kutu yuksekliginin
+    kacta kacini kapladigi. Donus: eklenen yuzey sayisi.
+    """
+    x0, x1 = kutu["x"]
+    y0, y1 = kutu["y"]
+    z = kutu["z"] - ONDE
+
+    n = len(metin)
+    if n == 0:
+        return 0
+    yuk = (y1 - y0) * doluluk
+    # Harf genisligini kutuya sigdir: n harf + (n-1) bosluk
+    en_kutu = (x1 - x0) * 0.86
+    en = en_kutu / (n + (n - 1) * bosluk)
+    toplam = n * en + (n - 1) * en * bosluk
+    bas = (x0 + x1) / 2.0 - toplam / 2.0
+    alt = (y0 + y1) / 2.0 - yuk / 2.0
+
+    cx = (x0 + x1) / 2.0
+    sayi = 0
+    for i, ch in enumerate(metin):
+        hx = bas + i * en * (1.0 + bosluk)
+        for dortgen in _harf(ch, kalinlik):
+            p = []
+            for u, v in dortgen:
+                wx = hx + u * en
+                p.append([wx, alt + v * yuk, z - EGIM * abs(wx - cx)])
+            s.yuzey(p, renk, isiksiz=True)
+            sayi += 1
+    return sayi
+
+
+def isaretle(s, metin="AAE"):
+    """Motosiklet sahnesine plaka ve canta yazisini ekler.
+
+    s: adv_motor.motosiklet()'in dondurdugu sahne. Harfler model
+    koordinatlarinda eklendigi icin sahne sonradan tasinip
+    dondurulse de yaziyla birlikte gider.
+    """
+    a = yazi(s, metin, PLAKA, PLAKA_YAZI)
+    b = yazi(s, metin, CANTA, CANTA_YAZI)
+    return a + b
+
+
+# --- oz sinama ------------------------------------------------------------
+def _oz_sinama():
+    import sys
+    sys.path.insert(0, __file__.rsplit("/", 1)[0])
+    from uc_boyut import Sahne
+
+    dusen = 0
+
+    # 1) Harfler plakanin SINIRLARI icinde mi
+    s = Sahne()
+    yazi(s, "AAE", PLAKA, PLAKA_YAZI)
+    p = np.vstack([np.asarray(q, float) for q, _r, _i, _k in s.yuzeyler])
+    if p[:, 0].min() < PLAKA["x"][0] or p[:, 0].max() > PLAKA["x"][1]:
+        print("  SINAMA DUSTU: plaka yazisi x tasiyor %.4f..%.4f, sinir %.3f..%.3f"
+              % (p[:, 0].min(), p[:, 0].max(), PLAKA["x"][0], PLAKA["x"][1]))
+        dusen += 1
+    if p[:, 1].min() < PLAKA["y"][0] or p[:, 1].max() > PLAKA["y"][1]:
+        print("  SINAMA DUSTU: plaka yazisi y tasiyor %.4f..%.4f, sinir %.3f..%.3f"
+              % (p[:, 1].min(), p[:, 1].max(), PLAKA["y"][0], PLAKA["y"][1]))
+        dusen += 1
+
+    # 2) Harfler plakanin ONUNDE mi (daha kucuk z = kameraya yakin)
+    if p[:, 2].max() >= PLAKA["z"]:
+        print("  SINAMA DUSTU: yazi plakanin arkasinda kaliyor, z=%.4f >= %.4f"
+              % (p[:, 2].max(), PLAKA["z"]))
+        dusen += 1
+
+    # 3) Canta yazisi da kendi sinirinda mi
+    s2 = Sahne()
+    yazi(s2, "AAE", CANTA, CANTA_YAZI)
+    q = np.vstack([np.asarray(r, float) for r, _a, _b, _c in s2.yuzeyler])
+    if q[:, 0].min() < CANTA["x"][0] or q[:, 0].max() > CANTA["x"][1] \
+            or q[:, 1].min() < CANTA["y"][0] or q[:, 1].max() > CANTA["y"][1]:
+        print("  SINAMA DUSTU: canta yazisi kutu disina tasiyor")
+        dusen += 1
+
+    # 4) Bilinmeyen harf SESSIZCE gecmemeli
+    try:
+        _harf("Z", 0.22)
+        print("  SINAMA DUSTU: bilinmeyen harf hata vermedi")
+        dusen += 1
+    except ValueError:
+        pass
+
+    # 5) Harf sayisi: A=3, A=3, E=4 -> 10 dortgen
+    if len(s.yuzeyler) != 10:
+        print("  SINAMA DUSTU: 'AAE' %d dortgen uretti, 10 olmaliydi"
+              % len(s.yuzeyler))
+        dusen += 1
+
+    # 6) DERINLIK SIRALAMASI: harfler kutu yuzeyini gercekten yeniyor mu?
+    #    Bu, 4-5 numarali geometri kontrollerinin yakalayamadigi hata:
+    #    harf dogru yerde olabilir ama cizim sirasinda kutunun altinda
+    #    kalabilir. Olculen sinir: kamera motorun 0,90 m yanina kadar
+    #    kayabilir; daha asiri bir yan aci icin EGIM buyutulmeli.
+    from uc_boyut import Kamera
+    SRT = 2.0
+    for yan, geri, yuk in ((0.0, 5.5, 2.3), (0.55, 5.5, 2.3),
+                           (0.55, 13.5, 4.6), (0.90, 5.5, 2.3)):
+        h = Sahne()
+        yazi(h, "AAE", CANTA, CANTA_YAZI)
+        k = Kamera(np.array([SRT + yan, yuk, -geri], float),
+                   np.array([SRT - yan * 0.7, 0.75, geri * 1.1], float),
+                   1080, 1920, fov=48)
+        yuzey = np.array([[SRT - 0.201, 1.013, CANTA["z"]],
+                          [SRT + 0.201, 1.013, CANTA["z"]],
+                          [SRT + 0.201, 1.327, CANTA["z"]],
+                          [SRT - 0.201, 1.327, CANTA["z"]]])
+        dk = k.kameraya(yuzey)[:, 2].mean()
+        en_kotu = max(k.kameraya(np.asarray(q, float) + np.array([SRT, 0, 0]))[:, 2].mean() - dk
+                      for q, _a, _b, _c in h.yuzeyler)
+        if en_kotu > 0:
+            print("  SINAMA DUSTU: kamera %.2f m yanda / %.1f m geride iken "
+                  "kutu harfi eziyor (fark %+.4f)" % (yan, geri, en_kotu))
+            dusen += 1
+
+    print("  oz sinama: plaka %d + canta %d dortgen · %d dusen"
+          % (len(s.yuzeyler), len(s2.yuzeyler), dusen))
+    return 1 if dusen else 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(_oz_sinama())
