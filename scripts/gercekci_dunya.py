@@ -217,6 +217,59 @@ def bulutlar(im, G, ufuk, adet=11):
     im.paste(Image.new("RGB", kat.size, (255, 255, 255)), (0, 0), kat)
 
 
+# --- golge ve temas -------------------------------------------------------
+def duzlem_golgesi(hedef, kaynak, zemin_renk, koyu=0.50, y=0.004):
+    """Cisimlerin DUZ zemine dusen golgesi. Yaklasiklik degil, tam izdusum.
+
+    Bu cizicide z-buffer yok, yani gercek golge haritasi (isiktan
+    derinlik render'i) yapilamaz. Ama yol DUZ bir duzlem (y=0) ve duz
+    zemine dusen golge kapali formulle hesaplanir:
+
+        P' = P - ISIK * (P.y - y) / ISIK.y
+
+    Onceki hal: motosikletin altinda tek bir elips leke. Agaclarin,
+    bariyerin, direklerin golgesi HIC yoktu - sahnenin "oyun grafigi"
+    durmasinin en buyuk sebeplerinden biri.
+
+    ISIK.y <= 0 ise (isik ufuktan ya da altindan) golge uretilmez;
+    bolme patlayip sahneyi sonsuza tasirdi.
+
+    kaynak: golge dusurecek cisimlerin AYRI sahnesi. Zemini verme -
+    zemin kendi kendine golge dusurmez.
+    """
+    import numpy as np
+    from uc_boyut import ISIK
+
+    if float(ISIK[1]) <= 1e-3:
+        return 0
+    renk = tuple(max(0, int(c * (1.0 - koyu))) for c in zemin_renk)
+    n = 0
+    for noktalar, _r, _i, _k in kaynak.yuzeyler:
+        p = np.asarray(noktalar, dtype=float)
+        if p[:, 1].max() <= y:
+            continue
+        s = (p[:, 1] - y) / float(ISIK[1])
+        g = p - np.outer(s, ISIK)
+        g[:, 1] = y
+        hedef.yuzey(g, renk, isiksiz=True, katman=2)
+        n += 1
+    return n
+
+
+def temas_karartmasi(s, x, z, r, zemin_renk, basamak=3):
+    """Ambient occlusion'in ucuz karsiligi: temas noktasinda zemin
+    koyulasir. Ic ice halkalar - disi acik, ici koyu."""
+    import math as _m
+    for i in range(basamak, 0, -1):
+        k = r * (0.55 + 0.55 * i / basamak)
+        koyu = 0.06 * (basamak - i + 1)
+        renk = tuple(max(0, int(c * (1.0 - koyu))) for c in zemin_renk)
+        n = 14
+        p = [[x + k * _m.cos(2 * _m.pi * j / n), 0.003,
+              z + k * _m.sin(2 * _m.pi * j / n) * 1.6] for j in range(n)]
+        s.yuzey(p, renk, isiksiz=True, katman=1)
+
+
 # --- oz sinama ------------------------------------------------------------
 def _oz_sinama():
     """Bugun dustugum IKI hatayi yakalar.
@@ -279,6 +332,50 @@ def _oz_sinama():
     else:
         print("  SINAMA DUSTU: agac uretilmedi")
         dusen += 1
+
+    # --- golge matematigi: izdusum DOGRU yere mi dusuyor ---
+    import uc_boyut as _ub
+    eski_isik = _ub.ISIK.copy()
+    try:
+        # Isigi tam tepeye al: golge cismin TAM altina dusmeli.
+        _ub.isik_ayarla(yon=(0.0, 1.0, 0.0))
+        k = Sahne()
+        k.kutu([3.0, 2.0, 10.0], [1.0, 1.0, 1.0], (200, 200, 200))
+        h = Sahne()
+        n = duzlem_golgesi(h, k, (120, 120, 120))
+        if n == 0:
+            print("  SINAMA DUSTU: tepedeki isikta golge uretilmedi")
+            dusen += 1
+        else:
+            p = np.vstack([np.asarray(q, float) for q, _r, _i, _kk in h.yuzeyler])
+            if abs(p[:, 0].mean() - 3.0) > 0.01 or abs(p[:, 2].mean() - 10.0) > 0.01:
+                print("  SINAMA DUSTU: tepedeki isikta golge (%.2f, %.2f), "
+                      "(3,00, 10,00) olmaliydi" % (p[:, 0].mean(), p[:, 2].mean()))
+                dusen += 1
+            if abs(float(p[:, 1].max())) > 0.01:
+                print("  SINAMA DUSTU: golge zeminde degil, y=%.3f" % p[:, 1].max())
+                dusen += 1
+
+        # Egik isik: kaydirma yuksekligle ORANTILI olmali.
+        _ub.isik_ayarla(yon=(1.0, 1.0, 0.0))
+        h2 = Sahne()
+        duzlem_golgesi(h2, k, (120, 120, 120))
+        p2 = np.vstack([np.asarray(q, float) for q, _r, _i, _kk in h2.yuzeyler])
+        # merkez y=2, 45 derece -> x ekseninde 2 m geriye kaymali
+        bekl = 3.0 - 2.0
+        if abs(p2[:, 0].mean() - bekl) > 0.02:
+            print("  SINAMA DUSTU: egik isikta golge x=%.2f, %.2f olmaliydi"
+                  % (p2[:, 0].mean(), bekl))
+            dusen += 1
+
+        # Yatay isik: golge URETILMEMELI (bolme patlar, sahne sonsuza gider).
+        _ub.isik_ayarla(yon=(1.0, 0.0, 0.0))
+        h3 = Sahne()
+        if duzlem_golgesi(h3, k, (120, 120, 120)) != 0:
+            print("  SINAMA DUSTU: yatay isikta golge uretildi")
+            dusen += 1
+    finally:
+        _ub.ISIK = eski_isik
 
     print("  oz sinama: %d yuzey · %d dusen" % (len(s.yuzeyler), dusen))
     return dusen
