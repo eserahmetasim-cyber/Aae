@@ -1090,5 +1090,30 @@
     "kosu": "52100284772 schedule success, basla 27.12 11:16:07Z bitis 11:51:20Z, sha 83f10f6; sistem denetimi kod 1 (beklenen)",
     "site": "/, www, /ads.txt, /en/, iki Play sayfasi -> 200; ads.txt ve iki ana sayfadaki pub id dogru",
     "gmail": "{} (yeni posta yok)"
+  },
+  "_DERS_41_RAFTAN_CIKTI_29_12": {
+    "olcum_saati": "29.12.2026 07:12-07:30Z",
+    "ne_oldu": "Video oturumu 28.12'de commit 1b83cb3 ile 41-sariisik'i ('Ne Durabilirsin Ne Gecebilirsin', sari isik ikilem bandi) kuyruga aldi. Commit mesaji AAE'nin 'raftaki 37 ve 41'i cikar' dedigini soyluyor; bu konusma BENDE YOK, AAE onlarla dogrudan da konusuyor.",
+    "AAE_NIN_37_KARARI_DURUYOR": {
+      "olctum": "git ls-tree origin/claude/friday-video-prep-vbqyxy content/rafta/ -> 37-basinc.yml ve BENIOKU.md HALA RAFTA; content/dersler/ altinda 37-basinc YOK (orada 37-motor-freni var, baska konu).",
+      "onlarin_gerekcesi": "cakisma.py cikis kodu 2, ortak anahtarlar 'lastik, bar' -> dis kanaldaki 07.10.2026 'Lastik Basinci' ile konu cakismasi. AAE'nin raf karari korundu.",
+      "41_neden_farkli": "41 rafa GORUNUM yuzunden kalkmisti (AAE iki kez 'olmamis' demis), konu cakismasi degil; yandan goruse cevrilip geri alindi. Kaynak oneri dosyasi content/oneriler/41-sari-isik.yml."
+    },
+    "KENDI_DOGRULAMAM": {
+      "yontem": "yayin dalinin sha'sinda izole worktree (git worktree add --detach 9339152), 'python3 scripts/olcum/tasma.py 41' kendi elimle kosuldu, sonra worktree silindi",
+      "sonuc": "bayrak 0 · olcmeyen kontrol 0 · sinamada dusen 0 · cikis kodu 0",
+      "girdi_sayilari_SIFIR_DEGIL": "yazi 2663, dikdortgen 1471; denetimler 800 / 1863 / 2663 / 2663 / 1471 girdi uzerinde kostu -> kural 16'nin 'sifir girdi = olcmedi' tuzagi burada YOK",
+      "neden_olctum": "41 icin sahne3b.py'ye 519 satir YENI kod geldi (kare_sariisik3b ve SI_* sabitleri bu dalda hic yoktu) ve ders daha once gorunum yuzunden rafa kalkmisti -> yeni sahne kodu tasmanin en olasi yeri. Kural 3."
+    },
+    "lesson_py_degisikligi": "Ayni commit lesson.py'nin sahne beyaz listesine 'sariisik' ekledi (iki yerde). Kapi mantigi degismedi, yalnizca yeni sahne adi tanitildi. Aciili parantez kapisi ve boyut==3 sarti yerinde.",
+    "⛔": "Ders yazmadim, dosya degistirmedim, calisma tetiklemedim. 37-basinc'i aramiyorum, AAE'ye tekrar sormuyorum."
+  },
+  "_GUNLUK_29_12": {
+    "ders_36": "K2JhGo8vSbo oEmbed 200, 'Kenarda Ne Var: Yol Kenari Ne Kadar Affeder'; logda publishAt 29.12.2026 10:00 Istanbul (07:00:00Z) -> tuttu. ONUCUNCU gun ust uste (24-36).",
+    "arac_sinamasi": "ders 35 0CXQtEA_XB4 -> 200 (kural 10)",
+    "kosu": "52304414071 schedule success, basla 28.12 13:25:20Z bitis 14:00:43Z (35,4 dk), sha 21ba736; kod 1 (beklenen) + 'KUYRUK AZALIYOR' uyarisi (o an 6'ydi)",
+    "kuyruk": "yayinlanan 36, ders dosyasi 41, onayli 41 -> KUYRUK 5 (37,38,39,40,41). Ders 41 eklendigi icin kuyruk dusmedi, 5'te kaldi; son yayin 2 Ocak.",
+    "site": "/, www, /ads.txt, /en/, iki Play sayfasi -> 200; ads.txt ve iki ana sayfadaki pub id dogru",
+    "gmail": "{} (yeni posta yok)"
   }
 }
