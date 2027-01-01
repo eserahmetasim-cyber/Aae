@@ -1115,5 +1115,42 @@
     "kuyruk": "yayinlanan 36, ders dosyasi 41, onayli 41 -> KUYRUK 5 (37,38,39,40,41). Ders 41 eklendigi icin kuyruk dusmedi, 5'te kaldi; son yayin 2 Ocak.",
     "site": "/, www, /ads.txt, /en/, iki Play sayfasi -> 200; ads.txt ve iki ana sayfadaki pub id dogru",
     "gmail": "{} (yeni posta yok)"
+  },
+  "_KUYRUK_IKIYE_INDI_01_01": {
+    "tarih": "2027-01-01",
+    "olcum_saati": "07:13Z",
+    "durum": "Kuyruk 2 derse indi; video oturumuna ikinci ve son hatirlatma gonderildi (delivered).",
+    "olculenler": {
+      "yayinlanan": 39,
+      "son_kayit": "39-offtrack | uFwaGEmF0Pw | 2026-12-31T12:50:03+00:00",
+      "ders_dosyasi": 41,
+      "onayli": 41,
+      "kuyruk": 2,
+      "kalanlar": [
+        "40-udonusu (2 Ocak)",
+        "41-sariisik (3 Ocak)"
+      ],
+      "son_ders_commiti": "1b83cb3 (2026-12-28) Ders 41 raftan cikti",
+      "kosu": "52964855947 schedule success, basla 2026-12-31T12:29:54Z, bitis 12:50:10Z, a6c6b5b",
+      "log": "Kuyrukta 3 ders var + KUYRUK AZALIYOR uyarisi"
+    },
+    "yontem": "yayin_kaydi.json len(yayinlananlar); ls-tree + grep .yml; onayli klasor ls-tree tur==tree; kosu logu gh api jobs/logs",
+    "aae_esigi": "AAE 31.12 raporunda \"2 derse inince video tarafina yeniden yazarim\" dendi; bugun kuyruk 2 oldu, soz tutuldu.",
+    "not": "Ders yazilmadi, content/dersler altina dosya eklenmedi, calisma tetiklenmedi."
+  },
+  "_GUNLUK_01_01": {
+    "tarih": "2027-01-01",
+    "ders": "39-offtrack",
+    "video": "uFwaGEmF0Pw",
+    "baslik": "TIR Iceri Kesiyor: Donuste Arka Aks Nereden Gecer | Yol Okulu #39 #Shorts",
+    "oembed": 200,
+    "arac_sinamasi": "ders 38 GiOJqvlqhco -> 200 (kural 10)",
+    "log_yayin": "01.01.2027 10:00 Istanbul (2027-01-01T07:00:00Z)",
+    "log_gizlilik": "private (yayin saatine kadar beklenen)",
+    "site": "hepsi 200; ads.txt pub-7223494011776010; TR ve EN ca-pub-7223494011776010",
+    "gmail": "bos",
+    "kuyruk": 2,
+    "ust_uste_gun": 16,
+    "acik_engel": "AdSense gerekcesi (Politika merkezi) - cevap yok"
   }
 }
