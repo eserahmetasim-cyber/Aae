@@ -13665,7 +13665,10 @@ def kare_otobus3b(t):
     # --- motosiklet -------------------------------------------------------
     # Gidis yonu -z (z=24'ten z=4'e dogru), tepeden bakista govde o yone
     # bakiyor.
-    golge(s, sx_rider, Z_RIDER, zemin=asfalt, aci=180.0)
+    # donus() ve golge() RADYAN aliyor. Ilk yazimda 180.0 gecmistim,
+    # yani 180 RADYAN: gercek yon -126,8 derece cikiyordu, motor ~53
+    # derece yanlis yone bakiyordu. Olculerek bulundu.
+    golge(s, sx_rider, Z_RIDER, zemin=asfalt, aci=math.pi)
     model, _, _ = motosiklet(0.0, 0.0, 0.0)
     try:
         import aae_renk
@@ -13674,7 +13677,7 @@ def kare_otobus3b(t):
         aae_renk.yan_grenaj(model)
     except Exception:
         pass
-    s.ekle(model, R=donus([0, 1, 0], 180.0), t=[sx_rider, 0.02, Z_RIDER])
+    s.ekle(model, R=donus([0, 1, 0], math.pi), t=[sx_rider, 0.02, Z_RIDER])
 
     # --- kamera -----------------------------------------------------------
     kamera = Kamera([OB_HX, OB_H, OB_HZ], [OB_HX, 0.0, OB_HZ], G, Y,

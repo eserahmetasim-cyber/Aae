@@ -96,6 +96,7 @@ def yazi(s, metin, kutu, renk, doluluk=0.62, kalinlik=0.22, bosluk=0.26):
     alt = (y0 + y1) / 2.0 - yuk / 2.0
 
     cx = (x0 + x1) / 2.0
+    cy = (y0 + y1) / 2.0
     sayi = 0
     for i, ch in enumerate(metin):
         hx = bas + i * en * (1.0 + bosluk)
@@ -103,7 +104,9 @@ def yazi(s, metin, kutu, renk, doluluk=0.62, kalinlik=0.22, bosluk=0.26):
             p = []
             for u, v in dortgen:
                 wx = hx + u * en
-                p.append([wx, alt + v * yuk, z - EGIM * abs(wx - cx)])
+                wy = alt + v * yuk
+                p.append([wx, wy,
+                          z - EGIM * abs(wx - cx) - EGIM_Y * abs(wy - cy)])
             s.yuzey(p, renk, isiksiz=True)
             sayi += 1
     return sayi
@@ -127,6 +130,7 @@ def _oz_sinama():
     sys.path.insert(0, __file__.rsplit("/", 1)[0])
     from uc_boyut import Sahne
 
+    from uc_boyut import Sahne
     dusen = 0
 
     # 1) Harfler plakanin SINIRLARI icinde mi
@@ -202,6 +206,124 @@ def _oz_sinama():
     return 1 if dusen else 0
 
 
+
+
+# ---------------------------------------------------------------------------
+# PERSPEKTIF KAMERA SINAMASI
+# ---------------------------------------------------------------------------
+# 1 Ocak'ta AAE "3B gercek gibi olsun" deyince sahneye perspektif bir
+# kamera kondu ve plaka "AE" cikti - ilk A yine kayipti. Eski sinama
+# bunu yakalamamisti cunku yalniz YANAL kaymayi deniyordu; perspektif
+# kamera ayrica YUKARIDAN bakiyor.
+#
+# SEBEP (olculdu, tahmin degil): cizicide z-tamponu yok, yuzeyler
+# ORTALAMA derinlige gore siralaniyor. Kutunun arka yuzu tek buyuk
+# dortgen; kamera egik bakinca o yuzun ORTASI, kenardaki bir harften
+# daha yakin cikiyor ve kutu harfin ustune basiyor. Yatay bombe
+# (EGIM) bunu yanal kayma icin cozuyordu, dikey bilesen yoktu.
+# OLCULEREK SECILDI: 0,10'da sert omuz acisinda canta yazisi hala
+# eziliyordu (-0,0046 m). 0,20 uc zor kamerayi da geciyor ve harfin
+# yuzeyden en uc cikintisi 46,8 mm oluyor - merkezdeki harf 10 mm'de,
+# yani duz bir kaciklik degil KUBBE; gercek top-case rozetleri de
+# boyle. Duz 40 mm kaciklik yandan bakinca havada duruyordu.
+EGIM_Y = 0.20         # dikey merkezden uzaklastikca metre basina kaciklik
+
+
+def _yuzey_derinligi(kamera, noktalar, R=None, t=None):
+    """Bir yuzeyin kamera uzayindaki ORTALAMA derinligi."""
+    p = np.asarray(noktalar, dtype=float)
+    if R is not None:
+        p = p @ np.asarray(R, dtype=float).T
+    if t is not None:
+        p = p + np.asarray(t, dtype=float)
+    return float(kamera.kameraya(p)[:, 2].mean())
+
+
+def derinlik_sinamasi(kameralar, R=None, t=None):
+    """Her harf, arkasindaki kutu yuzunden ONDE mi?
+
+    kameralar: [(ad, Kamera)]. Donus: dusen kontrol sayisi.
+    """
+    from uc_boyut import Sahne
+    dusen = 0
+    for ad, kam in kameralar:
+        for kad, kutu in (("plaka", PLAKA), ("canta", CANTA)):
+            x0, x1 = kutu["x"]
+            y0, y1 = kutu["y"]
+            arka = [[x0, y0, kutu["z"]], [x1, y0, kutu["z"]],
+                    [x1, y1, kutu["z"]], [x0, y1, kutu["z"]]]
+            d_arka = _yuzey_derinligi(kam, arka, R, t)
+            # OKUNABILIRLIK ESIGI: goremedigin harf yanlis olamaz.
+            # Tepeden bakista plaka 0,1 x 6,8 piksel cikiyor - dikey
+            # bir yuzeye tam tepeden bakildigi icin. Orada derinlik
+            # karsilastirmasi da dejenere oluyor. Ekranda 14 pikselden
+            # kucuk bir plaka atlaniyor (26 px: harf kutunun
+            # %62si, yani ~16 px - okuma tabani); harf cizilse de
+            # okunmuyor.
+            pa = np.asarray(arka, dtype=float)
+            if R is not None:
+                pa = pa @ np.asarray(R, dtype=float).T
+            if t is not None:
+                pa = pa + np.asarray(t, dtype=float)
+            ek = kam.ekrana(kam.kameraya(pa))
+            en_px = max(float(ek[:, 0].max() - ek[:, 0].min()),
+                        float(ek[:, 1].max() - ek[:, 1].min()))
+            if en_px < 26.0:
+                print("  atlandi: %-34s %s ekranda %.1f px (okunmuyor)"
+                      % (ad, kad, en_px))
+                continue
+            gecici = Sahne()
+            yazi(gecici, "AAE", kutu, (0, 0, 0))
+            en_kotu, kotu_i = None, -1
+            for i, (nok, _r, _i, _k) in enumerate(gecici.yuzeyler):
+                dh = _yuzey_derinligi(kam, nok, R, t)
+                if en_kotu is None or dh > en_kotu:
+                    en_kotu, kotu_i = dh, i
+            pay = d_arka - en_kotu
+            if pay <= 0:
+                print("  DUSTU: %s · %s — kutu harfi eziyor (%+.4f m)"
+                      % (ad, kad, pay))
+                dusen += 1
+            else:
+                print("  tamam: %-34s %s pay %+.4f m" % (ad, kad, pay))
+    return dusen
+
+
+def _perspektif_sinamasi():
+    """Perspektif kameralarda harfler kutunun onunde mi?
+
+    1 Ocak'ta AAE "3B gercek gibi olsun" deyince perspektif kamera
+    kondu ve plaka "AE" cikti. Kok sebep aslinda BASKAYDI (sahnede
+    donus() fonksiyonuna derece verilmisti, radyan bekliyor), ama
+    arastirirken bu sinirin hic sinanmadigi goruldu: eski sinama
+    yalniz yanal kaymayi deniyordu, yukseklik acisini degil.
+    """
+    import math
+    from uc_boyut import Kamera, donus
+    R = donus([0, 1, 0], math.pi)
+    t = [4.30, 0.02, 27.5]
+    kams = [
+        ("perspektif 5 m arkada", Kamera([4.62, 2.30, 32.4],
+                                         [2.05, 1.10, 10.0], 1080, 1920, fov=48.0)),
+        ("omuz ustu sag", Kamera([6.10, 2.00, 31.0],
+                                 [3.20, 1.00, 14.0], 1080, 1920, fov=48.0)),
+        ("omuz sert aci", Kamera([6.80, 2.60, 30.0],
+                                 [2.80, 0.90, 12.0], 1080, 1920, fov=48.0)),
+        ("cok yuksek", Kamera([4.60, 4.20, 31.0],
+                              [3.00, 0.80, 14.0], 1080, 1920, fov=48.0)),
+        ("sol omuz", Kamera([1.90, 2.30, 31.5],
+                            [4.20, 1.00, 13.0], 1080, 1920, fov=48.0)),
+        ("tepeden", Kamera([0.53, 60.0, 27.5], [0.53, 0.0, 27.5], 1080, 1920,
+                           fov=2 * math.degrees(math.atan(960.0 / (38.0 * 60.0))),
+                           yukari=(1, 0, 0))),
+    ]
+    return derinlik_sinamasi(kams, R=R, t=t)
+
+
 if __name__ == "__main__":
     import sys
-    sys.exit(_oz_sinama())
+    h = _oz_sinama()
+    print()
+    print("PERSPEKTIF KAMERA SINAMASI")
+    h += _perspektif_sinamasi()
+    sys.exit(1 if h else 0)
