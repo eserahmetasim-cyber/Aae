@@ -13547,6 +13547,180 @@ def ob_azami_hiz(s):
     return ((-B + math.sqrt(B * B + 8.0 * OB_A * s)) / 2.0) * 3.6
 
 
+def _ob_perspektif(anahtar, yerel):
+    """Ders 42'nin GERCEKCI fazlari: surucunun arkasindan perspektif.
+
+    NEDEN IKI AYRI GORUNUM: AAE "3b gercek gibi olsun" dedi, ama
+    perspektif kamera OLCUMU bozuyor - ekranda bir mesafe artik
+    piksele orantili degil. Bu serinin degeri olculebilir olmasinda.
+    Cozum, AAE'nin gercek cekim icin zaten onayladigi kural: GIRIS ve
+    KAPANIS gercekci, olcum yapan fazlar olculebilir.
+      otobus (4-12)  -> perspektif, hicbir sayi yok, yalniz durum
+      karar  (46-55) -> perspektif, 33,2 m YOLA cizilerek
+      aradaki dort faz -> tepeden, olcekli
+    """
+    gok, cim, asfalt = _palet()
+    isik_ayarla(yon=[0.38, 0.80, -0.46], ortam=0.58, sis=(85, 420))
+    s = Sahne()
+
+    # Zemin: karo 0,9 m. Tepeden sahnede 2,0 m idi; yakindan bakinca
+    # iri karo goze carpiyor, kucultmek dokuya yaklastiriyor.
+    _ot_duz(s, -8.0, 16.0, -6.0, 90.0, cim, 0, karo=2.2, oynama=6, tohum=7)
+    _ot_duz(s, 0.0, 7.0, -6.0, 90.0, asfalt, 1, karo=0.9, oynama=9, tohum=31)
+    kald = tuple(min(255, int(c * 1.16)) for c in asfalt)
+    s.yuzey([[-1.6, 0.14, -6.0], [0.0, 0.14, -6.0],
+             [0.0, 0.14, 90.0], [-1.6, 0.14, 90.0]], kald, katman=1)
+    s.yuzey([[0.0, 0.0, -6.0], [0.0, 0.14, -6.0],
+             [0.0, 0.14, 90.0], [0.0, 0.0, 90.0]],
+            tuple(int(c * 0.82) for c in kald), katman=1)
+    zc = -6.0
+    while zc < 90.0:
+        s.yuzey([[3.44, 0.016, zc], [3.56, 0.016, zc],
+                 [3.56, 0.016, zc + 2.4], [3.44, 0.016, zc + 2.4]],
+                (222, 222, 214), katman=2)
+        zc += 6.0
+    try:
+        import gercekci_dunya as _gd
+        _gd.derzler(s, asfalt, -4.0, 86.0)
+        _gd.teker_izi(s, asfalt, -4.0, 86.0, serit=(1.2, 5.6))
+        _gd.yamalar(s, asfalt, -4.0, 86.0, adet=9)
+        _gd.agaclar(s, -4.0, 86.0, adet=16)
+    except Exception:
+        _gd = None
+
+    # Otobus: on ucu z=8, yani surucunun 20 m onunde duruyor.
+    import otobus_model as _om
+    ot = _om.govde(0.0, 8.0)
+    if _gd is not None:
+        _gd.duzlem_golgesi(s, ot, asfalt, koyu=0.44)
+    s.ekle(ot)
+
+    # Yaya: otobusun 1 m onunde, govdenin ARKASINDA kaliyor - zaten
+    # dersin soyledigi sey bu.
+    yaya = Sahne()
+    yaya.kutu([1.15, 0.88, 6.8], [0.42, 1.76, 0.30], (196, 86, 72))
+    yaya.kure([1.15, 1.84, 6.8], 0.13, (226, 196, 172), dilim=8, halka=6)
+    if _gd is not None:
+        _gd.duzlem_golgesi(s, yaya, asfalt, koyu=0.40)
+    s.ekle(yaya)
+
+    # Motosiklet: 28 m'den 27 m'ye yaklasiyor (hareket hissi).
+    mz = 28.0 - 1.4 * min(1.0, yerel / 7.0)
+    model, _, _ = motosiklet(0.0, 0.0, 0.0)
+    try:
+        import aae_renk as _ar
+        _ar.boya(model)
+        _ar.sari_grafik(model)
+        _ar.yan_grenaj(model)
+    except Exception:
+        pass
+    try:
+        import aae_marka as _am
+        _am.isaretle(model, "AAE")
+    except Exception:
+        pass
+    # donus() ve golge() RADYAN aliyor.
+    golge(s, 4.30, mz, zemin=asfalt, aci=math.pi)
+    s.ekle(model, R=donus([0, 1, 0], math.pi), t=[4.30, 0.02, mz])
+
+    # --- KAPANIS FAZI: 33,2 metre YOLA cizilecek --------------------
+    # Perspektifte ekran pikseli mesafeyle orantili degil, ama yolun
+    # USTUNE cizilen bir serit dogru yerde duruyor: izleyici mesafeyi
+    # yolun kendisiyle karsilastiriyor.
+    if anahtar == "karar":
+        d_dur = ob_durma(50.0 / 3.6)
+        for zz in (mz - d_dur,):
+            s.yuzey([[0.10, 0.020, zz - 0.18], [6.90, 0.020, zz - 0.18],
+                     [6.90, 0.020, zz + 0.18], [0.10, 0.020, zz + 0.18]],
+                    (226, 92, 78), katman=2)
+        # Elindeki 20 m: otobusun on hizasi
+        s.yuzey([[0.10, 0.020, 7.82], [6.90, 0.020, 7.82],
+                 [6.90, 0.020, 8.18], [0.10, 0.020, 8.18]],
+                (232, 206, 84), katman=2)
+
+    kam = Kamera([4.62, 2.30, mz + 4.9], [2.05, 1.10, 10.0], G, Y, fov=48.0)
+    im = Image.new("RGB", (G, Y), gok)
+    d = ImageDraw.Draw(im)
+    UF = 980
+    for yy in range(0, UF):
+        p = yy / float(UF)
+        d.line([(0, yy), (G, yy)],
+               fill=tuple(int(a + (b - a) * p) for a, b in
+                          zip(tuple(min(255, int(c * 1.10)) for c in gok), gok)))
+    ufuk_silueti(d, gok, cim, UF, derinlik=42, tohum=23, sis=0.88)
+    uc_boyut.ciz_yumusak(s, im, kam, gok,
+                         yarikure=(gok, tuple(int(v * 0.40) for v in asfalt),
+                                   0.26), kat=OB_KAT)
+    try:
+        import sinema as _sn
+        im = _sn.son_islem(im, grain=1.0, vinyet=0.20, parlama=0.20,
+                           gok=gok, yol=asfalt)
+    except Exception:
+        pass
+    d = ImageDraw.Draw(im, "RGBA")
+
+    KREM, GRI = (238, 238, 232), (150, 158, 168)
+    KIRMIZI, YESIL = (226, 92, 78), (118, 198, 132)
+    px0, px1, py0, py1 = 56.0, float(G - 56), 400.0, 646.0
+    d.rounded_rectangle([px0, py0, px1, py1], 14, fill=(14, 17, 22, 208),
+                        outline=(92, 102, 112), width=3)
+    ic = px0 + 26
+    if anahtar == "otobus":
+        s2.yazi(d, (ic, py0 + 16), "DURUM", 22, GRI)
+        for i, (m, c) in enumerate(
+                (("Duran otobüs. 2,55 m geniş.", KREM),
+                 ("Önünden çıkacak birini göremezsin.", KREM),
+                 ("Refleksin ne olacak?", KIRMIZI))):
+            s2.yazi(d, (ic, py0 + 54 + i * 40), m, 27, c)
+    else:
+        s2.yazi(d, (ic, py0 + 16), "KARAR", 22, GRI)
+        for i, (m, c) in enumerate(
+                ((u"Otobüsün önü 20 m. Durmak 33,2 m ister.", KREM),
+                 (u"Yoldaki sarı ve kırmızı şerit o iki yer —", GRI),
+                 (u"ama ölçüyü aşağıdaki kutudan oku.", YESIL))):
+            s2.yazi(d, (ic, py0 + 54 + i * 40), m, 27, c)
+
+        # OLCU NEDEN KUTUDA, YOLDA DEGIL: olculdu. Perspektifte 13,2
+        # metrelik fark ekranda 81 piksel; tepeden ayni fark 501
+        # piksel, yani ALTI KAT. Ustelik perspektifte mesafe ile
+        # piksel orantili degil, izleyici okuyamaz. Kare gercekci
+        # gorunsun diye olcumu bozmak bu serinin tam tersi olurdu:
+        # gorunum perspektiften, OLCU olcekli kutudan geliyor.
+        kx0, kx1, ky0, ky1 = 56.0, float(G - 56), 1010.0, 1300.0
+        d.rounded_rectangle([kx0, ky0, kx1, ky1], 14, fill=(14, 17, 22, 222),
+                            outline=(92, 102, 112), width=3)
+        ics, icsag = kx0 + 26, kx1 - 26
+        s2.yazi(d, (ics, ky0 + 12), "50 km/h İLE GELİRSEN (ölçekli)", 22, GRI)
+        ol = (icsag - ics) / 36.0
+        d.rectangle([ics, ky0 + 62, ics + 20.0 * ol, ky0 + 104],
+                    fill=(232, 206, 84))
+        s2.yazi(d, (ics + 8, ky0 + 68), "elindeki 20 m", 24, (22, 24, 28))
+        d.rectangle([ics, ky0 + 126, ics + 33.2 * ol, ky0 + 168],
+                    fill=KIRMIZI)
+        s2.yazi(d, (ics + 8, ky0 + 132), "durmak 33,2 m ister", 24,
+                (22, 24, 28))
+        s2.yazi(d, (ics, ky0 + 192),
+                "Fark 13,2 metre. O farkı hız kapatır, yana kaymak değil.",
+                24, KREM)
+
+    d.rounded_rectangle([56, 1478, G - 56, 1590], 12, fill=(14, 17, 22, 200))
+    s2.yazi(d, (76, 1490), "Varsayım: otobüs 2,55 m · yaya otobüsün 1 m "
+            "önünde · şerit 3,50 m", 21, GRI)
+    s2.yazi(d, (76, 1522), "Tepki 1,0 sn ve yavaşlama 5,0 m/s² bu seride "
+            "daha önce kaynaklandı.", 21, GRI)
+    # Uyari satiri faza gore: acilis karesinde hicbir olcu yok,
+    # kapanista olcu KUTUDA. Ilk yazimda ikisinde de "mesafeler yola
+    # cizili" diyordu ve kapanista panel "olcuyu kutudan oku" derken
+    # bu satir baska sey soyluyordu - kendi sozunu yalanliyordu.
+    if anahtar == "otobus":
+        s2.yazi(d, (76, 1554), "Bu kare PERSPEKTİF: ölçü yok, yalnız "
+                "durum. Sayılar sonraki karelerde.", 21, (168, 150, 140))
+    else:
+        s2.yazi(d, (76, 1554), "Bu kare PERSPEKTİF. Ölçü yukarıdaki "
+                "ÖLÇEKLİ kutudan okunur, yoldan değil.", 21, (168, 150, 140))
+    return im
+
+
 def kare_otobus3b(t):
     """TEPEDEN: duran otobusun onunden cikan yaya, gorus kazanci.
 
@@ -13581,6 +13755,10 @@ def kare_otobus3b(t):
     """
     anahtar, faz_bas = ob_evre(t)
     yerel = t - faz_bas
+    # GIRIS ve KAPANIS gercekci perspektif; olcum yapan dort faz
+    # tepeden ve olcekli. Gerekce _ob_perspektif'in basinda.
+    if anahtar in ("otobus", "karar"):
+        return _ob_perspektif(anahtar, yerel)
     gok, cim, asfalt = _palet()
     KAT = OB_KAT
 
