@@ -43,6 +43,11 @@ SERIT = (214, 96, 48)      # yan bant
 TAVAN = (206, 209, 214)
 FAR = (238, 236, 220)
 STOP = (196, 62, 54)
+AMBER = (224, 150, 48)
+ETEK = (92, 96, 102)
+IZGARA = (70, 74, 80)
+CERCEVE = (150, 154, 160)
+SERIT2 = (52, 96, 150)
 
 
 def _kutu(s, x0, x1, y0, y1, z0, z1, renk, katman=3):
@@ -64,24 +69,24 @@ def _teker(s, x, z, renk=LASTIK):
 
 
 def govde(x0=0.0, z0=0.0, yon=1.0):
-    """Otobus govdesi. x0 = sol kenar, z0 = ON ucu, yon = +1 ileri +z.
+    """Otobus govdesi. x0 = sol kenar, z0 = ON ucu.
 
-    Donen Sahne'nin koordinatlari DUNYA koordinatlaridir: cagiran
-    ayrica tasimak zorunda degil.
+    AAE 1 Ocak: "3b goruntu cok kotu". Ilk surum 238 yuzdu ve hala
+    beyaz bir KUTU gibi duruyordu - arka cam neredeyse butun arkayi
+    kapliyordu, plaka yoktu, stop grubu tek kirmizi kareydi,
+    tekerlekler camurluksuz havada duruyordu. Bu surum arkayi, yanlari
+    ve tavani gercek bir sehir otobusu gibi kuruyor.
     """
     s = Sahne()
     x1 = x0 + EN
-    za, zb = (z0, z0 + BOY * yon) if yon > 0 else (z0 + BOY * yon, z0)
     zon, zarka = (z0, z0 + BOY) if yon > 0 else (z0 - BOY, z0)
-    alt, ust = TABAN, TABAN + (YUK - TABAN)
+    alt, ust = TABAN, YUK
+    orta = (x0 + x1) / 2.0
 
     # --- ana govde, kenarlari pahli ------------------------------------
-    # Pah tek basina en cok ise yarayan ayrinti: duz bir kutunun
-    # koseleri gozu "bu bir kutu" diye uyariyor.
     _kutu(s, x0 + PAH, x1 - PAH, alt, ust, zon, zarka, GOVDE)
     _kutu(s, x0, x0 + PAH, alt + PAH, ust - PAH, zon, zarka, GOVDE)
     _kutu(s, x1 - PAH, x1, alt + PAH, ust - PAH, zon, zarka, GOVDE)
-    # pah yuzeyleri (dort uzun seritten)
     for (xa, xb, ya, yb) in ((x0, x0 + PAH, ust - PAH, ust),
                              (x1 - PAH, x1, ust - PAH, ust),
                              (x0, x0 + PAH, alt, alt + PAH),
@@ -89,68 +94,137 @@ def govde(x0=0.0, z0=0.0, yon=1.0):
         s.yuzey([[xa, yb, zon], [xb, ya, zon], [xb, ya, zarka],
                  [xa, yb, zarka]], GOVDE_ALT)
 
-    # --- tavan -----------------------------------------------------------
-    _kutu(s, x0 + 0.20, x1 - 0.20, ust, ust + 0.06, zon + 0.30, zarka - 0.30,
-          TAVAN)
-    # klima kutusu: tavani duz birakmak otobusu oyuncak gosteriyor
-    _kutu(s, x0 + 0.55, x1 - 0.55, ust + 0.06, ust + 0.22,
-          zon + 1.6, zon + 4.2, TAVAN)
+    # --- etek: govdenin alti koyu, tekerlek hizasina kadar -------------
+    for xs, d in ((x0 - 0.010, -1), (x1 + 0.010, 1)):
+        s.yuzey([[xs, alt, zon + 0.05], [xs, alt, zarka - 0.05],
+                 [xs, alt + 0.34, zarka - 0.05], [xs, alt + 0.34, zon + 0.05]],
+                ETEK)
 
-    # --- camlar ----------------------------------------------------------
-    cam_alt, cam_ust = alt + 1.18, ust - 0.42
-    # on cam: govdeden 1 cm disarida, yoksa ayni duzlemde kalip
-    # siralama kuralina takiliyor (z-tamponu yok).
-    s.yuzey([[x0 + 0.12, cam_alt, zon - 0.01],
-             [x1 - 0.12, cam_alt, zon - 0.01],
-             [x1 - 0.12, cam_ust, zon - 0.01],
-             [x0 + 0.12, cam_ust, zon - 0.01]], CAM)
-    # arka cam
-    s.yuzey([[x0 + 0.12, cam_alt, zarka + 0.01],
-             [x1 - 0.12, cam_alt, zarka + 0.01],
-             [x1 - 0.12, cam_ust, zarka + 0.01],
-             [x0 + 0.12, cam_ust, zarka + 0.01]], CAM_KOYU)
-    # yan camlar: bolme bolme, aralarinda govde diregi kaliyor
-    bolme, bosluk = 1.62, 0.14
-    zc = zon + 1.05
-    while zc + bolme < zarka - 0.85:
-        for xs, ren in ((x0 - 0.012, CAM), (x1 + 0.012, CAM)):
+    # --- CAMURLUKLAR: tekerlekler artik havada durmuyor ----------------
+    for zt in (zon + 2.35, zarka - 2.60):
+        for xs in (x0 - 0.012, x1 + 0.012):
+            # kemer: yedi parcali yay
+            for k in range(7):
+                a0 = math.pi * k / 7.0
+                a1 = math.pi * (k + 1) / 7.0
+                r = TEKER_R + 0.17
+                s.yuzey([[xs, alt, zt + r * math.cos(a0)],
+                         [xs, alt, zt + r * math.cos(a1)],
+                         [xs, TEKER_R * 0.12 + r * math.sin(a1),
+                          zt + r * math.cos(a1)],
+                         [xs, TEKER_R * 0.12 + r * math.sin(a0),
+                          zt + r * math.cos(a0)]], ETEK)
+
+    # --- tavan -----------------------------------------------------------
+    _kutu(s, x0 + 0.18, x1 - 0.18, ust, ust + 0.05, zon + 0.28, zarka - 0.28,
+          TAVAN)
+    _kutu(s, x0 + 0.50, x1 - 0.50, ust + 0.05, ust + 0.24,
+          zon + 1.5, zon + 4.0, TAVAN)          # klima
+    for zh in (zon + 5.4, zon + 8.6):           # cati kapaklari
+        _kutu(s, orta - 0.42, orta + 0.42, ust + 0.05, ust + 0.10,
+              zh, zh + 0.84, (178, 182, 188))
+
+    # --- YAN CAMLAR: gercek bir dizi, aralarinda govde diregi -----------
+    cam_alt, cam_ust = alt + 1.20, ust - 0.40
+    bolme, bosluk = 1.52, 0.17
+    zc = zon + 3.15
+    while zc + bolme < zarka - 0.55:
+        for xs in (x0 - 0.014, x1 + 0.014):
             s.yuzey([[xs, cam_alt, zc], [xs, cam_alt, zc + bolme],
-                     [xs, cam_ust, zc + bolme], [xs, cam_ust, zc]], ren)
+                     [xs, cam_ust, zc + bolme], [xs, cam_ust, zc]], CAM)
+            # cam alt cercevesi
+            s.yuzey([[xs, cam_alt - 0.05, zc], [xs, cam_alt - 0.05, zc + bolme],
+                     [xs, cam_alt, zc + bolme], [xs, cam_alt, zc]], CERCEVE)
         zc += bolme + bosluk
 
-    # --- kapilar ---------------------------------------------------------
-    for zk in (zon + 1.05, zon + 6.30):
-        s.yuzey([[x1 + 0.014, alt + 0.10, zk],
-                 [x1 + 0.014, alt + 0.10, zk + 1.10],
-                 [x1 + 0.014, cam_ust, zk + 1.10],
-                 [x1 + 0.014, cam_ust, zk]], CAM_KOYU)
+    # --- kapilar: cift kanat, ortada ince bir bosluk --------------------
+    for zk in (zon + 1.15, zon + 6.45):
+        for kanat in (0, 1):
+            za = zk + kanat * 0.60
+            s.yuzey([[x1 + 0.016, alt + 0.12, za],
+                     [x1 + 0.016, alt + 0.12, za + 0.54],
+                     [x1 + 0.016, cam_ust, za + 0.54],
+                     [x1 + 0.016, cam_ust, za]], CAM_KOYU)
 
-    # --- yan bant: otobusu beyaz bir tirdan ayiran sey -------------------
-    for xs in (x0 - 0.014, x1 + 0.014):
-        s.yuzey([[xs, alt + 0.72, zon + 0.20],
-                 [xs, alt + 0.72, zarka - 0.20],
-                 [xs, alt + 0.94, zarka - 0.20],
-                 [xs, alt + 0.94, zon + 0.20]], SERIT)
+    # --- ON CAM ve on govde ----------------------------------------------
+    s.yuzey([[x0 + 0.10, cam_alt, zon - 0.012],
+             [x1 - 0.10, cam_alt, zon - 0.012],
+             [x1 - 0.10, ust - 0.30, zon - 0.012],
+             [x0 + 0.10, ust - 0.30, zon - 0.012]], CAM)
 
-    # --- tamponlar, farlar ------------------------------------------------
-    _kutu(s, x0 + 0.04, x1 - 0.04, alt - 0.18, alt + 0.22, zon - 0.14, zon,
+    # ======================================================================
+    # ARKA YUZ - ilk surumun en kotu yeri burasiydi
+    # ======================================================================
+    za = zarka + 0.014
+    # 1) ARKA CAM: yalniz UST bolumde, govde genisliginin %76'si.
+    #    Ilk surumde cam_alt'tan ust'e kadar butun arkayi kapliyordu
+    #    ve otobus bir karavan gibi goruluyordu.
+    cg0, cg1 = x0 + 0.30, x1 - 0.30
+    s.yuzey([[cg0, ust - 1.02, za], [cg1, ust - 1.02, za],
+             [cg1, ust - 0.34, za], [cg0, ust - 0.34, za]], CAM_KOYU)
+    s.yuzey([[cg0 - 0.04, ust - 1.07, za - 0.002],
+             [cg1 + 0.04, ust - 1.07, za - 0.002],
+             [cg1 + 0.04, ust - 0.29, za - 0.002],
+             [cg0 - 0.04, ust - 0.29, za - 0.002]], CERCEVE)
+
+    # 2) MOTOR IZGARASI: yatay panjurlar
+    for k in range(6):
+        yy = alt + 1.18 + k * 0.105
+        s.yuzey([[x0 + 0.42, yy, za], [x1 - 0.42, yy, za],
+                 [x1 - 0.42, yy + 0.062, za], [x0 + 0.42, yy + 0.062, za]],
+                IZGARA)
+
+    # 3) STOP GRUBU: kirmizi / amber / beyaz, kutu icinde
+    for xs in (x0 + 0.17, x1 - 0.59):
+        s.yuzey([[xs - 0.03, alt + 0.40, za - 0.004],
+                 [xs + 0.45, alt + 0.40, za - 0.004],
+                 [xs + 0.45, alt + 1.06, za - 0.004],
+                 [xs - 0.03, alt + 1.06, za - 0.004]], (54, 56, 60))
+        for k, ren in enumerate((STOP, AMBER, (228, 228, 222))):
+            yy = alt + 0.46 + k * 0.20
+            s.yuzey([[xs, yy, za], [xs + 0.39, yy, za],
+                     [xs + 0.39, yy + 0.165, za], [xs, yy + 0.165, za]], ren)
+
+    # 4) PLAKA
+    pk0 = orta - 0.26
+    s.yuzey([[pk0, alt + 0.06, za], [pk0 + 0.52, alt + 0.06, za],
+             [pk0 + 0.52, alt + 0.20, za], [pk0, alt + 0.20, za]],
+            (236, 236, 230))
+
+    # 5) TAMPON ve basamak
+    _kutu(s, x0 + 0.02, x1 - 0.02, alt - 0.22, alt + 0.10, zarka, zarka + 0.17,
           TAMPON)
-    _kutu(s, x0 + 0.04, x1 - 0.04, alt - 0.18, alt + 0.22, zarka, zarka + 0.14,
+    _kutu(s, x0 + 0.02, x1 - 0.02, alt - 0.20, alt - 0.02, zon - 0.17, zon,
           TAMPON)
-    for xf in (x0 + 0.26, x1 - 0.54):
-        s.yuzey([[xf, alt + 0.26, zon - 0.15], [xf + 0.28, alt + 0.26, zon - 0.15],
-                 [xf + 0.28, alt + 0.50, zon - 0.15], [xf, alt + 0.50, zon - 0.15]],
+
+    # 6) HAT NUMARASI levhasi (arka ust)
+    s.yuzey([[orta - 0.33, ust - 0.30, za], [orta + 0.33, ust - 0.30, za],
+             [orta + 0.33, ust - 0.10, za], [orta - 0.33, ust - 0.10, za]],
+            (28, 30, 34))
+
+    # --- on farlar --------------------------------------------------------
+    for xf in (x0 + 0.20, x1 - 0.62):
+        s.yuzey([[xf, alt + 0.20, zon - 0.18], [xf + 0.42, alt + 0.20, zon - 0.18],
+                 [xf + 0.42, alt + 0.46, zon - 0.18], [xf, alt + 0.46, zon - 0.18]],
                 FAR)
-        s.yuzey([[xf, alt + 0.26, zarka + 0.15],
-                 [xf + 0.28, alt + 0.26, zarka + 0.15],
-                 [xf + 0.28, alt + 0.50, zarka + 0.15],
-                 [xf, alt + 0.50, zarka + 0.15]], STOP)
 
-    # --- aynalar: kucuk ama siluetin tanidik olmasini saglayan parca -----
-    for xs, yon_ in ((x0, -1.0), (x1, 1.0)):
-        kol = [xs + yon_ * 0.30, ust - 0.52, zon + 0.34]
-        s.silindir([xs, ust - 0.46, zon + 0.34], kol, 0.035, TAMPON,
-                   segment=6)
+    # --- LIVERY: iki bant, otobusu beyaz bir tirdan ayiran sey ----------
+    for xs in (x0 - 0.016, x1 + 0.016):
+        s.yuzey([[xs, alt + 0.80, zon + 0.12], [xs, alt + 0.80, zarka - 0.12],
+                 [xs, alt + 1.02, zarka - 0.12], [xs, alt + 1.02, zon + 0.12]],
+                SERIT)
+        s.yuzey([[xs, alt + 1.04, zon + 0.12], [xs, alt + 1.04, zarka - 0.12],
+                 [xs, alt + 1.11, zarka - 0.12], [xs, alt + 1.11, zon + 0.12]],
+                SERIT2)
+    s.yuzey([[x0 + 0.06, alt + 1.12, za - 0.001],
+             [x1 - 0.06, alt + 1.12, za - 0.001],
+             [x1 - 0.06, alt + 1.16, za - 0.001],
+             [x0 + 0.06, alt + 1.16, za - 0.001]], SERIT)
+
+    # --- aynalar ----------------------------------------------------------
+    for xs, d in ((x0, -1.0), (x1, 1.0)):
+        kol = [xs + d * 0.30, ust - 0.52, zon + 0.34]
+        s.silindir([xs, ust - 0.46, zon + 0.34], kol, 0.035, TAMPON, segment=6)
         _kutu(s, kol[0] - 0.05, kol[0] + 0.05, kol[1] - 0.26, kol[1] + 0.12,
               kol[2] - 0.06, kol[2] + 0.06, (46, 48, 52))
 

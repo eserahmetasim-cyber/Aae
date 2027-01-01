@@ -13563,30 +13563,69 @@ def _ob_perspektif(anahtar, yerel):
     isik_ayarla(yon=[0.38, 0.80, -0.46], ortam=0.58, sis=(85, 420))
     s = Sahne()
 
-    # Zemin: karo 0,9 m. Tepeden sahnede 2,0 m idi; yakindan bakinca
-    # iri karo goze carpiyor, kucultmek dokuya yaklastiriyor.
-    _ot_duz(s, -8.0, 16.0, -6.0, 90.0, cim, 0, karo=2.2, oynama=6, tohum=7)
-    _ot_duz(s, 0.0, 7.0, -6.0, 90.0, asfalt, 1, karo=0.9, oynama=9, tohum=31)
-    kald = tuple(min(255, int(c * 1.16)) for c in asfalt)
-    s.yuzey([[-1.6, 0.14, -6.0], [0.0, 0.14, -6.0],
-             [0.0, 0.14, 90.0], [-1.6, 0.14, 90.0]], kald, katman=1)
-    s.yuzey([[0.0, 0.0, -6.0], [0.0, 0.14, -6.0],
-             [0.0, 0.14, 90.0], [0.0, 0.0, 90.0]],
-            tuple(int(c * 0.82) for c in kald), katman=1)
-    zc = -6.0
-    while zc < 90.0:
-        s.yuzey([[3.44, 0.016, zc], [3.56, 0.016, zc],
-                 [3.56, 0.016, zc + 2.4], [3.44, 0.016, zc + 2.4]],
-                (222, 222, 214), katman=2)
-        zc += 6.0
+    # ZEMIN ARTIK DORTGENLE CIZILMIYOR, BOYANIYOR.
+    # AAE 1 Ocak: "3b goruntu cok kotu". En buyuk kusur yoldu - dev bir
+    # dama tahtasi gibi duruyordu, cunku zemin 0,9 m'lik dortgenlere
+    # bolunuyor ve her dortgen TEK DUZ renk aliyordu; on plandaki karo
+    # ekranda 300 pikseli asiyordu. Karoyu kucultmek yuz binlerce ucgen
+    # demekti. zemin_doku.py yolu y=0 duzlemi olarak ele alip her
+    # PIKSEL icin isin/duzlem kesisimini cozuyor: perspektif olarak
+    # dogru doku eslemesi, yuzey sayisi hic artmadan. Mici, leke, yama,
+    # teker asinmasi, derz ve cizgiler orada.
     try:
         import gercekci_dunya as _gd
-        _gd.derzler(s, asfalt, -4.0, 86.0)
-        _gd.teker_izi(s, asfalt, -4.0, 86.0, serit=(1.2, 5.6))
-        _gd.yamalar(s, asfalt, -4.0, 86.0, adet=9)
-        _gd.agaclar(s, -4.0, 86.0, adet=16)
+        # Agac yok: sokak artik binalarla dolu, agaclar
+        # kaldirimin uzerinde duruyordu.
+        pass
     except Exception:
         _gd = None
+
+    # SOKAK: AAE "cok kotu" dedikten sonra goruldu ki asil kusur dunyanin
+    # BOMBOS olmasiydi - sehir otobusu yesil bir ovada duruyordu. Ayrica
+    # kaldirim SOLA konmustu; otobus SAG bordura yanasir, durak da orada.
+    try:
+        import sokak as _sk
+        # Kadraj dikey 52 derece, 9:16'da YATAY yalniz 30 derece.
+        # Ilk denemede binalar x=10,4 ve x=-15'teydi ve hic
+        # gorunmediler - olculdu: 30 m ileride kadrajin sol kenari
+        # x=-6, yani yol kenarindan oteye bakmiyoruz. Bu yuzden
+        # kaldirimlar daraltildi ve binalar yola yaklastirildi.
+        # DIKKAT - ILERI YON -z. Kamera z=32,9'da, hedef z=10,0.
+        # Ilk denemede sokak +z'ye dizilmisti, yani buyuk bolumu
+        # kameranin ARKASINDA kaldi; sokak z=-4'te bitiyor ve onun
+        # otesinde yesil ova goruluyordu. Olculdu: karenin %0,81'i
+        # yesildi ve tam kacis noktasindaydi. Artik butun dolgu
+        # -z yonunde, yani surucunun ONUNDE uzaniyor.
+        # OTOBUSUN YANASTIGI BORDUR x=0 (otobus x=0..2,55), surucu
+        # x=4,30'da. Durak bu yuzden x<0 tarafina kuruluyor. Ilk
+        # denemede x=7,3'e, yani KARSI kaldirima konmustu.
+        _sk.durak(s, x=-0.30, z=1.2, boy=4.3, yone=-1.0)
+        _sk.korkuluk(s, -0.25, -44.0, -12.0)
+        for zl in (24.0, 2.0, -22.0, -54.0, -92.0):
+            _sk.direk(s, -0.95, zl, yuk=7.4, kol=1.70, yone=1.0)
+        for zl in (12.0, -12.0, -40.0, -76.0):
+            _sk.direk(s, 7.95, zl, yuk=7.4, kol=1.70, yone=-1.0)
+        _sk.levha(s, -0.55, -8.0)
+        _sk.sira_bina(s, 9.70, 12.0, -168.0, 40.0, tohum=5, yon=1)
+        # SOL taraf: tek yonlu iki seritli sokak, solda da kaldirim
+        # ve bina. Olculen hicbir sey degismiyor (otobus, yaya ve
+        # surucunun yanal konumu aynen duruyor), yalniz sahne bir
+        # SOKAK gibi okunuyor.
+        _sk.sira_bina(s, -14.6, 12.0, -168.0, 40.0, tohum=2, yon=-1)
+        # Sokagin ucunu kapatan blok: yoksa kacis noktasinda yesil
+        # bir ova goruluyor ve sokak hissi bozuluyor.
+        _sk.bina(s, -16.0, 14.0, -196.0, -172.0, kat=6,
+                 renk=(170, 164, 156), tohum=4, yon=1)
+    except Exception:
+        pass
+
+    # Bordurun DIKEY yuzu: duzlem boyamasi yalniz y=0'i boyayabiliyor,
+    # yukseklik geometriyle geliyor.
+    bord = tuple(int(c * 0.80) for c in asfalt)
+    s.yuzey([[7.0, 0.0, -6.0], [7.0, 0.155, -6.0],
+             [7.0, 0.155, 92.0], [7.0, 0.0, 92.0]], bord, katman=1)
+    s.yuzey([[0.0, 0.0, -6.0], [0.0, 0.155, -6.0],
+             [0.0, 0.155, 92.0], [0.0, 0.0, 92.0]], bord, katman=1)
 
     # Otobus: on ucu z=8, yani surucunun 20 m onunde duruyor.
     import otobus_model as _om
@@ -13623,22 +13662,18 @@ def _ob_perspektif(anahtar, yerel):
     golge(s, 4.30, mz, zemin=asfalt, aci=math.pi)
     s.ekle(model, R=donus([0, 1, 0], math.pi), t=[4.30, 0.02, mz])
 
-    # --- KAPANIS FAZI: 33,2 metre YOLA cizilecek --------------------
-    # Perspektifte ekran pikseli mesafeyle orantili degil, ama yolun
-    # USTUNE cizilen bir serit dogru yerde duruyor: izleyici mesafeyi
-    # yolun kendisiyle karsilastiriyor.
-    if anahtar == "karar":
-        d_dur = ob_durma(50.0 / 3.6)
-        for zz in (mz - d_dur,):
-            s.yuzey([[0.10, 0.020, zz - 0.18], [6.90, 0.020, zz - 0.18],
-                     [6.90, 0.020, zz + 0.18], [0.10, 0.020, zz + 0.18]],
-                    (226, 92, 78), katman=2)
-        # Elindeki 20 m: otobusun on hizasi
-        s.yuzey([[0.10, 0.020, 7.82], [6.90, 0.020, 7.82],
-                 [6.90, 0.020, 8.18], [0.10, 0.020, 8.18]],
-                (232, 206, 84), katman=2)
+    # KAPANIS FAZINDA YOLA SERIT CIZILMIYOR - OLCULDU.
+    # Once 20 m ve 33,2 m yolun ustune sari/kirmizi serit olarak
+    # cizildi. Olcunce goruldu ki panel ve olcu kutusu disinda kalan
+    # yol bandinda yalnizca 6 SARI PIKSEL kaliyor: seritler otobusun
+    # ve kutunun arkasinda kayboluyor. Panel ise "yoldaki sari ve
+    # kirmizi serit o iki yer" diyordu - yani yazi, karenin
+    # GOSTERMEDIGI bir seyi gosteriyordu. AAE'nin ders 41'de
+    # yakaladigi kusurun aynisi. Gorunmeyen seridi cizmektense
+    # kaldirdim; olcu zaten olcekli kutuda ve panel de artik
+    # seritten soz etmiyor.
 
-    kam = Kamera([4.62, 2.30, mz + 4.9], [2.05, 1.10, 10.0], G, Y, fov=48.0)
+    kam = Kamera([4.62, 2.30, mz + 4.9], [2.05, 1.10, 10.0], G, Y, fov=54.0)
     im = Image.new("RGB", (G, Y), gok)
     d = ImageDraw.Draw(im)
     UF = 980
@@ -13647,7 +13682,15 @@ def _ob_perspektif(anahtar, yerel):
         d.line([(0, yy), (G, yy)],
                fill=tuple(int(a + (b - a) * p) for a, b in
                           zip(tuple(min(255, int(c * 1.10)) for c in gok), gok)))
-    ufuk_silueti(d, gok, cim, UF, derinlik=42, tohum=23, sis=0.88)
+    try:
+        import zemin_doku as _zd
+        im = _zd.boya(im, kam, asfalt, cim, gok,
+                      yol=(0.0, 7.0), serit=3.50,
+                      kaldirim_sag=9.7, kaldirim=-2.6,
+                      teker_yolu=(1.05, 2.45, 4.55, 5.95),
+                      sis=(70.0, 300.0))
+    except Exception:
+        pass
     uc_boyut.ciz_yumusak(s, im, kam, gok,
                          yarikure=(gok, tuple(int(v * 0.40) for v in asfalt),
                                    0.26), kat=OB_KAT)
@@ -13676,8 +13719,8 @@ def _ob_perspektif(anahtar, yerel):
         s2.yazi(d, (ic, py0 + 16), "KARAR", 22, GRI)
         for i, (m, c) in enumerate(
                 ((u"Otobüsün önü 20 m. Durmak 33,2 m ister.", KREM),
-                 (u"Yoldaki sarı ve kırmızı şerit o iki yer —", GRI),
-                 (u"ama ölçüyü aşağıdaki kutudan oku.", YESIL))):
+                 (u"Aradaki farkı yana kaymak kapatmaz.", GRI),
+                 (u"Ölçü aşağıdaki kutuda.", YESIL))):
             s2.yazi(d, (ic, py0 + 54 + i * 40), m, 27, c)
 
         # OLCU NEDEN KUTUDA, YOLDA DEGIL: olculdu. Perspektifte 13,2
