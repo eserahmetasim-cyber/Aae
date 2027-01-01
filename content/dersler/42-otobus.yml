@@ -1,0 +1,214 @@
+# MOTOSİKLET YOL OKULU · DERS 42
+#
+# BU DERSİN ÇEKİRDEĞİ, TEK CÜMLEYLE: duran otobüsü geçerken şeridin
+# soluna kayıyorsun ve görüşünü açtığını sanıyorsun. Kazandığın
+# görüş 10 santim. Buradaki tek kaldıraç hız.
+#
+# Kaynaklar (teknik doğrulama):
+#   Görüş geometrisi dışarıdan alınmadı, benzer üçgenlerden türetildi.
+#   Tepki süresi 1,0 sn ve yavaşlama 5,0 m/s² bu seride daha önce
+#   kaynaklanmış sayılar (ders 30 · ders 01 ve 18). Yeni bir dış
+#   iddia getirilmiyor.
+#
+# HESAP (scripts/olcum/hes42.py bağımsız doğruluyor, 11 doğrulama)
+#
+#   GÖRÜŞ KAZANCI. Otobüs kaldırıma yanaşmış, x 0..2,55 m arasını
+#   kaplıyor. Sürücü (y, 0), otobüsün ön sol köşesi (2,55 ; D).
+#   Yaya otobüsün a metre önünde, yani t = D + a hizasında.
+#   Bakış çizgisi benzer üçgenlerden:
+#       kazanç = (y − 2,55) · a / D
+#   Şeridin solunda (y = 3,50), D = 20, a = 1 → 0,048 m
+#   Komşu şeritte  (y = 4,51), D = 20, a = 1 → 0,098 m
+#
+#   NEDEN BU KADAR KÜÇÜK: ders 26'da (kör viraj) engel ile hedef
+#   arasında onlarca metre vardı, a/D oranı büyüktü. Burada yaya
+#   otobüsün BİR metre önünde: oran 1/20. Yana bir metre kaymak,
+#   bir metrenin yirmide birini kazandırıyor.
+#
+#   HIZ. Yaya otobüsün ön hizasında beliriyor; elindeki mesafe o
+#   kadar. s = v·t + v²/(2a) ters çözülünce:
+#       10 m → 22,2 km/h · 15 m → 29,6 · 20 m → 36,0 · 25 m → 41,7
+#   50 km/h ile gelirsen durmak 33,2 metre istiyor.
+#
+# DÜRÜSTLÜK NOTU — "SANTİM" NEREYE KADAR DOĞRU
+#   Taradım: D 10-40 m ve a 0,5-1,5 m arasındaki BÜTÜN kombinasyonlarda
+#   en büyük kazanç 0,29 metre. Yani en uygun durumda bile 29 santim.
+#   Gerçekçi değerde (D=20, a=1) 10 santim. "Santim mertebesinde"
+#   ifadesi bu aralık için doğru; ekranda en büyük değer de yazılıyor,
+#   çünkü yalnız en küçüğünü göstermek seçmece olurdu.
+#
+# VARSAYIMLAR (ekranda yazılı)
+#   otobüs genişliği 2,55 m → AB azami otobüs gövde genişliği
+#   yaya otobüsün 1 m önünde → VARSAYIM
+#   şerit 3,50 m → şehir içi
+#   Sonuç varsayıma dayanmıyor: yukarıdaki tarama her makul değerde
+#   kazancın santim mertebesinde kaldığını gösteriyor.
+#
+# DERS 26 İLE İLİŞKİSİ — ÖRTÜŞME DEĞİL, KASITLI KARŞITLIK
+#   Ders 26 kör virajda şeridin dışına kaymanın görüşü 9 metreden
+#   23,8 metreye çıkardığını gösterdi. Bu ders aynı refleksin burada
+#   işe YARAMADIĞINI gösteriyor. Dersin değeri tam da bu: doğru bir
+#   alışkanlık yanlış yerde yanlış bir güven veriyor.
+#
+# ÖLÇÜLMEYEN, BU YÜZDEN SÖYLENMEYEN
+#   Yayanın koşup koşmadığı hesaba girmedi — duran bir yayaya göre
+#   kuruldu. Otobüsün aynalarından yansıma, yolun eğimi, ıslak zemin
+#   de girmedi. Yavaşlama 5,0 m/s² kuru asfalt içindir; ders 05 ıslak
+#   zeminde bunun düştüğünü gösteriyor.
+
+ders_no: 42
+slug: otobus
+baslik: "Otobüsün Önünden Çıkan"
+alt_baslik: "Yana kaymak 10 santim kazandırıyor"
+seri: "MOTOSİKLET YOL OKULU"
+surum: 1
+
+kaynak: ""
+
+sahne: otobus
+boyut: 3
+kamera: tepeden
+gunduz: true
+baslangic: 0
+sure: 55
+kaynak_ses: 0.012
+muzik: assets/muzik/aae_yol.mp3
+muzik_ses: 0.36
+sahne_fazlari: "4:otobus, 12:refleks, 21:kazanc, 30:neden, 38:hiz, 46:karar"
+kapanis: "Burada görüşünü açamazsın, hızını düşürürsün"
+
+adimlar:
+  - t: 4
+    sure: 8
+    metin: "1 · Duran otobüs. Önünden biri çıkabilir, göremiyorsun"
+  - t: 12
+    sure: 9
+    metin: "2 · Refleks: sola kay, görüşünü aç. Ders 26'da işe yarıyordu"
+  - t: 21
+    sure: 9
+    metin: "3 · Burada kazanç 10 santim — en iyi ihtimalle 29"
+  - t: 30
+    sure: 8
+    metin: "4 · Çünkü yaya otobüsün 1 metre önünde, 20 değil"
+  - t: 38
+    sure: 8
+    metin: "5 · Tek kaldıraç hız: 20 metre varsa en çok 36 km/h"
+  - t: 46
+    sure: 9
+    metin: "6 · 50 ile gelirsen durmak 33,2 metre ister"
+
+youtube:
+  baslik: "Otobüsün Önünden Çıkan: Yana Kaymak 10 Santim Kazandırıyor | Yol Okulu #42 #Shorts"
+  aciklama: |
+    Duran otobüsü geçerken şeridin soluna kayıyorsun ve görüşünü
+    açtığını sanıyorsun. Ölçtüm: kazandığın görüş 10 santim.
+
+    GÖRÜŞ KAZANCI
+
+    Otobüs kaldırıma yanaşmış, 2,55 metre genişliğinde. Sen yanından
+    geçiyorsun, yaya otobüsün bir metre önünde duruyor. Bakış çizgin
+    otobüsün ön sol köşesinden geçiyor. Benzer üçgenlerden:
+
+        kazanç = (y − 2,55) · a / D
+
+    y senin yanal konumun, D otobüsün önüne olan mesafe, a yayanın
+    otobüs önündeki mesafesi.
+
+        Şeridin solunda, otobüsün önü 20 m ileride  → 0,048 metre
+        Komşu şeritte,   otobüsün önü 20 m ileride  → 0,098 metre
+
+    NEDEN BU KADAR KÜÇÜK
+
+    Ders 26'da kör virajda şeridin dışına kaymak görüşü 9 metreden
+    23,8 metreye, 2,6 katına çıkarıyordu. Oradaki refleks doğruydu.
+    Fark şurada: kör virajda engel ile görmek istediğin nokta
+    arasında onlarca metre var. Burada yaya otobüsün BİR metre
+    önünde. Oran 1/20'ye düşüyor, kazanç da onunla birlikte.
+
+    Yana bir metre kaymak, bir metrenin yirmide birini kazandırıyor.
+
+    "SANTİM" NEREYE KADAR DOĞRU
+
+    Taradım: otobüsün önü 10 ile 40 metre arasında, yaya otobüsün
+    0,5 ile 1,5 metre önünde — bütün kombinasyonlarda en büyük
+    kazanç 0,29 metre. Yani en uygun durumda bile 29 santim.
+    Gerçekçi değerde 10 santim. En küçük değeri gösterip en büyüğünü
+    saklamak seçmece olurdu, ikisi de burada.
+
+    GERİYE TEK KALDIRAÇ KALIYOR: HIZ
+
+    Yaya otobüsün ön hizasında beliriyor. Elindeki mesafe o kadar.
+    Durabilmek için tepki mesafesi artı fren mesafesi yetmeli:
+
+        s = v · t_tepki + v² / (2a)
+
+    Ters çözülünce, o mesafede durabileceğin en yüksek hız:
+
+        10 metre varsa → 22,2 km/h
+        15 metre varsa → 29,6 km/h
+        20 metre varsa → 36,0 km/h
+        25 metre varsa → 41,7 km/h
+
+    50 km/h ile gelirsen durmak 33,2 metre istiyor. Duran bir
+    otobüsün yanından 50 ile geçiyorsan, yaya 33 metreden yakında
+    belirirse duramıyorsun.
+
+    VARSAYIMLAR
+
+    Otobüs genişliği 2,55 metre — AB'de izin verilen azami gövde
+    genişliği. Yayanın otobüsün 1 metre önünde olması varsayım.
+    Şerit 3,50 metre, şehir içi. Tepki süresi 1,0 saniye ve
+    yavaşlama 5,0 m/s² bu seride daha önce kullanılan, kaynaklanmış
+    sayılar; yeni bir dış iddia getirmiyorum.
+
+    Sonuç varsayıma dayanmıyor: yukarıdaki tarama her makul değerde
+    kazancın santim mertebesinde kaldığını gösteriyor.
+
+    ÖLÇÜLMEYEN, BU YÜZDEN SÖYLENMEYEN
+
+    Yayanın koşup koşmadığı hesaba girmedi — duran bir yayaya göre
+    kuruldu, koşan biri daha erken önüne çıkar. Otobüsün aynalarından
+    yansıma, yolun eğimi ve ıslak zemin de girmedi. 5,0 m/s² kuru
+    asfalt içindir; ıslakta düşüyor (ders 05).
+
+    Bu bir kurs değil, ölçüm defteri. Kararı sen verirsin.
+
+    #Shorts
+  etiketler:
+    - motosiklet
+    - motosiklet güvenliği
+    - otobüs durağı
+    - görüş açısı
+    - yaya
+    - şehir içi sürüş
+    - trafik güvenliği
+    - yol okulu
+    - fren mesafesi
+    - aae
+
+instagram:
+  caption: >-
+    OTOBÜSÜN ÖNÜNDEN ÇIKAN — yana kaymak 10 santim kazandırıyor.
+
+
+    Duran otobüsü geçerken şeridin soluna kayıyorsun, görüşünü
+    açtığını sanıyorsun. Ölçtüm: şeridin solunda 4,8 santim, komşu
+    şeritte 9,8 santim.
+
+
+    Ders 26'da kör virajda aynı refleks görüşü 2,6 katına çıkarıyordu.
+    Fark şu: orada engel ile hedef arasında onlarca metre var, burada
+    bir metre. Oran 1/20'ye düşünce kazanç da düşüyor.
+
+
+    Geriye tek kaldıraç kalıyor: hız. Yaya otobüsün ön hizasında
+    beliriyor, elindeki mesafe o kadar. 20 metre varsa en çok 36 km/h.
+    50 ile gelirsen durmak 33,2 metre ister.
+
+
+    Varsayımlar ekranda: otobüs 2,55 m, yaya otobüsün 1 m önünde,
+    şerit 3,50 m. Tarama da ekranda — en uygun kombinasyonda bile
+    kazanç 29 santim.
+
+
+    Bu bir kurs değil, ölçüm defteri.

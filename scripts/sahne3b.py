@@ -13253,7 +13253,7 @@ def main():
                              "stabilize", "tepki", "ekipman", "siluet",
                              "beceri", "bekleme", "anilik",
                              "banket", "motorfreni", "ray", "offtrack",
-                             "udonusu", "sariisik"),
+                             "udonusu", "sariisik", "otobus"),
                     required=True)
     ap.add_argument("--sure", type=float, default=60.0)
     ap.add_argument("--fazlar", default="")
@@ -13354,6 +13354,9 @@ def main():
     elif args.sahne == "sariisik":
         si_faz_ayarla(args.fazlar)
         cizer = kare_sariisik3b
+    elif args.sahne == "otobus":
+        ob_faz_ayarla(args.fazlar)
+        cizer = kare_otobus3b
     elif args.sahne == "ruzgar":
         ruzgar_faz_ayarla(args.fazlar)
         cizer = kare_ruzgar3b
@@ -13458,6 +13461,414 @@ def main():
         if os.path.exists(ses_yolu):
             os.unlink(ses_yolu)
     print(f"TAMAM ✓  {cikti} ({os.path.getsize(cikti) / 1e6:.1f} MB)")
+
+
+
+# ---------------------------------------------------------------------------
+# DERS 42 - DURAN OTOBUSUN ONUNDEN CIKAN
+# ---------------------------------------------------------------------------
+# Hesabin tamami scripts/olcum/hes42.py'de BAGIMSIZ olarak dogrulaniyor
+# (11 dogrulama). Buradaki sayilar oradan geliyor; sahne yanlis cizerse
+# o dosya yine dogruyu soyler.
+OB_OTOBUS_EN = 2.55     # m - AB azami otobus govde genisligi
+OB_OTOBUS_BOY = 12.0    # m - sehir otobusu, VARSAYIM (yalniz cizim icin)
+OB_SERIT = 3.50         # m
+OB_T_TEPKI = 1.0        # sn   - ders 30'un kaynakli tepki suresi
+OB_A = 5.0              # m/s2 - ders 01 / 18'in yavaslamasi
+OB_YAYA_ONDE = 1.0      # m - VARSAYIM, ekranda yaziyor
+OB_ANA_D = 20.0         # m - dersin ana ornegi
+OB_KAT = 3
+
+# Ekran yerlesimi OLCULDU, goz karariyla konmadi. Tepeden bakista
+# yanal eksen DIKEY, boyuna eksen YATAY dusuyor (yukari=(1,0,0)).
+#   yol bandi  ekran y  714..980  (266 px, 7 m)
+#   surucu     ekran x  150       (z=24)
+#   otobus onu ekran x  910       (z=4)
+#   yaya       ekran x  948       (z=3)
+# Ilk denemede olcek 42 px/m idi ve yaya karenin sag kenarina 58
+# piksel kaliyordu - otobusun onu kirpik goruluyordu. 38'e inince
+# kenar payi 132 piksel.
+# Panel bu bandin USTUNDE kaliyor. Ders 41'de AAE'nin bildirdigi kusur
+# tam buydu: panel (y450-750) kavsagin oldugu yeri ortuyordu. Burada
+# geometri 700-994 arasinda, panel 120-540 arasinda; kesismiyorlar.
+OB_OLCEK = 38.0
+OB_HX, OB_HZ = 0.53, 13.74
+OB_H = 60.0
+
+OB_FAZ = [(4.0, "otobus"), (12.0, "refleks"), (21.0, "kazanc"),
+          (30.0, "neden"), (38.0, "hiz"), (46.0, "karar")]
+
+
+def ob_faz_ayarla(metin):
+    """YAML'dan faz cizelgesini kurar (tasma taramasi bunu cagiriyor)."""
+    global OB_FAZ
+    f = []
+    for parca in metin.split(","):
+        parca = parca.strip()
+        if not parca:
+            continue
+        zaman, _, ad = parca.partition(":")
+        f.append((float(zaman), ad.strip()))
+    if f:
+        OB_FAZ = sorted(f)
+
+
+def ob_evre(t):
+    anahtar, bas = OB_FAZ[0][1], OB_FAZ[0][0]
+    for zaman, ad in OB_FAZ:
+        if t >= zaman:
+            anahtar, bas = ad, zaman
+    return anahtar, bas
+
+
+def ob_kazanc(y, D, a=OB_YAYA_ONDE):
+    """Otobusun sol kenarinin OTESINDE gorulebilen mesafe (m).
+
+    Benzer ucgenler: bakis cizgisi (y, 0) noktasindan otobusun on sol
+    kosesi (OB_OTOBUS_EN ; D) uzerinden geciyor. Yaya t = D + a
+    hizasinda. O hizada bakis cizgisinin otobus kenarini gecme miktari:
+        (y - 2,55) * a / D
+    """
+    if D <= 0:
+        return 0.0
+    return (y - OB_OTOBUS_EN) * a / D
+
+
+def ob_durma(v):
+    """Tepki + fren mesafesi (m). v m/s."""
+    return v * OB_T_TEPKI + v * v / (2.0 * OB_A)
+
+
+def ob_azami_hiz(s):
+    """s metrede durabilmek icin azami hiz (km/h)."""
+    if s <= 0:
+        return 0.0
+    B = 2.0 * OB_A * OB_T_TEPKI
+    return ((-B + math.sqrt(B * B + 8.0 * OB_A * s)) / 2.0) * 3.6
+
+
+def kare_otobus3b(t):
+    """TEPEDEN: duran otobusun onunden cikan yaya, gorus kazanci.
+
+    NEDEN TEPEDEN (ders 41 yandandi, burada gerekce tersine dondu):
+    Bu dersin IKI ekseni var ve ikisi de olculuyor.
+      · yanal   - surucunun otobus kenarindan ne kadar solda oldugu
+                  (0,95 m serit icinde, 1,96 m komsu seritte)
+      · boyuna  - otobusun onune olan mesafe (20 m) ve durma
+                  mesafesi (33,2 m)
+    Yandan bakinca yanal eksen tamamen kayboluyor; oysa dersin
+    cekirdegi o iki eksenin ORANI (a/D). Ucgeni gormeden iddia
+    anlasilmiyor. Ders 41 tek eksenliydi ve tepeden bakmak karenin
+    genisligini bosa harciyordu - orada yandan dogruydu, burada degil.
+
+    41'IN OLCULEN KUSURU TEKRARLANMIYOR: orada panel (y450-750)
+    kavsagin oldugu yeri ortuyordu. Ekran bantlari OLCULDU ve
+    bolusturuldu:
+        0-400     ffmpeg ust bandi (ders basligi)  - bos birakiliyor
+        400-690   bu sahnenin paneli
+        700-994   yol bandi, butun geometri burada
+        1010-1300 buyutulmus kutu / hesap
+        1313-1470 ffmpeg adim yazisi              - bos birakiliyor
+        1480-1760 varsayim satiri
+    Kesisme yok; ust bant, adim yazisi ve kunye ffmpeg tarafindan
+    bindiriliyor, o yuzden sahne oralara hicbir sey koymuyor.
+
+    10 SANTIM NEDEN BUYUTULEREK GOSTERILIYOR: 42 px/m olcekte 0,098 m
+    = 4,1 piksel. Yani gercek olcekte kazanc GORUNMUYOR - dersin
+    soyledigi sey zaten bu. Buyutulmus kutu onu 34 kat buyutuyor ve
+    buyutme orani kutunun ustunde YAZIYOR. Ders 41'de ayni yol
+    izlenmisti; olcegi gizleyip buyutmek yaniltici olurdu.
+    """
+    anahtar, faz_bas = ob_evre(t)
+    yerel = t - faz_bas
+    gok, cim, asfalt = _palet()
+    KAT = OB_KAT
+
+    # --- surucunun yanal konumu: fazlara gore --------------------------
+    # x = kaldirimdan olculen yanal mesafe. Otobus 0..2,55 arasini
+    # kapliyor, kendi seridin 0..3,50, komsu serit 3,50..7,00.
+    SERIT_ICI, KOMSU = 3.50, 4.51
+    if anahtar == "otobus":
+        sx_rider = 3.05
+    elif anahtar == "refleks":
+        # Refleksin kendisi: sola kayiyorsun. 3,05'ten komsu seride.
+        p = min(1.0, yerel / 6.0)
+        sx_rider = 3.05 + (KOMSU - 3.05) * p
+    elif anahtar in ("kazanc", "neden"):
+        sx_rider = KOMSU
+    else:
+        sx_rider = SERIT_ICI
+
+    D = OB_ANA_D
+    kaz_serit = ob_kazanc(SERIT_ICI, D)
+    kaz_komsu = ob_kazanc(KOMSU, D)
+    kaz_simdi = ob_kazanc(sx_rider, D)
+
+    # Boyuna yerlesim: surucu z=24, otobus arkasi z=16, onu z=4,
+    # yaya otobusun 1 m onunde z=3.
+    Z_RIDER = 24.0
+    Z_ON = Z_RIDER - D            # 4.0
+    Z_ARKA = Z_ON + OB_OTOBUS_BOY  # 16.0
+    Z_YAYA = Z_ON - OB_YAYA_ONDE   # 3.0
+
+    im = Image.new("RGB", (G, Y), cim)
+    s = Sahne()
+
+    # --- zemin ---------------------------------------------------------
+    _ot_duz(s, -4.0, 11.0, -2.0, 30.0, cim, 0, karo=2.4, oynama=5, tohum=7)
+    _ot_duz(s, 0.0, 7.0, -2.0, 30.0, asfalt, 1, karo=2.0, oynama=7, tohum=31)
+    # Kaldirim: otobus ona yanasmis.
+    kald = tuple(min(255, int(c * 1.18)) for c in asfalt)
+    s.yuzey([[-1.4, 0.012, -2.0], [0.0, 0.012, -2.0],
+             [0.0, 0.012, 30.0], [-1.4, 0.012, 30.0]], kald, katman=1)
+
+    # --- otobus ---------------------------------------------------------
+    OT_YUK = 3.20
+    ot_merkez = [OB_OTOBUS_EN / 2.0, OT_YUK / 2.0, (Z_ON + Z_ARKA) / 2.0]
+    otobus = Sahne()
+    otobus.kutu(ot_merkez, [OB_OTOBUS_EN, OT_YUK, OB_OTOBUS_BOY],
+                (214, 216, 220), katman=3)
+    # Cati seridi ve cam bandi: tepeden bakinca otobusu bir kutudan
+    # ayiran tek sey bunlar.
+    otobus.kutu([OB_OTOBUS_EN / 2.0, OT_YUK + 0.02, (Z_ON + Z_ARKA) / 2.0],
+                [OB_OTOBUS_EN * 0.62, 0.06, OB_OTOBUS_BOY * 0.84],
+                (176, 180, 188), katman=3)
+    otobus.kutu([OB_OTOBUS_EN / 2.0, OT_YUK * 0.62, Z_ON + 0.08],
+                [OB_OTOBUS_EN * 0.90, 1.10, 0.10], (46, 52, 62), katman=3)
+    # Otobusun zemine dusen golgesi: bu sahnenin en buyuk cismi, golgesi
+    # de oyle. gercekci_dunya.duzlem_golgesi tam izdusum hesapliyor.
+    try:
+        import gercekci_dunya
+        gercekci_dunya.duzlem_golgesi(s, otobus, asfalt, koyu=0.42)
+        gercekci_dunya.temas_karartmasi(s, ot_merkez[0], ot_merkez[2],
+                                        OB_OTOBUS_EN, OB_OTOBUS_BOY, asfalt)
+    except Exception:
+        pass
+    s.ekle(otobus)
+
+    # --- yaya -----------------------------------------------------------
+    # Yaya otobusun onunden cikiyor: govdesi otobus kenarinin ICINDE
+    # basliyor, yani surucu onu goremiyor. Gorunurluk iddiasi cizimle
+    # degil OLCUMLE anlatiliyor (asagidaki bakis cizgisi).
+    yaya_x = 1.05
+    yaya = Sahne()
+    yaya.kutu([yaya_x, 0.88, Z_YAYA], [0.42, 1.76, 0.30], (196, 86, 72),
+              katman=3)
+    yaya.kure([yaya_x, 1.84, Z_YAYA], 0.12, (226, 196, 172), dilim=8, halka=6)
+    try:
+        import gercekci_dunya
+        gercekci_dunya.duzlem_golgesi(s, yaya, asfalt, koyu=0.38)
+    except Exception:
+        pass
+    s.ekle(yaya)
+
+    # --- motosiklet -------------------------------------------------------
+    # Gidis yonu -z (z=24'ten z=4'e dogru), tepeden bakista govde o yone
+    # bakiyor.
+    golge(s, sx_rider, Z_RIDER, zemin=asfalt, aci=180.0)
+    model, _, _ = motosiklet(0.0, 0.0, 0.0)
+    try:
+        import aae_renk
+        aae_renk.boya(model)
+        aae_renk.sari_grafik(model)
+        aae_renk.yan_grenaj(model)
+    except Exception:
+        pass
+    s.ekle(model, R=donus([0, 1, 0], 180.0), t=[sx_rider, 0.02, Z_RIDER])
+
+    # --- kamera -----------------------------------------------------------
+    kamera = Kamera([OB_HX, OB_H, OB_HZ], [OB_HX, 0.0, OB_HZ], G, Y,
+                    fov=2 * math.degrees(math.atan(960.0 / (OB_OLCEK * OB_H))),
+                    yukari=(1, 0, 0))
+    _yer = tuple(int(v * 0.42) for v in asfalt)
+    uc_boyut.ciz_yumusak(s, im, kamera, cim, yarikure=(gok, _yer, 0.22),
+                         kat=KAT)
+    d = ImageDraw.Draw(im, "RGBA")
+
+    def ekr(px_, pz_):
+        e = kamera.ekrana(kamera.kameraya(np.array([[px_, 0.0, pz_]])))
+        return float(e[0][0]), float(e[0][1])
+
+    # ======================================================================
+    # 2B KAPLAMA
+    # ======================================================================
+    KREM = (238, 238, 232)
+    GRI = (150, 158, 168)
+    SARI = (232, 206, 84)
+    KIRMIZI = (226, 92, 78)
+    YESIL = (118, 198, 132)
+
+    rx, ry = ekr(sx_rider, Z_RIDER)
+    kx_, ky_ = ekr(OB_OTOBUS_EN, Z_ON)          # otobusun on SOL kosesi
+    yx, yy_ = ekr(yaya_x, Z_YAYA)
+
+    def uzat(x0, y0, x1, y1, boy=420.0):
+        """(x0,y0)->(x1,y1) dogrusunu otesine uzatir."""
+        dx, dy = x1 - x0, y1 - y0
+        n = math.hypot(dx, dy) or 1.0
+        return x1 + dx / n * boy, y1 + dy / n * boy
+
+    # --- KOR ALAN: otobusun arkasinda kalan koni ---------------------------
+    # Surucunun goremedigi bolge. Cizim bir iddia degil, bakis
+    # cizgisinin kendisinden turetiliyor.
+    if anahtar in ("otobus", "refleks", "kazanc"):
+        ax, ay = uzat(rx, ry, kx_, ky_, 260.0)
+        kald_x, kald_y = ekr(0.0, Z_ON)
+        bx, by = uzat(rx, ry, kald_x, kald_y, 260.0)
+        d.polygon([(kx_, ky_), (ax, ay), (bx, by), (kald_x, kald_y)],
+                  fill=(226, 92, 78, 54))
+
+    # --- BAKIS CIZGISI ----------------------------------------------------
+    if anahtar != "otobus":
+        ux, uy = uzat(rx, ry, kx_, ky_, 150.0)
+        d.line([(rx, ry), (ux, uy)], fill=SARI, width=3)
+        d.ellipse([kx_ - 6, ky_ - 6, kx_ + 6, ky_ + 6], fill=SARI)
+        s2.yazi(d, (min(kx_ - 150, G - 260), 742), "otobüsün ön köşesi",
+                20, SARI)
+
+    # --- YAYA ISARETI -----------------------------------------------------
+    d.ellipse([yx - 15, yy_ - 15, yx + 15, yy_ + 15], outline=KIRMIZI, width=3)
+
+    # --- MESAFE OKU: surucu -> otobus onu ---------------------------------
+    # OLCULDU: alt kutu y=1010'da basliyor. Ok 1000'de ve etiketi
+    # 1014'te idi - etiket kutunun ALTINDA kaliyordu. Ok 700'e, yani
+    # yol bandinin ustune alindi; etiket okun ustune yaziliyor.
+    # IKI KERE YANLIS KONDU, IKISI DE OLCULEREK BULUNDU:
+    #   y=1000 -> etiket alt kutunun (1010) ALTINDA kaliyordu
+    #   y=700  -> etiket panelin (400-690) icine giriyordu
+    # Yol bandi 714-980, alt kutu 1010'da basliyor: arada 30 piksel
+    # var. Ok 996'ya, etiketi de koyu bir hapin icine aliniyor.
+    oy = 996.0
+    d.line([(rx, oy), (kx_, oy)], fill=KREM, width=3)
+    for ox_ in (rx, kx_):
+        d.line([(ox_, oy - 9), (ox_, oy + 9)], fill=KREM, width=3)
+    et = "D = %.0f m" % D
+    tw = d.textlength(et, font=s2.font(20))
+    ex = (rx + kx_) / 2 - tw / 2
+    d.rounded_rectangle([ex - 10, oy - 16, ex + tw + 10, oy + 12], 8,
+                        fill=(14, 17, 22, 226))
+    s2.yazi(d, (ex, oy - 13), et, 20, KREM)
+
+    # ======================================================================
+    # PANEL (ekran 400-690) - ust bant 0-400 ffmpeg'in, dokunulmuyor
+    # ======================================================================
+    px0, px1, py0, py1 = 56.0, float(G - 56), 400.0, 690.0
+    d.rounded_rectangle([px0, py0, px1, py1], 14, fill=(14, 17, 22, 214),
+                        outline=(92, 102, 112), width=3)
+    ic = px0 + 26
+
+    def pyaz(satirlar, bas=None):
+        y0 = py0 + 16
+        if bas:
+            s2.yazi(d, (ic, y0), bas, 22, GRI)
+            y0 += 38
+        for i, (m, c) in enumerate(satirlar):
+            s2.yazi(d, (ic, y0 + i * 40), m, 27, c)
+
+    if anahtar == "otobus":
+        pyaz([("Otobüs 2,55 m geniş ve duruyor.", KREM),
+              ("Önünden çıkacak birini göremezsin:", KREM),
+              ("kırmızı alan senin kör alanın.", KIRMIZI)],
+             "DURUM")
+    elif anahtar == "refleks":
+        pyaz([("Ders 26: kör virajda şeridin dışına", KREM),
+              ("kaymak görüşü 9 m'den 23,8 m'ye çıkarıyordu.", KREM),
+              ("2,6 KAT. Aynı refleksi burada deniyorsun.", SARI)],
+             "REFLEKS — VE NEREDEN GELDİĞİ")
+    elif anahtar == "kazanc":
+        pyaz([("Şeridin solunda  (0,95 m yana)  → 0,048 m", KREM),
+              ("Komşu şeritte    (1,96 m yana)  → 0,098 m", KREM),
+              ("Taradım: en iyi ihtimalde bile 0,29 m.", KIRMIZI)],
+             "KAZANDIĞIN GÖRÜŞ")
+    elif anahtar == "neden":
+        pyaz([("kazanç = (yana kayma) × a / D", KREM),
+              ("Kör virajda a/D büyüktü: onlarca metre.", KREM),
+              ("Burada yaya otobüsün 1 m önünde: 1/20.", SARI)],
+             "NEDEN BU KADAR KÜÇÜK")
+    elif anahtar == "hiz":
+        pyaz([("Yaya otobüsün ön hizasında beliriyor.", KREM),
+              ("Elindeki mesafe o kadar. Durabilmek için:", KREM),
+              ("s = v·t + v² / (2a)", SARI)],
+             "GERİYE TEK KALDIRAÇ: HIZ")
+    else:
+        pyaz([("50 km/h ile geçiyorsan durmak 33,2 m ister.", KREM),
+              ("Otobüsün önü 20 m ötendeyse duramıyorsun.", KIRMIZI),
+              ("Görüşünü açamazsın; hızını düşürürsün.", YESIL)],
+             "KARAR")
+
+    # ======================================================================
+    # ALT KUTU (ekran 1010-1300) - adim yazisi 1313-1470 ffmpeg'in
+    # ======================================================================
+    kx0, kx1, ky0, ky1 = 56.0, float(G - 56), 1010.0, 1300.0
+    d.rounded_rectangle([kx0, ky0, kx1, ky1], 14, fill=(14, 17, 22, 214),
+                        outline=(92, 102, 112), width=3)
+    ics, icsag = kx0 + 26, kx1 - 26
+
+    if anahtar in ("otobus", "refleks", "kazanc", "neden"):
+        # BUYUTULMUS KAZANC. Gercek olcekte 0,098 m = 3,7 piksel, yani
+        # GORUNMUYOR - dersin soyledigi sey zaten bu. Buyutme orani
+        # burada YAZIYOR; gizlenmiyor.
+        BUYUTME = 3400.0 / 1000.0 * 10.0      # 34 kat
+        s2.yazi(d, (ics, ky0 + 12),
+                "KAZANÇ, %d KAT BÜYÜTÜLMÜŞ (gerçek ölçekte 4 piksel)"
+                % int(BUYUTME), 22, GRI)
+        taban = ky0 + 150
+        d.line([(ics, taban), (icsag, taban)], fill=(92, 102, 112), width=2)
+        # otobus kenari
+        d.line([(ics + 90, ky0 + 70), (ics + 90, taban + 30)],
+               fill=(196, 200, 206), width=4)
+        s2.yazi(d, (ics + 100, ky0 + 62), "otobüsün kenarı", 20, GRI)
+        for i, (deger, ad, ren) in enumerate(
+                ((kaz_serit, "şeridin solunda", SARI),
+                 (kaz_komsu, "komşu şeritte", YESIL),
+                 (0.29, "en iyi ihtimal", KIRMIZI))):
+            yy0 = taban + 16 + i * 40
+            w = deger * 38.0 * BUYUTME
+            d.rectangle([ics + 90, yy0, ics + 90 + w, yy0 + 26], fill=ren)
+            s2.yazi(d, (ics + 100 + w, yy0 + 1),
+                    ("%.3f m  %s" % (deger, ad)).replace(".", ","), 22, ren)
+    elif anahtar == "hiz":
+        s2.yazi(d, (ics, ky0 + 12),
+                "ELİNDEKİ MESAFE → DURABİLECEĞİN EN YÜKSEK HIZ", 22, GRI)
+        for i, m in enumerate((10.0, 15.0, 20.0, 25.0)):
+            h = ob_azami_hiz(m)
+            yy0 = ky0 + 56 + i * 56
+            w = (icsag - ics - 250) * (h / 50.0)
+            ren = YESIL if m >= 20 else SARI
+            d.rectangle([ics + 130, yy0, ics + 130 + w, yy0 + 38], fill=ren)
+            s2.yazi(d, (ics, yy0 + 4), "%2.0f m" % m, 26, KREM)
+            s2.yazi(d, (ics + 142 + w, yy0 + 4),
+                    ("%.1f km/h" % h).replace(".", ","), 26, ren)
+    else:
+        s2.yazi(d, (ics, ky0 + 12), "50 km/h İLE GELİRSEN", 22, GRI)
+        ol = (icsag - ics) / 36.0
+        d.rectangle([ics, ky0 + 62, ics + 20.0 * ol, ky0 + 104],
+                    fill=(196, 200, 206))
+        s2.yazi(d, (ics + 8, ky0 + 68), "elindeki 20 m", 24, (22, 24, 28))
+        d.rectangle([ics, ky0 + 126, ics + 33.2 * ol, ky0 + 168],
+                    fill=KIRMIZI)
+        s2.yazi(d, (ics + 8, ky0 + 132), "durmak 33,2 m ister", 24,
+                (22, 24, 28))
+        s2.yazi(d, (ics, ky0 + 192),
+                "Fark 13,2 metre. O farkı hız kapatır, yana kaymak değil.",
+                24, KREM)
+
+    # ======================================================================
+    # VARSAYIM SATIRI (ekran 1480-1760) - kunye 1780+ ffmpeg'in
+    # ======================================================================
+    # Cim uzerinde gri yazi okunmuyordu; koyu bir zemin serildi.
+    d.rounded_rectangle([56, 1478, G - 56, 1590], 12,
+                        fill=(14, 17, 22, 200))
+    s2.yazi(d, (76, 1490),
+            "Varsayım: otobüs 2,55 m · yaya otobüsün 1 m önünde · şerit "
+            "3,50 m", 21, GRI)
+    s2.yazi(d, (76, 1522),
+            "Tepki 1,0 sn ve yavaşlama 5,0 m/s² bu seride daha önce "
+            "kaynaklandı.", 21, GRI)
+    s2.yazi(d, (76, 1554),
+            "ÖLÇÜLMEDİ: yayanın koşması, ıslak zemin, yolun eğimi.", 21,
+            (168, 150, 140))
+    return im
 
 
 if __name__ == "__main__":
