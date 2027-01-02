@@ -1,0 +1,214 @@
+# MOTOSİKLET YOL OKULU · DERS 43
+#
+# BU DERSİN ÇEKİRDEĞİ, TEK CÜMLEYLE: arkandaki sürücüye verdiğin her
+# metreyi kendi fren mesafenden alıyorsun. Takas bire bir.
+#
+# Kaynaklar (teknik doğrulama):
+#   Dışarıdan yeni bir iddia getirilmiyor. Tepki süresi 1,0 sn ve
+#   yavaşlama 5,0 m/s² bu seride daha önce kaynaklanmış sayılar
+#   (ders 30 · ders 01 ve 18). İki saniye kuralı ders 13.
+#
+# HESAP (scripts/olcum/hes43.py bağımsız doğruluyor, 17 doğrulama)
+#
+#   Sen frene bastığında arkadaki sürücünün kat ettiği yol:
+#       v · t_tepki + v² / (2 · a_arka)
+#   Senin yolun:
+#       v² / (2 · a_sen)
+#   Gereken boşluk, ikisinin farkı:
+#       G = v·t_tepki + v²/(2·a_arka) − v²/(2·a_sen)
+#
+#   EN ÖNEMLİ SONUÇ: a_arka = a_sen olduğunda fren mesafeleri
+#   BİRBİRİNİ GÖTÜRÜYOR ve geriye yalnız TEPKİ MESAFESİ kalıyor:
+#       G = v · t_tepki
+#   Bu özdeşlik mutlak yavaşlama değerinden BAĞIMSIZ — hesapta
+#   3, 5, 7 ve 9 m/s² ile ayrı ayrı doğrulandı, dördünde de 13,89 m.
+#   Yani "araba ne kadar sert frenler" sorusunu bilmek gerekmiyor.
+#
+#   50 km/h'ta tepki süresine göre:  1,0 sn → 13,9 m
+#                                    1,5 sn → 20,8 m
+#                                    2,0 sn → 27,8 m
+#
+#   DERS 13'ÜN İKİ SANİYESİ 50 km/h'ta 27,8 metre.
+#     dikkatli sürücü (1,0 sn)            → 13,9 m  · yetiyor
+#     zayıf frenleyen kamyonet (1,5 · 4,0) → 25,7 m  · yetiyor
+#     dalgın sürücü (2,0 · 4,0)            → 32,6 m  · YETMİYOR
+#
+#   SENİN ELİNDEKİ TEK KALDIRAÇ — VE BEDELİ:
+#     sen 5,0 m/s² frenlersen → arkadaki 25,7 m ister, senin yolun 19,3 m
+#     sen 3,0 m/s² frenlersen → arkadaki 12,8 m ister, senin yolun 32,2 m
+#   Kazanç 12,9 metre, bedel 12,9 metre. Takas TAM BİRE BİR: arkadaki
+#   için kazandığın her metreyi kendi durma mesafenden ödüyorsun.
+#
+# DÜRÜSTLÜK NOTU — BU DERSİN İDDİA ETMEDİĞİ ŞEY
+#   "Motosiklet otomobilden kısa mesafede durur" DEMİYORUZ. Dört
+#   lastikli, ABS'li bir otomobil genelde motosikletten sert frenler.
+#   Elimizde otomobil için doğrulanmış bir yavaşlama sayısı yok ve
+#   ağ kapalı olduğu için doğrulayamıyoruz. O yüzden dersin çekirdeği
+#   karşılaştırmaya değil, ÖZDEŞLİĞE dayanıyor.
+#
+#   Ve tersi de ekranda yazıyor: arkadaki senden SERT frenlerse
+#   (8,0 m/s²) gereken boşluk 6,7 metreye iniyor — tepki mesafesinin
+#   bile altına. Yalnız kötü durumu göstermek seçmece olurdu.
+#
+# TARAMA
+#   Arka yavaslama 3,5-9,0 m/s² ve tepki 1,0-2,0 sn aralığının tamamı
+#   tarandı. En büyük gereken boşluk 36,0 metre. İki saniye kuralı
+#   taranan kombinasyonların 6'sında yetmiyor, geri kalanında yetiyor.
+#
+# VARSAYIMLAR (ekranda yazılı)
+#   hız 50 km/h · senin yavaşlaman 5,0 m/s² · tepki 1,0 sn
+#   Kuru asfalt. Ders 05 ıslak zeminde yavaşlamanın düştüğünü
+#   gösteriyor; düşünce iki taraf da uzuyor.
+#
+# DERS 13 İLE İLİŞKİSİ — ÖRTÜŞME DEĞİL, AYNA
+#   Ders 13 ÖNÜNDEKİ boşluğu anlatıyor ve onu sen yönetiyorsun.
+#   Bu ders ARKANDAKİ boşluğu anlatıyor ve onu sen yönetemiyorsun —
+#   yönetebildiğin tek şey frenin sertliği.
+#
+# DERS 34 İLE İLİŞKİSİ — AYNI TEHLİKE, BAŞKA MEKANİZMA
+#   Çakışma taraması ders 34'ü (Durduğunda Da Sürüyorsun) işaretledi,
+#   baktım: o ders DURURKEN arkadan çarpılmayı anlatıyor ve omurgası
+#   NHTSA 100-Car verisi — çarpılan aracın duruyor olması, sürücünün
+#   dikkatsizliği, kaçış yolu bırakmak. Bu ders HAREKET HÂLİNDE fren
+#   yaptığında ne olduğunu anlatıyor ve omurgası geometri, istatistik
+#   değil. 34 "durduğunda hareketsiz kalma" diyor, 43 "frenin
+#   sertliği senin elinde" diyor. Aynı tehlikeye iki ayrı kapıdan
+#   giriliyor; ikisi de birbirinin yerini tutmuyor.
+#
+# ÖLÇÜLMEYEN, BU YÜZDEN SÖYLENMEYEN
+#   Motosikletin fren lambasının ne kadar geç görüldüğü ölçülmedi
+#   (ders 32 görünürlüğü anlatıyor, sayı oradan gelmiyor). Arkadaki
+#   aracın yüklü olup olmadığı, lastik durumu, yolun eğimi hesaba
+#   girmedi. Zincirleme trafikte birden fazla aracın birikmesi de yok.
+
+ders_no: 43
+slug: arkandaki
+baslik: "Arkandaki Boşluğu Sen Seçmiyorsun"
+alt_baslik: "Ona verdiğin her metre, kendi fren mesafenden"
+seri: "MOTOSİKLET YOL OKULU"
+surum: 1
+
+kaynak: ""
+
+sahne: arkandaki
+boyut: 3
+kamera: yan
+gunduz: true
+baslangic: 0
+sure: 55
+kaynak_ses: 0.012
+muzik: assets/muzik/aae_yol.mp3
+muzik_ses: 0.36
+sahne_fazlari: "4:durum, 12:esit, 21:tepki, 30:ikisaniye, 38:takas, 46:karar"
+kapanis: "Arkandakine verdiğin her metreyi kendi fren mesafenden alıyorsun"
+
+adimlar:
+  - t: 4
+    sure: 8
+    metin: "1 · Arkandaki mesafeyi sen seçmiyorsun. O sürücü seçiyor"
+  - t: 12
+    sure: 9
+    metin: "2 · İkiniz de aynı sertlikte frenlerseniz fren yolları birbirini götürüyor"
+  - t: 21
+    sure: 9
+    metin: "3 · Geriye yalnız onun tepki mesafesi kalıyor: 13,9 metre"
+  - t: 30
+    sure: 8
+    metin: "4 · Dalgınsa 2 saniye: 32,6 metre. İki saniye kuralı yetmiyor"
+  - t: 38
+    sure: 8
+    metin: "5 · Yumuşak frenlersen ona 12,9 metre veriyorsun"
+  - t: 46
+    sure: 9
+    metin: "6 · Ama o 12,9 metreyi kendi fren mesafenden ödüyorsun"
+
+youtube:
+  baslik: "Arkandaki Boşluğu Sen Seçmiyorsun | Motosiklet Yol Okulu #43"
+  aciklama: |
+    Herkes önündeki takip mesafesini öğretiyor. Arkandakini kimse
+    konuşmuyor — çünkü onu sen yönetmiyorsun. Ama yönetebildiğin bir
+    şey var ve bedeli tam olarak ölçülebiliyor.
+
+    HESAP
+
+    Sen frene bastığında arkadaki sürücünün kat ettiği yol:
+        v · t_tepki + v² / (2 · a_arka)
+    Senin yolun:
+        v² / (2 · a_sen)
+    Gereken boşluk ikisinin farkı:
+        G = v·t_tepki + v²/(2·a_arka) − v²/(2·a_sen)
+
+    EN ÖNEMLİ SONUÇ: ikiniz aynı sertlikte frenlerseniz fren
+    mesafeleri birbirini götürüyor ve geriye yalnız TEPKİ MESAFESİ
+    kalıyor:
+        G = v · t_tepki
+    Bu özdeşlik mutlak yavaşlama değerinden bağımsız. 3, 5, 7 ve
+    9 m/s² ile ayrı ayrı denendi, dördünde de 13,89 metre çıktı.
+    Yani "araba ne kadar sert frenler" sorusunu bilmek gerekmiyor.
+
+    50 km/h'ta, tepki süresine göre gereken boşluk:
+        1,0 saniye → 13,9 metre
+        1,5 saniye → 20,8 metre
+        2,0 saniye → 27,8 metre
+
+    DERS 13'ÜN İKİ SANİYESİ 50 km/h'ta 27,8 metre:
+        dikkatli sürücü (1,0 sn)             → 13,9 m · yetiyor
+        zayıf frenleyen kamyonet (1,5 · 4,0) → 25,7 m · yetiyor
+        dalgın sürücü (2,0 · 4,0)            → 32,6 m · YETMİYOR
+
+    SENİN ELİNDEKİ TEK KALDIRAÇ — VE BEDELİ
+        5,0 m/s² frenlersen → arkadaki 25,7 m ister · senin yolun 19,3 m
+        3,0 m/s² frenlersen → arkadaki 12,8 m ister · senin yolun 32,2 m
+    Kazanç 12,9 metre. Bedel 12,9 metre. Takas tam bire bir.
+
+    BU DERSİN İDDİA ETMEDİĞİ ŞEY
+
+    "Motosiklet otomobilden kısa mesafede durur" demiyoruz. Dört
+    lastikli, ABS'li bir otomobil genelde motosikletten sert frenler.
+    Otomobil için doğrulanmış bir yavaşlama sayımız yok, o yüzden
+    dersin çekirdeği karşılaştırmaya değil özdeşliğe dayanıyor.
+
+    Tersi de doğru ve ekranda yazıyor: arkadaki senden SERT frenlerse
+    (8,0 m/s²) gereken boşluk 6,7 metreye iniyor — tepki mesafesinin
+    bile altına. Yalnız kötü durumu göstermek seçmece olurdu.
+
+    TARAMA
+
+    Arka yavaşlama 3,5-9,0 m/s² ve tepki 1,0-2,0 saniye aralığının
+    tamamı tarandı. En büyük gereken boşluk 36,0 metre. İki saniye
+    kuralı taranan kombinasyonların 6'sında yetmiyor.
+
+    VARSAYIMLAR
+
+    Hız 50 km/h · senin yavaşlaman 5,0 m/s² · tepki 1,0 saniye ·
+    kuru asfalt. Tepki süresi ve yavaşlama bu seride daha önce
+    kaynaklanmış sayılar (ders 30 · ders 01 ve 18).
+
+    ÖLÇÜLMEYEN, BU YÜZDEN SÖYLENMEYEN
+
+    Motosikletin fren lambasının ne kadar geç görüldüğü ölçülmedi.
+    Arkadaki aracın yükü, lastik durumu ve yolun eğimi hesaba
+    girmedi. Zincirleme trafikte birden fazla aracın birikmesi de yok.
+
+    Hesap bağımsız olarak doğrulanıyor: scripts/olcum/hes43.py
+    (17 doğrulama, sahneden hiçbir şey almadan)
+
+    #motosiklet #yolokulu #aae #takipmesafesi #fren #trafik
+
+instagram:
+  metin: |
+    Herkes önündeki takip mesafesini öğretiyor. Arkandakini kimse
+    konuşmuyor.
+
+    Sen frene bastığında, ikiniz de aynı sertlikte frenlerseniz fren
+    yollarınız birbirini götürüyor. Geriye yalnız onun TEPKİ mesafesi
+    kalıyor: 50 km/h'ta 13,9 metre. Dalgınsa 32,6.
+
+    Yönetebildiğin tek şey frenin sertliği. 5,0'dan 3,0 m/s²'ye
+    inersen ona 12,9 metre veriyorsun — ve o 12,9 metreyi kendi
+    fren mesafenden ödüyorsun. Takas bire bir.
+
+    Not: "motosiklet arabadan kısa durur" DEMİYORUZ. Arkadaki senden
+    sert frenlerse gereken boşluk 6,7 metreye iniyor.
+
+    #motosiklet #yolokulu #aae #takipmesafesi #fren

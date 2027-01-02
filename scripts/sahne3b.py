@@ -13261,7 +13261,8 @@ def main():
                              "stabilize", "tepki", "ekipman", "siluet",
                              "beceri", "bekleme", "anilik",
                              "banket", "motorfreni", "ray", "offtrack",
-                             "udonusu", "sariisik", "otobus"),
+                             "udonusu", "sariisik", "otobus",
+                             "arkandaki"),
                     required=True)
     ap.add_argument("--sure", type=float, default=60.0)
     ap.add_argument("--fazlar", default="")
@@ -13362,6 +13363,9 @@ def main():
     elif args.sahne == "sariisik":
         si_faz_ayarla(args.fazlar)
         cizer = kare_sariisik3b
+    elif args.sahne == "arkandaki":
+        ar_faz_ayarla(args.fazlar)
+        cizer = kare_arkandaki3b
     elif args.sahne == "otobus":
         ob_faz_ayarla(args.fazlar)
         cizer = kare_otobus3b
@@ -14100,6 +14104,266 @@ def kare_otobus3b(t):
     s2.yazi(d, (76, 1554),
             "ÖLÇÜLMEDİ: yayanın koşması, ıslak zemin, yolun eğimi.", 21,
             (168, 150, 140))
+    return im
+
+
+# ===========================================================================
+#  DERS 43 - ARKANDAKI BOSLUK
+#  Yandan gorunus. Sayilar hes43.py'de BAGIMSIZ dogrulandi (17 dogrulama).
+#  Olcu yola cizilmiyor, OLCEKLI kutuda: ders 42'de olculdu ki yola cizilen
+#  serit otobusun ve kutunun arkasinda kayboluyor, panel karede olmayan
+#  seyi gosteriyordu. Burada da 36 metreyi 1080 piksele sigdirmak araclari
+#  nokta yapardi.
+# ===========================================================================
+AR_V = 50.0 / 3.6          # m/s
+AR_T = 1.0                 # s, ders 30
+AR_A = 5.0                 # m/s^2, ders 18
+AR_FAZ = [(4.0, "durum"), (12.0, "esit"), (21.0, "tepki"),
+          (30.0, "ikisaniye"), (38.0, "takas"), (46.0, "karar")]
+
+
+def ar_faz_ayarla(metin):
+    global AR_FAZ
+    if not metin:
+        return
+    yeni = []
+    for par in str(metin).split(","):
+        par = par.strip()
+        if ":" in par:
+            a, b = par.split(":", 1)
+            yeni.append((float(a), b.strip()))
+    if yeni:
+        AR_FAZ = sorted(yeni)
+
+
+def ar_evre(t):
+    anahtar, bas = AR_FAZ[0][1], AR_FAZ[0][0]
+    for zaman, ad in AR_FAZ:
+        if t >= zaman:
+            anahtar, bas = ad, zaman
+    return anahtar, bas
+
+
+def ar_fren_yolu(v, a):
+    return v * v / (2.0 * a)
+
+
+def ar_bosluk(v=AR_V, t_tepki=AR_T, a_sen=AR_A, a_arka=AR_A):
+    """hes43.py ile AYNI formul; sayilar orada bagimsiz dogrulandi."""
+    return v * t_tepki + ar_fren_yolu(v, a_arka) - ar_fren_yolu(v, a_sen)
+
+
+def kare_arkandaki3b(t):
+    """YANDAN: sen ve arkandaki arac; olcu olcekli kutuda."""
+    anahtar, faz_bas = ar_evre(t)
+    yerel = t - faz_bas
+    gok, cim, asfalt = _palet()
+    isik_ayarla(yon=[0.42, 0.78, -0.46], ortam=0.58, sis=(90, 460))
+    s = Sahne()
+
+    # Arac konumlari: ileri +z. Motor z=0, arac ARKADA (daha kucuk z).
+    # Gosterim boslugu gercek olcu DEGIL - olcu kutuda. Kare yalnizca
+    # durumu gosteriyor, bu da varsayim satirinda yaziyor.
+    mz = 2.2
+    az = mz - 6.0
+
+    try:
+        import sokak as _sk
+        _sk.sira_bina(s, 9.4, 12.0, -42.0, 40.0, tohum=7, yon=1)
+    except Exception:
+        pass
+    bord = tuple(int(c * 0.80) for c in asfalt)
+    for bx in (0.0, 7.0):
+        s.yuzey([[bx, 0.0, -44.0], [bx, 0.155, -44.0],
+                 [bx, 0.155, 42.0], [bx, 0.0, 42.0]], bord, katman=1)
+
+    # Arkadaki arac: onu +z'ye bakiyor (motoru takip ediyor).
+    try:
+        import gercekci_dunya as _gd
+    except Exception:
+        _gd = None
+    # Yeni model: sahne3b icindeki _araba() kutu gibi duruyordu ve
+    # yandan cekimde siluet her sey. _araba'ya DOKUNULMADI - baska
+    # dersler onu kullaniyor ve degistirseydim yayinlanmis videolar
+    # sessizce degisirdi (kod_sha256 sahne3b'nin tamamini kapsamiyor).
+    try:
+        import araba_model as _abm
+        arac = _abm.govde(x0=5.25, z0=az, yon=1.0, renk=(62, 86, 138))
+    except Exception:
+        arac = Sahne()
+        _araba(arac, 5.25, az, renk=(64, 88, 140), yon=1)
+    if _gd:
+        _gd.duzlem_golgesi(s, arac, asfalt, koyu=0.42)
+    s.ekle(arac)
+
+    # Motosiklet
+    model, _, _ = motosiklet(0.0, 0.0, 0.0)
+    try:
+        import adv_rig as _ar
+        _ar.yan_grenaj(model)
+    except Exception:
+        pass
+    try:
+        import aae_marka as _am
+        _am.isaretle(model, "AAE")
+    except Exception:
+        pass
+    golge(s, 5.25, mz, zemin=asfalt, aci=0.0)
+    s.ekle(model, t=[5.25, 0.02, mz])
+
+    # Kamera: yoldan UZAKTA, yani neredeyse dik izdusum. Yakin bir yan
+    # kamerada z ekseni perspektifle buzuluyor ve esit metreler ekranda
+    # esit durmuyordu.
+    G, Y = 1080, 1920
+    # KAMERA OLCULEREK KONDU, goz karariyla degil. Istenen: yol yuzeyi
+    # ekran y=990'da (olcu kutusu 1010'da basliyor), arac tepesi y=845
+    # civarinda (panel 690'da bitiyor). 11 m yol 1080 piksele sigsin ->
+    # 98 px/m -> 51,2 m mesafede F=5027 -> fov 21,6 derece. Ilk
+    # denemede fov 30 ve hedef z yanlisti: araclar kutunun arkasina
+    # dusuyor, arka arac da sagdan 127 piksel tasiyordu.
+    orta_z = (az - 2.2 + mz + 1.1) / 2.0
+    kam = Kamera([-46.0, 2.2, orta_z], [5.25, 0.306, orta_z], G, Y,
+                 fov=21.6)
+    im = Image.new("RGB", (G, Y), gok)
+    d = ImageDraw.Draw(im)
+    UF = 1020
+    for yy in range(0, UF):
+        pr = yy / float(UF)
+        d.line([(0, yy), (G, yy)],
+               fill=tuple(int(a + (b - a) * pr) for a, b in
+                          zip(tuple(min(255, int(c * 1.10)) for c in gok),
+                              gok)))
+    try:
+        import zemin_doku as _zd
+        im = _zd.boya(im, kam, asfalt, cim, gok,
+                      yol=(0.0, 7.0), serit=3.50,
+                      # Kaldirim kameranin OTESINE uzatiliyor (kamera x=-46).
+                      # Olculdu: -2,4'te karenin %27,4'u yesildi ve
+                      # yesilin tamami on plandaydi - sehir sokaginda
+                      # kameranin dibinde ova olmaz.
+                      kaldirim_sag=9.4, kaldirim=-64.0,
+                      teker_yolu=(1.05, 2.45, 4.55, 5.95),
+                      sis=(80.0, 340.0))
+    except Exception:
+        pass
+    uc_boyut.ciz_yumusak(s, im, kam, gok,
+                         yarikure=(gok, asfalt, 0.24))
+    try:
+        import sinema as _sn
+        im = _sn.son_islem(im, grain=1.0, vinyet=0.20, parlama=0.20,
+                           gok=gok, yol=asfalt)
+    except Exception:
+        pass
+
+    d = ImageDraw.Draw(im, "RGBA")
+    KREM, GRI = (238, 238, 232), (150, 158, 168)
+    KIRMIZI, YESIL = (226, 92, 78), (118, 198, 132)
+
+    # ---------------- panel ----------------
+    py0, py1 = 400, 690
+    d.rounded_rectangle([56, py0, G - 56, py1], 16, fill=(16, 19, 24, 226),
+                        outline=(94, 104, 116), width=3)
+    ic = 82
+    ana = ar_bosluk()
+    if anahtar == "durum":
+        s2.yazi(d, (ic, py0 + 16), "DURUM", 22, GRI)
+        for i, (m, c) in enumerate(
+                ((u"Önündeki boşluğu sen seçiyorsun.", KREM),
+                 (u"Arkandakini o sürücü seçiyor.", KREM),
+                 (u"Peki sen frene bastığında ne oluyor?", YESIL))):
+            s2.yazi(d, (ic, py0 + 54 + i * 40), m, 28, c)
+    elif anahtar == "esit":
+        s2.yazi(d, (ic, py0 + 16), "İKİNİZ DE AYNI SERTLİKTE FRENLERSENİZ",
+                22, GRI)
+        for i, (m, c) in enumerate(
+                ((u"Senin fren yolun ile onunki EŞİT.", KREM),
+                 (u"İkisi birbirini götürüyor.", KREM),
+                 (u"Geriye yalnız onun TEPKİ mesafesi kalıyor.", YESIL))):
+            s2.yazi(d, (ic, py0 + 54 + i * 40), m, 28, c)
+    elif anahtar == "tepki":
+        s2.yazi(d, (ic, py0 + 16), "TEPKİ MESAFESİ", 22, GRI)
+        for i, (m, c) in enumerate(
+                ((u"50 km/h'ta saniye başına 13,9 metre.", KREM),
+                 (u"Bu sayı yavaşlamadan BAĞIMSIZ —", GRI),
+                 (u"3, 5, 7, 9 m/s²: dördünde de aynı.", YESIL))):
+            s2.yazi(d, (ic, py0 + 54 + i * 40), m, 28, c)
+    elif anahtar == "ikisaniye":
+        s2.yazi(d, (ic, py0 + 16), "DERS 13'ÜN İKİ SANİYESİ", 22, GRI)
+        for i, (m, c) in enumerate(
+                ((u"İki saniye = 27,8 m. Dikkatli sürücüye yeter.", KREM),
+                 (u"Dalgın sürücü 2 saniyede tepki verirse", GRI),
+                 (u"gereken 32,6 m — iki saniye YETMİYOR.", KIRMIZI))):
+            s2.yazi(d, (ic, py0 + 54 + i * 40), m, 28, c)
+    elif anahtar == "takas":
+        s2.yazi(d, (ic, py0 + 16), "ELİNDEKİ TEK KALDIRAÇ", 22, GRI)
+        for i, (m, c) in enumerate(
+                ((u"Daha yumuşak frenlersen ona yer açıyorsun.", KREM),
+                 (u"5,0 → 3,0 m/s²: ona 12,9 metre.", YESIL),
+                 (u"Ama o metreler bir yerden geliyor.", KIRMIZI))):
+            s2.yazi(d, (ic, py0 + 54 + i * 40), m, 28, c)
+    else:
+        s2.yazi(d, (ic, py0 + 16), "KARAR", 22, GRI)
+        for i, (m, c) in enumerate(
+                ((u"Kazanç 12,9 m. Bedel 12,9 m.", KREM),
+                 (u"Takas tam bire bir.", GRI),
+                 (u"Arkanı aynadan gör, kararı ona göre ver.", YESIL))):
+            s2.yazi(d, (ic, py0 + 54 + i * 40), m, 28, c)
+
+    # ---------------- olcekli kutu ----------------
+    kx0, kx1, ky0, ky1 = 56.0, float(G - 56), 1010.0, 1300.0
+    d.rounded_rectangle([kx0, ky0, kx1, ky1], 14, fill=(14, 17, 22, 222),
+                        outline=(92, 102, 112), width=3)
+    ics, icsag = kx0 + 26, kx1 - 26
+    ol = (icsag - ics) / 38.0          # 38 metre tam genislik
+
+    def cubuk(sira, uzunluk, renk, etiket, yazi_renk=(22, 24, 28)):
+        yy = ky0 + 58 + sira * 62
+        d.rectangle([ics, yy, ics + max(6.0, uzunluk * ol), yy + 44],
+                    fill=renk)
+        s2.yazi(d, (ics + 9, yy + 7), etiket, 24, yazi_renk)
+
+    if anahtar in ("durum", "esit"):
+        s2.yazi(d, (ics, ky0 + 14), "50 km/h · İKİSİ DE 5,0 m/s² (ölçekli)",
+                22, GRI)
+        cubuk(0, ar_fren_yolu(AR_V, AR_A), (232, 206, 84),
+              "senin fren yolun 19,3 m")
+        cubuk(1, ar_fren_yolu(AR_V, AR_A), (232, 206, 84),
+              "onun fren yolu 19,3 m — eşit")
+        cubuk(2, AR_V * AR_T, (226, 92, 78), "kalan: tepki 13,9 m",
+              (252, 248, 242))
+    elif anahtar == "tepki":
+        s2.yazi(d, (ics, ky0 + 14), "GEREKEN BOŞLUK (ölçekli)", 22, GRI)
+        for i, tt in enumerate((1.0, 1.5, 2.0)):
+            g = ar_bosluk(t_tepki=tt)
+            cubuk(i, g, (226, 92, 78) if tt >= 2.0 else (232, 206, 84),
+                  u"tepki %.1f sn → %.1f m" % (tt, g),
+                  (252, 248, 242) if tt >= 2.0 else (22, 24, 28))
+    elif anahtar == "ikisaniye":
+        s2.yazi(d, (ics, ky0 + 14), "İKİ SANİYE YETİYOR MU (ölçekli)",
+                22, GRI)
+        cubuk(0, AR_V * 2.0, (120, 196, 128), "iki saniye = 27,8 m")
+        cubuk(1, ar_bosluk(t_tepki=1.5, a_arka=4.0), (232, 206, 84),
+              u"zayıf frenleyen kamyonet 25,7 m")
+        cubuk(2, ar_bosluk(t_tepki=2.0, a_arka=4.0), (226, 92, 78),
+              u"dalgın sürücü 32,6 m", (252, 248, 242))
+    else:
+        s2.yazi(d, (ics, ky0 + 14), "TAKAS (ölçekli)", 22, GRI)
+        cubuk(0, ar_bosluk(t_tepki=1.5, a_sen=5.0, a_arka=4.0),
+              (226, 92, 78), u"sert frende o 25,7 m ister",
+              (252, 248, 242))
+        cubuk(1, ar_bosluk(t_tepki=1.5, a_sen=3.0, a_arka=4.0),
+              (120, 196, 128), u"yumuşak frende 12,8 m ister")
+        cubuk(2, ar_fren_yolu(AR_V, 3.0), (232, 206, 84),
+              u"ama senin yolun 32,2 m oluyor")
+
+    # ---------------- varsayim seridi ----------------
+    d.rectangle([0, 1478, G, 1596], fill=(18, 20, 24))
+    s2.yazi(d, (76, 1490), u"Varsayım: 50 km/h · yavaşlaman 5,0 m/s² "
+            u"· tepki 1,0 sn · kuru asfalt", 21, (186, 178, 170))
+    s2.yazi(d, (76, 1522), u"\u201cMotosiklet arabadan kısa durur\u201d "
+            u"DEMİYORUZ. Ölçü ÖLÇEKLİ kutuda.", 21, (186, 178, 170))
+    s2.yazi(d, (76, 1554), u"Arkadaki 8,0 m/s² ile frenlerse gereken "
+            u"boşluk 6,7 m'ye iner.", 21, (168, 150, 140))
     return im
 
 
