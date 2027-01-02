@@ -12600,7 +12600,15 @@ def kare_udonusu3b(t):
         ta = math.radians(180.0 * ilerleme)
         mx, mz = cx + Ro * math.cos(ta), cz + Ro * math.sin(ta)
     # Gidis yonu dairenin tegeti; tepeden bakarken govde aciyi izliyor.
-    yon = math.degrees(math.atan2(math.cos(ta), -math.sin(ta)))
+    # BIRIM: RADYAN. Burada math.degrees() vardi ve hem golge() hem
+    # donus() RADYAN aldigi icin motor yanlis yone bakiyordu.
+    # Olculdu: gecilen deger 90,0 iken AMAClanan yon 90 derece ama
+    # GERCEK yon 116,6 derece (26,6 derece sapma); 50. saniyede
+    # gecilen deger 60,0 iken gercek yon -162,3 derece, yani 137,7
+    # derece sapma - motor neredeyse ters donuyordu. Golge de ayni
+    # yanlis aciyi aliyordu. Kok sebep ders 42'de de vardi (180
+    # yerine 180 radyan) ve plakanin "AE" okunmasinin sebebiydi.
+    yon = math.atan2(math.cos(ta), -math.sin(ta))
     golge(s, mx, mz, zemin=asfalt, aci=yon)
     # Direksiyon gercekten kilitte: tepeden bakarken on tekerin kirilmis
     # olmasi dersin kendisi. Tam kilit cizilirse model icinde teker
