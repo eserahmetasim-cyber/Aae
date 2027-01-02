@@ -1152,5 +1152,30 @@
     "kuyruk": 2,
     "ust_uste_gun": 16,
     "acik_engel": "AdSense gerekcesi (Politika merkezi) - cevap yok"
+  },
+  "_KUYRUK_BOSALMA_DAVRANISI_02_01": {
+    "tarih": "2027-01-02",
+    "kaynak": "KODDAN okundu (yayin dalindaki .github/workflows/gunluk-yayin.yml 120-132 ve scripts/yayin_sirasi.py), LOGDAN henuz dogrulanmadi",
+    "davranis": "yayin_sirasi.py --sonraki --platform youtube ders bulamazsa sifirdan farkli cikis kodu veriyor; is akisi bunu yakalayip ::warning::KUYRUK BOS yaziyor, bos=evet ciktisini koyuyor ve exit 0 ile cikiyor.",
+    "sonuc": "Kosu failure OLMAZ, success olur; o gun hicbir sey yayinlanmaz, hata da dusmez. Yayinlanmis videolar etkilenmez.",
+    "takvim": "Bugunun kosusu (2 Ocak) 41-sariisik icin publishAt 3 Ocak 10:00 koyar. Ilk bos kosu 3 OCAK kosusudur; ilk video-suz gun 4 OCAK.",
+    "yapilacak": "3 Ocak kontrolunde KUYRUK BOS satirini LOGDAN oku ve AAE ye bir kez soyle (kural 4). Video oturumuna yazma, iki hatirlatma bitti."
+  },
+  "_GUNLUK_02_01": {
+    "tarih": "2027-01-02",
+    "ders": "40-udonusu",
+    "video": "P-2rBgu7qFs",
+    "baslik": "Tek Hamlede Donemezsin: U Donusu Kac Metre Ister | Yol Okulu #40 #Shorts",
+    "oembed": 200,
+    "arac_sinamasi": "ders 39 uFwaGEmF0Pw -> 200 (kural 10)",
+    "kosu": "53141649194 schedule success, basla 2027-01-01T12:57:29Z, bitis 13:15:03Z, de9cc37",
+    "log_yayin": "02.01.2027 10:00 Istanbul (2027-01-02T07:00:00Z)",
+    "site": "hepsi 200; ads.txt pub-7223494011776010; TR ve EN ca-pub-7223494011776010",
+    "gmail": "bos",
+    "kuyruk": 1,
+    "kalan": "41-sariisik -> 3 Ocak",
+    "ust_uste_gun": 17,
+    "konteyner": "Bu oturum yeni bir kapsayiciya tasindi; depo kontrol edildi, dun yazilan kayit uzakta duruyor.",
+    "acik_engel": "AdSense gerekcesi (Politika merkezi) - cevap yok"
   }
 }
